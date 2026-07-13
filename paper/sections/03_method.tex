@@ -1,0 +1,141 @@
+\section{PID-Expert aggregation}
+\label{sec:method}
+
+\subsection{Overview}
+
+PID-Expert follows a predict--observe--update cycle. At the beginning of time $t$, a library of PID controllers produces candidate thresholds. The current aggregation weights combine these candidates into one threshold and one interval. Only after $y_t$ is observed are expert losses, aggregation weights, the validity multiplier, and the internal PID states updated for time $t+1$. This timing makes every reported interval predictable. \Cref{fig:pid-expert-framework} separates the three stages.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{pid_expert_framework.png}
+    \caption{The PID-Expert predict--observe--update cycle. Before observing $y_t$, the controller library produces candidate thresholds and the current weights form the aggregate interval. The observed score then supplies expert and aggregate feedback. Fixed-share weights, the validity multiplier, and all PID states are updated for the next time point.}
+    \label{fig:pid-expert-framework}
+\end{figure}
+
+\subsection{Expert library}
+
+Expert $m$ is a conformal PID controller indexed by
+\begin{equation}
+    \theta_m=(\eta_m,K_{I,m},C_{\mathrm{sat},m}),
+    \qquad m=1,\ldots,M.
+    \label{eq:expert-configuration}
+\end{equation}
+It maintains a proportional state $q_t^{P,(m)}$, a cumulative error $I_t^{(m)}$, and a candidate threshold $q_t^{(m)}$. All experts use the same point forecast, score sequence, predictable score range $R_t$, and scorecaster contribution. They differ only in $\theta_m$ and in the error histories induced by their thresholds.
+
+After observing the expert miss
+\begin{equation}
+    e_t^{(m)}=\ind\{s_t>q_t^{(m)}\},
+    \label{eq:expert-miss}
+\end{equation}
+the states are updated by
+\begin{align}
+    q_{t+1}^{P,(m)}
+    &=q_t^{P,(m)}+\eta_m R_t(err_t^{(m)}-\alpha),
+    \label{eq:expert-p-update}\\
+    I_t^{(m)}
+    &=I_{t-1}^{(m)}+err_t^{(m)}-\alpha,
+    \label{eq:expert-i-update}\\
+    q_{t+1}^{(m)}
+    &=\left[
+      q_{t+1}^{P,(m)}
+      +K_{I,m}\tan\!\left\{
+        \frac{I_t^{(m)}\log t}{tC_{\mathrm{sat},m}}
+      \right\}
+      +\widehat s_{t+1}
+    \right]_+.
+    \label{eq:expert-threshold-update}
+\end{align}
+Finite gains, $C_{\mathrm{sat},m}>0$, and numerical clipping of the tangent argument make every candidate update well defined. The candidates remain ordinary PID trajectories; aggregation does not alter their internal equations.
+
+\subsection{Prediction step}
+
+Let $w_t^{(m)}\ge0$ be the normalized weight available before $s_t$ is observed, with $\sum_{m=1}^M w_t^{(m)}=1$. The aggregate threshold is the weighted mean
+\begin{equation}
+    q_t=\sum_{m=1}^M w_t^{(m)}q_t^{(m)}.
+    \label{eq:mean-aggregation}
+\end{equation}
+The method outputs $[\widehat y_t-q_t,\widehat y_t+q_t]$. Because the weights and candidates are $\mathcal F_{t-1}$-measurable, so is $q_t$. If $M=1$ and the state and window settings agree, \eqref{eq:mean-aggregation} recovers the corresponding single conformal PID trajectory.
+
+\subsection{Feedback and weight update}
+
+After $y_t$ is observed, the aggregate miss is $err_t=\ind\{s_t>q_t\}$. A nonnegative validity multiplier records sustained undercoverage pressure:
+\begin{equation}
+    \lambda_{t+1}
+    =\left[\lambda_t+\nu(err_t-\alpha)\right]_+,
+    \qquad \lambda_1=0,\quad \nu>0.
+    \label{eq:lambda-update-main}
+\end{equation}
+Each expert receives the feedback quantity
+\begin{equation}
+    \loss_t^{(m)}
+    =\frac{2q_t^{(m)}}{B_q}+\lambda_t err_t^{(m)}.
+    \label{eq:binary-meta-loss}
+\end{equation}
+The normalized width term favors shorter candidate intervals. The binary term penalizes misses more heavily when aggregate undercoverage has increased $\lambda_t$.
+
+The values in \eqref{eq:binary-meta-loss} are used directly in the next weight update. Specifically, the exponential step is
+\begin{equation}
+    \widetilde w_{t+1}^{(m)}
+    =
+    \frac{w_t^{(m)}\exp\{-\xi\loss_t^{(m)}\}}
+         {\sum_{j=1}^M w_t^{(j)}\exp\{-\xi\loss_t^{(j)}\}},
+    \label{eq:exponential-weight-update}
+\end{equation}
+and fixed-share mixing gives
+\begin{equation}
+    w_{t+1}^{(m)}
+    =(1-\sigma)\widetilde w_{t+1}^{(m)}+\frac{\sigma}{M}.
+    \label{eq:fixed-share-weight-update}
+\end{equation}
+The thresholds, configurations, and a batch of weights are not obtained by solving a separate optimization problem. The meta-loss only ranks the already-generated candidates inside \eqref{eq:exponential-weight-update}. The implementation evaluates the exponential step on the log scale.
+
+\subsection{Complete online algorithm}
+
+
+\begin{algorithm}[h]
+\caption{PID-Expert aggregation}
+\label{alg:pid-expert}
+\small
+\begin{algorithmic}[1]
+\Require Target $\alpha$; PID library $\{\theta_m\}_{m=1}^M$; $B_q,\xi,\sigma,\nu$.
+\State Initialize all PID states, $w_1^{(m)}\gets1/M$, and $\lambda_1\gets0$.
+\For{$t=1,\ldots,T$}
+    \State Obtain predictable candidates $q_t^{(1)},\ldots,q_t^{(M)}$.
+    \State Set $q_t\gets\sum_m w_t^{(m)}q_t^{(m)}$ and output $[\widehat y_t-q_t,\widehat y_t+q_t]$.
+    \State Observe $s_t$ and compute $e_t$ and $\{err_t^{(m)}\}_{m=1}^M$.
+    \State Evaluate $\loss_t^{(m)}\gets2q_t^{(m)}/B_q+\lambda_t err_t^{(m)}$.
+    \State Compute $\widetilde w_{t+1}$ using \eqref{eq:exponential-weight-update}.
+    \State Compute $w_{t+1}$ using \eqref{eq:fixed-share-weight-update}.
+    \State Update $\lambda_{t+1}$ using \eqref{eq:lambda-update-main}.
+    \State Update all PID states using \eqref{eq:expert-p-update}--\eqref{eq:expert-threshold-update}.
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Parameter specification and complexity}
+
+Since there are still some parameters that need to be set, we offer some pre-specified rules to help choose them and we found them less sensitive than the original
+PID parameters. Let $L_0$ be the initial score-scale window. We set
+\begin{equation}
+    B_q
+    =2\max\left\{
+       Q_{0.9}(s_{1:L_0}),
+       0.01\max_{t\le L_0}s_t,
+       \varepsilon
+    \right\},
+    \qquad \varepsilon>0,
+    \label{eq:bq-scale}
+\end{equation}
+so that $B_q$ has the same interval-length scale as $2q_t^{(m)}$. Let $L$ denote a prescribed local time scale and let $V>0$ be a reference second-moment scale. The default aggregation settings are
+\begin{equation}
+    \sigma=\frac{1}{2L},
+    \qquad
+    \xi=\sqrt{\frac{\log(2ML)+1}{LV}}.
+    \label{eq:aggregation-rules}
+\end{equation}
+
+The experiments use $V=1$ and $\nu=0.02$. All quantities are set before evaluation; $L_0$ and $L$ may differ because score normalization and local weight adaptation serve different purposes.
+
+The aggregation layer introduces parameters, but these parameters do not directly prescribe a threshold trajectory. The expert configurations determine the candidate dynamics, whereas $B_q$, $\xi$, $\sigma$, and $\nu$ set the scale, concentration speed, sharing, and coverage pressure of the online allocation. Rule \eqref{eq:aggregation-rules} converts these choices into reproducible defaults. Its theoretical motivation and scope are given in \Cref{sec:theory}.
+
+Each time step requires $O(M)$ arithmetic operations and $O(M)$ controller states and weights. Candidate generation, expert losses, and state updates are separable across experts and can be computed in parallel. The aggregation and normalization reductions are the only operations coupling all candidates.

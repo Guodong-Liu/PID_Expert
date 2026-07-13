@@ -1,0 +1,35 @@
+\section{Introduction}
+\label{sec:introduction}
+
+Reliable uncertainty estimates are essential in time-series forecasting. Electricity operators plan reserve capacity, mobility systems anticipate demand, and risk managers quantify exposure using prediction intervals rather than point forecasts alone. A useful interval should attain empirical coverage near a prescribed level while remaining as narrow as possible. Serial dependence, seasonal variation, heteroskedasticity, and distributional change make these two requirements difficult to sustain simultaneously.
+
+Conformal prediction constructs model-agnostic prediction sets from nonconformity scores \citep{papadopoulos2002,vovk2005,shafer2008,lei2018}. Under exchangeability, standard conformal methods provide finite-sample marginal coverage without a correctly specified predictive distribution. Time-series observations are generally not exchangeable, however, and fixed calibration quantiles can respond slowly to evolving forecast errors. This has motivated methods that update intervals sequentially as new outcomes arrive \citep{gibbs2021,zaffran2022,gibbs2024,bhatnagar2023,angelopoulos2024online}.
+
+Feedback-based online conformal methods operate on different adaptation scales. ACI and its expert variants update a miscoverage level that is mapped to a score quantile \citep{gibbs2021,zaffran2022,gibbs2024}. Conformal PID instead tracks the score threshold directly \citep{angelopoulos2023pid}. The threshold scale is natural for symmetric absolute-error intervals because it equals their half-width, and recent time-series studies have found PID-style tracking effective in nonstationary settings \citep{wang2024cpts}. These approaches address online calibration, but threshold tracking leaves a practical choice unresolved: which PID controller should be deployed?
+
+A conformal PID configuration contains interacting proportional, integral, and saturation parameters. The proportional step size controls short-run response, the integral gain scales accumulated calibration corrections, and the saturation constant determines how quickly those corrections enter the steep part of the nonlinear integrator. Their useful values depend on the magnitude and dynamics of the score sequence. A configuration suited to a low-variance simulation can be poorly scaled for high-frequency energy or mobility data. Selecting one configuration before deployment therefore reintroduces sensitivity at the calibration stage.
+
+We address this issue with \emph{PID-Expert}. The method first runs a library of conformal PID controllers, each maintaining its own state and producing a candidate threshold. It then aggregates the candidates using online weights,
+\begin{equation}
+    q_t=\sum_{m=1}^M w_t^{(m)}q_t^{(m)}.
+    \label{eq:intro-aggregate}
+\end{equation}
+After observing each outcome, interval feedback reallocates weight among the complete controller trajectories. Fixed-share mixing keeps alternatives available when the score dynamics changes. The conceptual sequence is shown in \Cref{fig:pid-expert-concept}; the precise predict--observe--update cycle is developed in \Cref{sec:method}.
+
+We evaluate PID-Expert on nonlinear and distribution-shift simulations, as well as applications to energy-consumption and bikeshare data. Across the simulations, aggregation consistently reduces mean width relative to a single pre-specified conformal PID controller while keeping average coverage near the target. The real-data gains are strongest for several bikeshare forecasts and remain present for most energy forecasts. Comparisons with DtACI and AgACI vary across settings, reflecting their different adaptation scales.
+
+The contributions are threefold.
+\begin{enumerate}[label=(\roman*),leftmargin=2.1em]
+    \item We introduce an online aggregation framework for a library of conformal PID controllers with heterogeneous proportional, integral, and saturation configurations.
+    \item We develop a feedback mechanism that reallocates weight among PID threshold trajectories while preserving access to controllers that may become useful after a regime change.
+    \item We systematically compare PID-Expert with a single conformal PID controller and miscoverage-level expert methods on common score sequences in simulations and real-data applications.
+\end{enumerate}
+
+The remainder of the paper is organized as follows. \Cref{sec:related-work} introduces conformal prediction and reviews extensions for temporal dependence. \Cref{sec:problem-setup} presents the sequential forecasting setup and reviews ACI, AgACI, DtACI, and Conformal PID. \Cref{sec:method} develops PID-Expert, and \Cref{sec:theory} gives its main properties. \Cref{sec:experiments} reports simulations and real-data applications. \Cref{sec:discussion,sec:conclusion} discuss the implications and conclude. Implementation details and expert grids are given in the appendix.
+
+% \begin{figure}[!htbp]
+%     \centering
+%     \includegraphics[width=0.94\textwidth]{pid_expert_concept.png}
+%     \caption{Conceptual view of PID-Expert. A library replaces the commitment to one controller configuration; online feedback then reallocates weight before the next aggregate threshold is formed.}
+%     \label{fig:pid-expert-concept}
+% \end{figure}

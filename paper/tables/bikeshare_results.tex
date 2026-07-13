@@ -1,0 +1,41 @@
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrr}
+\toprule
+Forecast & Method & Coverage & Mean width & Median width & MSIS \\
+\midrule
+Naive & Conformal PID
+& \textbf{0.899} & 913.6 & 922.4 & 6.11 \\
+ & PID-Expert
+& \textbf{0.899} & \textbf{882.6} & 917.1 & 6.06 \\
+ & DtACI
+& 0.894 & 884.5 & 908.0 & 6.02 \\
+ & AgACI
+& 0.905 & 898.5 & \textbf{894.0} & \textbf{5.94} \\
+\midrule
+Daily naive & Conformal PID
+& 0.897 & 953.1 & 919.2 & 7.16 \\
+ & PID-Expert
+& \textbf{0.900} & \textbf{891.1} & 878.1 & 6.80 \\
+ & DtACI
+& 0.898 & 906.1 & \textbf{768.0} & 6.63 \\
+ & AgACI
+& 0.912 & 938.9 & 776.0 & \textbf{6.57} \\
+\midrule
+EWMA  & Conformal PID
+& \textbf{0.900} & 668.5 & 655.9 & 5.60 \\
+ & PID-Expert
+& 0.901 & 609.7 & 613.2 & 5.51 \\
+ & DtACI
+& 0.896 & \textbf{600.9} & \textbf{589.4} & 5.51 \\
+ & AgACI
+& 0.904 & 645.7 & 589.5 & \textbf{5.49} \\
+\midrule
+All-model avg & Conformal PID
+& \textbf{0.899} & 546.6 & 515.5 & 4.13 \\
+ & PID-Expert
+& 0.894 & \textbf{505.4} & 502.4 & 4.03 \\
+ & DtACI
+& 0.895 & 511.8 & \textbf{479.4} & 4.01 \\
+ & AgACI
+& 0.904 & 534.3 & 479.7 & \textbf{3.93} \\
+\bottomrule
+\end{tabular*}

@@ -1,0 +1,107 @@
+\documentclass[preprint,12pt,authoryear]{elsarticle}
+
+\usepackage[a4paper,left=0.95in,right=0.95in,top=1.0in,bottom=1.0in]{geometry}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,bm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{threeparttable}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage[protrusion=true,expansion=false]{microtype}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage[nameinlink,noabbrev]{cleveref}
+\usepackage{placeins}
+\usepackage{needspace}
+
+\graphicspath{{figures/}}
+\setstretch{1.18}
+\raggedbottom
+\allowdisplaybreaks
+\setlength{\emergencystretch}{1.5em}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\textfloatsep}{12pt plus 3pt minus 3pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.85}
+\setcounter{topnumber}{4}
+\setcounter{bottomnumber}{3}
+\setcounter{totalnumber}{6}
+
+\newtheorem{assumption}{Assumption}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\DeclareMathOperator{\logit}{logit}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\loss}{\ell}
+\newcolumntype{Y}{>{\raggedleft\arraybackslash}X}
+
+\journal{International Journal of Forecasting}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Online PID-Expert Aggregation for Conformal Time Series Prediction}
+
+
+\author[cas]{Xiaoqian Wang}
+\author[buaa]{Guodong Liu}
+\author[buaa]{Yanfei Kang}
+
+\affiliation[cas]{organization={Academy of Mathematics and Systems Science, Chinese Academy of Sciences},
+  city={Beijing}, country={China}}
+\affiliation[buaa]{organization={School of Economics and Management, Beihang University},
+  city={Beijing}, country={China}}
+
+\begin{abstract}
+Online conformal inference aims to construct prediction intervals with reliable coverage when forecast errors evolve over time. Conformal PID control adapts the score threshold directly, but its performance can be sensitive to the controller configuration. We propose Online PID-Expert Aggregation, which runs a library of conformal PID controllers in parallel and combines their candidate thresholds using online weights. After each observation, interval-width and miscoverage feedback update the weights through a fixed-share rule, allowing the method to adapt without selecting one PID configuration in advance. We give rule-based choices for the aggregation parameters, establish expert recoverability, and derive a pathwise upper bound for aggregate miscoverage. Experiments on nonlinear and distribution-shift simulations, together with energy and bikeshare data, compare the method with Conformal PID, DtACI, and AgACI. PID-Expert generally shortens intervals relative to a single PID controller while maintaining coverage near the nominal level.
+\end{abstract}
+
+\begin{keyword}
+Conformal prediction \sep Time series forecasting \sep Online learning \sep Prediction intervals \sep PID control \sep Expert aggregation
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/01_introduction}
+\input{sections/02_setup_related}
+\input{sections/03_problem_setup}
+\input{sections/03_method}
+\input{sections/04_theory}
+\input{sections/05_simulation}
+\input{sections/06_real_data}
+\input{sections/07_discussion}
+\input{sections/08_conclusion}
+
+\appendix
+\input{sections/appendix}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}
+
+
+

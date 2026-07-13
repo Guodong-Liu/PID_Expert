@@ -1,0 +1,95 @@
+\section{Reference aggregation scale}
+\label{app:xi-share}
+
+Let $A_{M,L}=\log(2ML)+1$. A standard second-order exponential-weights calculation over a local interval of length $L$ has the template
+\begin{equation}
+    \operatorname{Reg}_L(\xi)
+    \le \frac{A_{M,L}}{\xi}+\xi LV,
+    \label{eq:appendix-regret-template}
+\end{equation}
+provided the loss sequence satisfies the boundedness or exponential-moment condition required by the chosen exponential-weights inequality. The two terms represent initial model complexity and accumulated second-order variation. Minimizing the right-hand side as a function of the analytical scale $\xi$ gives
+\begin{equation}
+    \xi_{\mathrm{ref}}
+    =\sqrt{\frac{A_{M,L}}{LV}}.
+\end{equation}
+The binary-loss experiments use $V=1$ as a reference normalization fixed before evaluation. The realized loss contains both the normalized width and the data-dependent multiplier, so this calculation provides a default scale rather than an exact realized-loss optimum.
+
+The share rule $\sigma=1/(2L)$ supplies a small uniform component at each update. Over $L$ steps, the total injected share mass is approximately $L\sigma=1/2$. This interpretation links the recovery time scale to the same local window without selecting $\sigma$ on the evaluation period. The runtime algorithm does not minimize \eqref{eq:appendix-regret-template}; it substitutes each observed $\loss_t^{(m)}$ directly into \eqref{eq:exponential-weight-update}.
+
+\section{Expert libraries}
+\label{app:expert-pools}
+
+The nonlinear experiment uses $M=7^3=343$ experts:
+\begin{align*}
+    \eta &\in\{0.025,0.05,0.075,0.1,0.125,0.15,0.2\},\\
+    K_I &\in\{0.1,0.25,0.4,0.5,0.75,1.0,1.5\},\\
+    C_{\mathrm{sat}} &\in\{0.2,0.3,0.4,0.544,0.7,0.85,1.0\}.
+\end{align*}
+The distribution-shift simulation also uses $M=343$, with
+\begin{align*}
+    \eta &\in\{0.025,0.05,0.075,0.1,0.125,0.15,0.2\},\\
+    K_I &\in\{0.5,1.0,1.5,2.0,2.5,3.0,4.0\},\\
+    C_{\mathrm{sat}} &\in\{0.2,0.3,0.4,0.56,0.7,0.85,1.0\}.
+\end{align*}
+Each library is the Cartesian product of its three one-dimensional grids.
+
+The real-data library uses $M=9^3=729$ candidates. For each score sequence, let $B'=\max_{t\le L_0}s_t$ and let $C_{\mathrm{sat}}^\star$ be the baseline saturation value. The grids are
+\begin{align*}
+    \eta
+    &\in\{0.02,0.025,0.05,0.075,0.1,0.125,0.15,0.2,0.25\},\\
+    K_I
+    &\in B'\!\times\!\{0.125,0.25,0.5,0.75,1,1.25,1.5,2,4\},\\
+    C_{\mathrm{sat}}
+    &\in C_{\mathrm{sat}}^\star\!\times\!
+      \{0.25,0.35,0.5,0.75,1,1.25,1.5,2,2.5\}.
+\end{align*}
+The single-controller comparator uses $\eta=0.1$, $K_I=B'$, and $C_{\mathrm{sat}}=C_{\mathrm{sat}}^\star$.
+
+\section{DtACI and AgACI implementation}
+\label{app:aci-benchmarks}
+
+Both benchmarks use nine ACI step-size experts,
+\begin{equation}
+    \gamma\in\{0.001,0.002,0.004,0.008,0.016,0.032,0.064,0.128,0.256\}.
+\end{equation}
+For DtACI, the experiment-specific settings are
+\begin{equation}
+    \sigma_{\mathrm{DtACI}}=\frac{1}{2L},
+    \qquad
+    \eta_{\mathrm{DtACI}}
+    =\sqrt{\frac{\log(2kL)+1}{LV_{\mathrm{pin}}}},
+    \qquad
+    V_{\mathrm{pin}}=\frac{\alpha^2(1-\alpha)^2}{3},
+\end{equation}
+where $k=9$. 
+
+For the nonlinear and real-data experiments, scores are mapped to rolling empirical upper-tail probabilities,
+\begin{equation}
+    \beta_t
+    =\frac{1+\sum_{r\in\mathcal W_t}\ind\{s_r\ge s_t\}}
+           {|\mathcal W_t|+1},
+\end{equation}
+and the resulting adaptive levels are mapped back to thresholds with rolling empirical score quantiles. In the Gaussian distribution-shift experiment, the exact two-sided probability $\beta_t=2\{1-\Phi(|Y_t|)\}$ is used, and an adaptive level $\alpha_t$ gives $q_t=\Phi^{-1}(1-\alpha_t/2)$.
+
+\section{Point forecasting models}
+\label{app:forecast-models}
+
+The real-data forecast combination uses the following 13 models.
+\begin{enumerate}[leftmargin=2.1em]
+    \item \textbf{Last value}: $\widehat y_t=y_{t-1}$.
+    \item \textbf{Daily naive}: the observation 96 lags earlier for 15-minute energy data and 24 lags earlier for hourly bikeshare data.
+    \item \textbf{Weekly naive}: the observation one weekly period earlier.
+    \item \textbf{Daily--weekly blend}: the simple average of daily and weekly naive forecasts.
+    \item \textbf{Four-week weekly mean}: the mean of the same seasonal position over the previous four weeks.
+    \item \textbf{Four-week weekly median}: the corresponding four-week median.
+    \item \textbf{Lag ridge}: ridge regression on recent, daily, and weekly lags with calendar sine--cosine terms.
+    \item \textbf{Short-window log-lag ridge}: lag ridge fitted to $\log(1+y_t)$ on a short rolling window.
+    \item \textbf{Long-window log-lag ridge}: the same model using the full rolling window.
+    \item \textbf{ARIMA}: a rolling ARIMA$(2,0,1)$ forecast .
+    \item \textbf{ETS}: exponential smoothing with daily seasonality .
+    \item \textbf{EWMA trend}: an exponentially weighted local level and trend combined with a seasonal anchor.
+    \item \textbf{MLP calendar}: a multilayer perceptron using lagged values and calendar features.
+\end{enumerate}
+The all-model forecast is their pointwise arithmetic mean after aligning model-specific forecast origins. For a given point forecaster, all conformal methods use the same resulting scores.
+
+

@@ -1,0 +1,79 @@
+\subsection{Real-data applications}
+\label{sec:real-data}
+
+The real-data study isolates the calibration layer. For each point forecasting method, all four calibration procedures receive exactly the same absolute-error scores. Three representative forecasters and one forecast combination are reported. The last-value forecast uses $\widehat y_t=y_{t-1}$; daily naive uses the observation one daily seasonal period earlier; and EWMA trend combines an exponentially weighted local level and trend with a seasonal anchor. The all-model average combines 13 common forecasts listed in \ref{app:forecast-models}.
+
+PID-Expert uses $M=729$ score-scaled controller configurations. Conformal PID uses one controller at the reference score scale. DtACI and AgACI use nine ACI step-size experts. All grids are specified in \ref{app:expert-pools} and \ref{app:aci-benchmarks}.
+
+\subsubsection{Datasets}
+
+The energy series contains operational metering data from Hohhot, China, sampled every 15 minutes. We use 9600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with energy consumption in kWh as the response. The local and score-scale windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.148$. Widths are reported in $10^3$ kWh.
+
+The Capital Bikeshare series contains hourly trip counts for the Washington, DC metropolitan area. We use 8784 observations from 31 May 2025 00:00 to 31 May 2026 23:00. Here $L=L_0=168$, while the first 1680 available scores are excluded from evaluation to provide a ten-week assessment warm-up. This gives $\sigma=0.00298$ and $\xi=0.283$. Widths are measured in rides per hour. Data are publicly available from \url{https://capitalbikeshare.com/system-data}.
+
+\begin{figure}[!htbp]
+    \centering
+    \begin{subfigure}{0.98\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{energy_timeseries.png}
+        \caption{Hohhot energy consumption}
+    \end{subfigure}
+    \vspace{0.1cm}
+    \begin{subfigure}{0.98\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{bikeshare_timeseries.png}
+        \caption{Capital Bikeshare hourly usage}
+    \end{subfigure}
+    \caption{Observed series over the complete real-data evaluation windows.}
+    \label{fig:real-series}
+\end{figure}
+
+\subsubsection{Energy results}
+
+\begin{table}[!htbp]
+    \centering
+    \begin{threeparttable}
+    \caption{Hohhot energy results. Widths are in $10^3$ kWh.}
+    \label{tab:energy-results}
+    \scriptsize
+    \input{tables/energy_results.tex}
+    \begin{tablenotes}[flushleft]\footnotesize
+        \item MSIS uses the daily seasonal-naive MAE scale. Forecasts have model-specific starting points, so sample sizes vary. Bold efficiency values are restricted to methods within 0.005 of nominal coverage.
+    \end{tablenotes}
+    \end{threeparttable}
+\end{table}
+
+\paragraph{Coverage.}
+All four PID-Expert coverages lie between $0.899$ and $0.904$. The comparison methods are also close to the target, with deviations no larger than $0.004$ in the displayed forecasts.
+
+\paragraph{Efficiency.}
+PID-Expert is shorter than Conformal PID for last-value, EWMA-trend, and all-model-average forecasts; daily naive is essentially tied. Its MSIS is lower than Conformal PID in all four comparisons. DtACI and AgACI remain competitive and produce the lowest width or MSIS in several forecast groups.
+
+\paragraph{Takeaway.}
+For energy, PID-Expert improves efficiency relative to one PID configuration, but threshold aggregation does not uniformly dominate the two ACI aggregation schemes. This supports the parameter-sensitivity motivation in RQ2 while confirming the application dependence in RQ4.
+
+\subsubsection{Bikeshare results}
+
+\begin{table}[!htbp]
+    \centering
+    \begin{threeparttable}
+    \caption{Capital Bikeshare results. Widths are in rides per hour.}
+    \label{tab:bikeshare-results}
+    \scriptsize
+    \input{tables/bikeshare_results.tex}
+    \begin{tablenotes}[flushleft]\footnotesize
+        \item MSIS uses the daily seasonal-naive MAE scale. All methods update during the 1680-score evaluation warm-up. Bold efficiency values are restricted to methods within 0.005 of nominal coverage.
+    \end{tablenotes}
+    \end{threeparttable}
+\end{table}
+
+\paragraph{Coverage.}
+PID-Expert covers between $0.901$ and $0.902$ for the three individual forecasts. Its all-model-average coverage is $0.893$, below the nominal target and outside the reporting tolerance.
+
+\paragraph{Efficiency.}
+For last value, daily naive, and EWMA trend, PID-Expert reduces mean width relative to Conformal PID by $3.7\%$, $6.1\%$, and $8.0\%$, respectively, while retaining comparable coverage. DtACI is often shorter but undercovers in these three cases; AgACI has competitive MSIS but wider mean intervals. The shorter PID-Expert all-model-average interval is accompanied by undercoverage and is not counted as a coverage--efficiency improvement.
+
+\paragraph{Takeaway.}
+The three individual bikeshare forecasts provide the clearest real-data evidence that online aggregation can improve on one pre-specified PID configuration. The model-average case also shows why average and rolling coverage must be checked before interpreting width reductions.
+
+\FloatBarrier

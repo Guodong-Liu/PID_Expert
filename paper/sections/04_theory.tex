@@ -1,0 +1,82 @@
+\section{Properties and interpretation}
+\label{sec:theory}
+
+PID-Expert has two distinct analytical layers. The fixed-share layer controls how weight moves among controller trajectories. The multiplier layer yields a pathwise statement about the aggregate miss sequence. Separating them clarifies which conclusions follow from the weight update and which follow from the scalar coverage state.
+
+\subsection{Expert recoverability}
+
+\begin{remark}[Expert recoverability]
+\label{rem:fixed-share-floor}
+For $0\le\sigma\le1$, the update in \eqref{eq:fixed-share-weight-update} satisfies
+\begin{equation}
+    w_{t+1}^{(m)}\ge\frac{\sigma}{M},
+    \qquad m=1,\ldots,M.
+    \label{eq:fixed-share-floor}
+\end{equation}
+Thus every controller remains available when $\sigma>0$.
+\end{remark}
+
+The result is an immediate algebraic consequence of $\widetilde w_{t+1}^{(m)}\ge0$. It is useful under nonstationarity because an expert that was unsuitable in one regime can recover later. The floor preserves access; the subsequent losses determine whether its weight actually increases.
+
+\subsection{Default aggregation scales}
+
+The aggregation learning rate $\xi$ controls concentration on experts with smaller feedback losses, while $\sigma$ smooths that concentration. Standard second-order exponential-weights analyses motivate a local-window bound of the form \citep{herbster1998tracking,cesabianchi2006prediction}
+\begin{equation}
+    \operatorname{Reg}_L(\xi)
+    \lesssim
+    \frac{A_{M,L}}{\xi}+\xi LV,
+    \qquad A_{M,L}=\log(2ML)+1,
+    \label{eq:reference-regret-form}
+\end{equation}
+under suitable boundedness or exponential-moment conditions on the losses. Balancing the two displayed terms gives
+\begin{equation}
+    \xi_{\mathrm{ref}}
+    =\sqrt{\frac{\log(2ML)+1}{LV}}.
+    \label{eq:xi-reference-rule}
+\end{equation}
+This is a theoretically motivated reference scale, rather than an oracle-optimal value for the realized meta-loss. For the binary meta-loss used here, the experiments adopt the normalization $V=1$.
+
+The fixed-share rule $\sigma=1/(2L)$ injects total share mass of order one-half over $L$ successive updates while keeping each individual update small. Together, the two rules use only $M$ and a pre-specified local time scale. They select how quickly weights respond and recover; they do not choose the PID threshold trajectories themselves. Additional derivation details are provided in \ref{app:xi-share}.
+
+\subsection{Aggregate coverage statement}
+
+\paragraph{Purpose.}
+The following result accounts for excessive aggregate misses through the multiplier state. It is distribution free and pathwise.
+
+\paragraph{Assumptions.}
+Let $0<\alpha<1$, $\nu>0$, and $\lambda_1\ge0$. At time $t$, the threshold $q_t$ must be selected before $s_t$ is observed, the aggregate miss is $err_t=\ind\{s_t>q_t\}\in\{0,1\}$, and the multiplier follows \eqref{eq:lambda-update-main}. No stochastic assumption is imposed on the score sequence.
+
+\begin{proposition}[Pathwise aggregate miscoverage bound]
+\label{prop:lambda-certificate}
+For every $T\ge1$,
+\begin{equation}
+    \frac{1}{T}\sum_{t=1}^T e_t
+    \le
+    \alpha+\frac{\lambda_{T+1}-\lambda_1}{\nu T}.
+    \label{eq:lambda-bound}
+\end{equation}
+If $\lambda_{T+1}=o(T)$, then
+\begin{equation}
+    \limsup_{T\to\infty}\frac{1}{T}\sum_{t=1}^T e_t\le\alpha.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Projection onto the nonnegative half-line gives
+$\lambda_{t+1}\ge\lambda_t+\nu(e_t-\alpha)$.
+Hence $e_t-\alpha\le(\lambda_{t+1}-\lambda_t)/\nu$. Summing over $t=1,\ldots,T$ telescopes and yields \eqref{eq:lambda-bound}. The asymptotic statement follows when $\lambda_{T+1}/T\to0$.
+\end{proof}
+
+\paragraph{Interpretation.}
+The proposition begins with the realized aggregate errors. The library, width scale, aggregation learning rate, and share rate affect those errors through
+\begin{equation}
+    (\{\theta_m\},B_q,\xi,\sigma)
+    \longrightarrow \{q_t^{(m)},w_t^{(m)}\}
+    \longrightarrow q_t
+    \longrightarrow e_t
+    \longrightarrow \lambda_{t+1}.
+    \label{eq:coverage-dependence-chain}
+\end{equation}
+They are absent from \eqref{eq:lambda-bound} because the telescoping argument starts at the final scalar update, not because they are behaviorally irrelevant. Fixed share and the meta-loss can help control the growth of $\lambda_t$ by reallocating weight, but sublinear multiplier growth is a condition for the asymptotic conclusion rather than a consequence proved here.
+
+
