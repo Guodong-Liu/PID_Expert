@@ -54,7 +54,7 @@ Let $w_t^{(m)}\ge0$ be the normalized weight available before $s_t$ is observed,
     q_t=\sum_{m=1}^M w_t^{(m)}q_t^{(m)}.
     \label{eq:mean-aggregation}
 \end{equation}
-The method outputs $[\widehat y_t-q_t,\widehat y_t+q_t]$. Because the weights and candidates are $\mathcal F_{t-1}$-measurable, so is $q_t$. If $M=1$ and the state and window settings agree, \eqref{eq:mean-aggregation} recovers the corresponding single conformal PID trajectory.
+The method outputs $[\widehat y_t-q_t,\widehat y_t+q_t]$. Because the weights and candidates are $\mathcal F_{t-1}$-measurable, so is $q_t$. If $M=1$ and the state and window settings agree, \Cref{eq:mean-aggregation} recovers the corresponding single conformal PID trajectory.
 
 \subsection{Feedback and weight update}
 
@@ -73,7 +73,7 @@ Each expert receives the feedback quantity
 \end{equation}
 The normalized width term favors shorter candidate intervals. The binary term penalizes misses more heavily when aggregate undercoverage has increased $\lambda_t$.
 
-The values in \eqref{eq:binary-meta-loss} are used directly in the next weight update. Specifically, the exponential step is
+The values in \Cref{eq:binary-meta-loss} are used directly in the next weight update. Specifically, the exponential step is
 \begin{equation}
     \widetilde w_{t+1}^{(m)}
     =
@@ -87,7 +87,7 @@ and fixed-share mixing gives
     =(1-\sigma)\widetilde w_{t+1}^{(m)}+\frac{\sigma}{M}.
     \label{eq:fixed-share-weight-update}
 \end{equation}
-The thresholds, configurations, and a batch of weights are not obtained by solving a separate optimization problem. The meta-loss only ranks the already-generated candidates inside \eqref{eq:exponential-weight-update}. The implementation evaluates the exponential step on the log scale.
+The thresholds, configurations, and a batch of weights are not obtained by solving a separate optimization problem. The meta-loss only ranks the already-generated candidates inside \Cref{eq:exponential-weight-update}. The implementation evaluates the exponential step on the log scale.
 
 \subsection{Complete online algorithm}
 
@@ -104,10 +104,10 @@ The thresholds, configurations, and a batch of weights are not obtained by solvi
     \State Set $q_t\gets\sum_m w_t^{(m)}q_t^{(m)}$ and output $[\widehat y_t-q_t,\widehat y_t+q_t]$.
     \State Observe $s_t$ and compute $e_t$ and $\{err_t^{(m)}\}_{m=1}^M$.
     \State Evaluate $\loss_t^{(m)}\gets2q_t^{(m)}/B_q+\lambda_t err_t^{(m)}$.
-    \State Compute $\widetilde w_{t+1}$ using \eqref{eq:exponential-weight-update}.
-    \State Compute $w_{t+1}$ using \eqref{eq:fixed-share-weight-update}.
-    \State Update $\lambda_{t+1}$ using \eqref{eq:lambda-update-main}.
-    \State Update all PID states using \eqref{eq:expert-p-update}--\eqref{eq:expert-threshold-update}.
+    \State Compute $\widetilde w_{t+1}$ using \Cref{eq:exponential-weight-update}.
+    \State Compute $w_{t+1}$ using \Cref{eq:fixed-share-weight-update}.
+    \State Update $\lambda_{t+1}$ using \Cref{eq:lambda-update-main}.
+    \State Update all PID states using \Cref{eq:expert-p-update}--\Cref{eq:expert-threshold-update}.
 \EndFor
 \end{algorithmic}
 \end{algorithm}
@@ -136,6 +136,6 @@ so that $B_q$ has the same interval-length scale as $2q_t^{(m)}$. Let $L$ denote
 
 The experiments use $V=1$ and $\nu=0.02$. All quantities are set before evaluation; $L_0$ and $L$ may differ because score normalization and local weight adaptation serve different purposes.
 
-The aggregation layer introduces parameters, but these parameters do not directly prescribe a threshold trajectory. The expert configurations determine the candidate dynamics, whereas $B_q$, $\xi$, $\sigma$, and $\nu$ set the scale, concentration speed, sharing, and coverage pressure of the online allocation. Rule \eqref{eq:aggregation-rules} converts these choices into reproducible defaults. Its theoretical motivation and scope are given in \Cref{sec:theory}.
+The aggregation layer introduces parameters, but these parameters do not directly prescribe a threshold trajectory. The expert configurations determine the candidate dynamics, whereas $B_q$, $\xi$, $\sigma$, and $\nu$ set the scale, concentration speed, sharing, and coverage pressure of the online allocation. Rule \Cref{eq:aggregation-rules} converts these choices into reproducible defaults. Its theoretical motivation and scope are given in \Cref{sec:theory}.
 
 Each time step requires $O(M)$ arithmetic operations and $O(M)$ controller states and weights. Candidate generation, expert losses, and state updates are separable across experts and can be computed in parallel. The aggregation and normalization reductions are the only operations coupling all candidates.

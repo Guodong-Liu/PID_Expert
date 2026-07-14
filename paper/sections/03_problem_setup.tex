@@ -43,7 +43,7 @@ $err_t=\ind\{y_t\notin\widehat C_t(\alpha_t)\}$, and updates
     \qquad \gamma>0.
     \label{eq:aci-update}
 \end{equation}
-A miss has $err_t=1$ and decreases $\alpha_{t+1}$, selecting a higher score quantile and hence a wider next interval. A covered observation increases $\alpha_{t+1}$ and narrows the next interval. Summing \eqref{eq:aci-update} gives the accounting identity
+A miss has $err_t=1$ and decreases $\alpha_{t+1}$, selecting a higher score quantile and hence a wider next interval. A covered observation increases $\alpha_{t+1}$ and narrows the next interval. Summing \Cref{eq:aci-update} gives the accounting identity
 \begin{equation}
     \frac{1}{T}\sum_{t=1}^T err_t-\alpha
     =\frac{\alpha_1-\alpha_{T+1}}{\gamma T},

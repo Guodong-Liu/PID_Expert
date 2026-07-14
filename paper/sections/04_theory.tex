@@ -7,7 +7,7 @@ PID-Expert has two distinct analytical layers. The fixed-share layer controls ho
 
 \begin{remark}[Expert recoverability]
 \label{rem:fixed-share-floor}
-For $0\le\sigma\le1$, the update in \eqref{eq:fixed-share-weight-update} satisfies
+For $0\le\sigma\le1$, the update in \Cref{eq:fixed-share-weight-update} satisfies
 \begin{equation}
     w_{t+1}^{(m)}\ge\frac{\sigma}{M},
     \qquad m=1,\ldots,M.
@@ -44,7 +44,7 @@ The fixed-share rule $\sigma=1/(2L)$ injects total share mass of order one-half 
 The following result accounts for excessive aggregate misses through the multiplier state. It is distribution free and pathwise.
 
 \paragraph{Assumptions.}
-Let $0<\alpha<1$, $\nu>0$, and $\lambda_1\ge0$. At time $t$, the threshold $q_t$ must be selected before $s_t$ is observed, the aggregate miss is $err_t=\ind\{s_t>q_t\}\in\{0,1\}$, and the multiplier follows \eqref{eq:lambda-update-main}. No stochastic assumption is imposed on the score sequence.
+Let $0<\alpha<1$, $\nu>0$, and $\lambda_1\ge0$. At time $t$, the threshold $q_t$ must be selected before $s_t$ is observed, the aggregate miss is $err_t=\ind\{s_t>q_t\}\in\{0,1\}$, and the multiplier follows \Cref{eq:lambda-update-main}. No stochastic assumption is imposed on the score sequence.
 
 \begin{proposition}[Pathwise aggregate miscoverage bound]
 \label{prop:lambda-certificate}
@@ -64,7 +64,7 @@ If $\lambda_{T+1}=o(T)$, then
 \begin{proof}
 Projection onto the nonnegative half-line gives
 $\lambda_{t+1}\ge\lambda_t+\nu(e_t-\alpha)$.
-Hence $e_t-\alpha\le(\lambda_{t+1}-\lambda_t)/\nu$. Summing over $t=1,\ldots,T$ telescopes and yields \eqref{eq:lambda-bound}. The asymptotic statement follows when $\lambda_{T+1}/T\to0$.
+Hence $e_t-\alpha\le(\lambda_{t+1}-\lambda_t)/\nu$. Summing over $t=1,\ldots,T$ telescopes and yields \Cref{eq:lambda-bound}. The asymptotic statement follows when $\lambda_{T+1}/T\to0$.
 \end{proof}
 
 \paragraph{Interpretation.}
@@ -77,6 +77,6 @@ The proposition begins with the realized aggregate errors. The library, width sc
     \longrightarrow \lambda_{t+1}.
     \label{eq:coverage-dependence-chain}
 \end{equation}
-They are absent from \eqref{eq:lambda-bound} because the telescoping argument starts at the final scalar update, not because they are behaviorally irrelevant. Fixed share and the meta-loss can help control the growth of $\lambda_t$ by reallocating weight, but sublinear multiplier growth is a condition for the asymptotic conclusion rather than a consequence proved here.
+They are absent from \Cref{eq:lambda-bound} because the telescoping argument starts at the final scalar update, not because they are behaviorally irrelevant. Fixed share and the meta-loss can help control the growth of $\lambda_t$ by reallocating weight, but sublinear multiplier growth is a condition for the asymptotic conclusion rather than a consequence proved here.
 
 

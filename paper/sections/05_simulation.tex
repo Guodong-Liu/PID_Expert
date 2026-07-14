@@ -12,9 +12,9 @@ The experiments address four questions:
 \end{enumerate}
 The nonlinear simulation and expert diagnostics primarily address RQ1--RQ2. The distribution-shift simulations address RQ2--RQ4, while the real-data studies address RQ2 and RQ4.
 
-All experiments target coverage $1-\alpha=0.9$ and use the absolute-error score in \eqref{eq:absolute-score}. For each point forecaster, Conformal PID, PID-Expert, DtACI, and AgACI receive the same score sequence. PID-Expert uses weighted-mean threshold aggregation, the binary feedback loss in \eqref{eq:binary-meta-loss}, $V=1$, and $\nu=0.02$. The complete controller and ACI grids are listed in \ref{app:expert-pools} and \ref{app:aci-benchmarks}.
+All experiments target coverage $1-\alpha=0.9$ and use the absolute-error score in \Cref{eq:absolute-score}. For each point forecaster, Conformal PID, PID-Expert, DtACI, and AgACI receive the same score sequence. PID-Expert uses weighted-mean threshold aggregation, the binary feedback loss in \Cref{eq:binary-meta-loss}, $V=1$, and $\nu=0.02$. The complete controller and ACI grids are listed in \ref{app:expert-pools} and \ref{app:aci-benchmarks}.
 
-The algorithms update throughout the warm-up period, but warm-up observations do not enter the reported metrics. \Cref{fig:experiment-protocol} shows the generic timing. 
+The algorithms update throughout the warm-up period, but warm-up observations do not enter the reported metrics. \Cref{tab:experiment-protocol} shows the generic timing. 
 
 
 
@@ -114,7 +114,7 @@ The selected weight trajectories in \Cref{fig:nonlinear-weights} show that alloc
 \subsection{Distribution-shift simulations}
 \label{sec:gibbs-sim}
 
-The second simulation uses the three data-generating mechanisms of \citet[Section~4.1]{gibbs2024} but evaluates symmetric intervals. Conditional on the mean path, the observations are independent with
+The second simulation uses the three data-generating mechanisms of \citet{gibbs2024} but evaluates symmetric intervals. Conditional on the mean path, the observations are independent with
 \begin{equation}
     Y_t\mid\mu_t\sim N(\mu_t,1),
     \qquad t=1,\ldots,6000,
