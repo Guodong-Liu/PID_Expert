@@ -1,11 +1,13 @@
-\section{Conformal prediction and related work}
+\section{Conformal prediction and online calibration}
+\label{sec:background}
 \label{sec:related-work}
+\label{sec:problem-setup}
 
 \subsection{Conformal prediction}
 
-Conformal prediction converts the errors of an arbitrary point or probabilistic forecaster into prediction sets with a distribution-free coverage guarantee \citep{vovk2005,shafer2008,angelopoulos2023gentle}. Consider observations $Z_i=(X_i,Y_i)$ split into a training sample $\mathcal D_{\mathrm{tr}}$ and a calibration sample $\mathcal D_{\mathrm{cal}}$ of size $n_{\mathrm{cal}}$. A regression model $\widehat\mu$ is fitted on $\mathcal D_{\mathrm{tr}}$. For each calibration observation $i\in\mathcal D_{\mathrm{cal}}$, define the nonconformity score as the absolute residual
+Conformal prediction converts the errors of an arbitrary point or probabilistic forecaster into prediction sets with a distribution-free coverage guarantee \citep{vovk2005,shafer2008,angelopoulos2023gentle}. Here we introduce a commmonly used conformal prediction method called split conformal prediction (SCP).  Consider observations $Z_i=(X_i,Y_i)\in\mathbb{R}^d\times\mathbb{R},i=1,...,n$ split into a training sample $\mathcal D_{\mathrm{tr}}$ and a calibration sample $\mathcal D_{\mathrm{cal}}$ of size $n_{\mathrm{cal}}$. A regression model $\widehat\mu$ is fitted on $\mathcal D_{\mathrm{tr}}$. For each calibration observation $i\in\mathcal D_{\mathrm{cal}}$, we can give a nonconformity measure and define the nonconformity score $s_i$ that measures how well the value $Y_i$ conforms with the prediction of our fitted model. A simple type of nonconformity score is the absolute residual
 \begin{equation}
-    R_i=\left|Y_i-\widehat\mu(X_i)\right|,
+    s_i=\left|Y_i-\widehat\mu(X_i)\right|,
     \qquad i\in\mathcal D_{\mathrm{cal}},
     \label{eq:split-scores}
 \end{equation}
@@ -18,13 +20,13 @@ For a probability measure $P$ on $\mathbb R$, let
     Q_\tau(P):=\inf\left\{r\in\mathbb R:F_P(r)\ge\tau\right\},
     \label{eq:quantile-definition}
 \end{equation}
-where $F_P$ is the cumulative distribution function associated with $P$ and $Q_\tau(P)$ is its $\tau$-quantile. Split conformal uses the finite-sample-corrected quantile
+where $F_P$ is the cumulative distribution function associated with $P$ and $Q_\tau(P)$ is its $\tau$-quantile. Given $s_i,i\in\mathcal D_{\mathrm{cal}}$, the quantile can be calculated 
 \begin{equation}
     \widehat q_{1-\alpha}
     =
     Q_{1-\alpha}\!\left(
       \frac{1}{n_{\mathrm{cal}}+1}
-      \sum_{i\in\mathcal D_{\mathrm{cal}}}\delta_{R_i}
+      \sum_{i\in\mathcal D_{\mathrm{cal}}}\delta_{s_i}
       +
       \frac{1}{n_{\mathrm{cal}}+1}\delta_{+\infty}
     \right),
@@ -53,15 +55,3 @@ If the calibration observations and the new observation are exchangeable, the ra
 This coverage guarantee does not require the regression model to be correctly specified; the model primarily determines the efficiency of the resulting prediction interval.This model-agnostic separation between point prediction and calibration has made conformal inference useful with neural networks, random forests, and other black-box forecasters \citep{papadopoulos2002,lei2018}.
 
 Split conformal is one member of a broader family. Full conformal repeatedly refits or re-evaluates the learning algorithm and can be computationally expensive. Inductive or split procedures reduce this cost by reserving calibration data \citep{papadopoulos2002}. Jackknife+ reuses leave-one-out residuals and offers finite-sample guarantees without a dedicated calibration split \citep{barber2021}. Conformalized quantile regression adapts interval shape to covariate-dependent uncertainty before conformal calibration \citep{romano2019}. These methods differ in computation and efficiency, but their standard guarantees rely on exchangeability or a suitable replacement for it.
-
-\subsection{Beyond exchangeability and time-series data}
-
-Temporal observations are ordered, serially dependent, and often nonstationary, so their scores are generally not exchangeable. Several lines of work relax the classical assumption. Weighted conformal methods correct for covariate shift \citep{tibshirani2019}; more general weighting and randomized-order arguments quantify coverage degradation beyond exchangeability \citep{barber2023}; and localized conformal methods adapt calibration to neighborhoods of the current covariate \citep{guan2023}. For dependent observations, block permutations, mixing conditions, and dependence-adjusted empirical distributions provide alternative routes to approximate or asymptotic validity \citep{chernozhukov2018,oliveira2024}.
-
-Time-series-specific methods also exploit forecasting structure directly. EnbPI constructs sequential intervals from ensemble residuals \citep{xu2021}; conformal recurrent architectures calibrate sequence models \citep{stankeviciute2021}; and sequential predictive conformal inference estimates the evolving residual distribution \citep{xu2023}. Recent work treats multistep horizons explicitly, because overlapping forecast errors create horizon-specific temporal dependence that is not captured by calibrating each marginal horizon as if it were exchangeable \citep{wang2024cpts,schlembach2025}. These developments distinguish several targets: finite-sample marginal coverage, long-run empirical coverage, and stable local or rolling coverage. The present paper focuses on online long-run calibration while reporting rolling behavior as a diagnostic.
-
-\subsection{Feedback-based online calibration}
-
-Online conformal methods update calibration after every observed outcome. Adaptive conformal inference (ACI) feeds the latest coverage error back into a time-varying miscoverage level \citep{gibbs2021}. AgACI uses online expert aggregation to reduce sensitivity to the ACI step size \citep{zaffran2022}, while DtACI combines several ACI learning rates with a fixed-share update designed for arbitrary distribution shifts \citep{gibbs2024}. Strongly adaptive online learning and decaying-step variants provide further ways to balance rapid response with long-run stability \citep{bhatnagar2023,angelopoulos2024online}.
-
-Conformal PID takes a different route: it updates the numerical score threshold rather than the quantile index \citep{angelopoulos2023pid}. A proportional term reacts to the latest error, an integral term corrects persistent coverage imbalance, and an optional scorecaster anticipates the next score scale. This threshold-space construction is especially transparent for symmetric absolute-error intervals, where the threshold is the interval half-width. \citet{wang2024cpts} further demonstrate how online conformal threshold updates can be organized for multistep time-series prediction. The detailed update rules of ACI, AgACI, DtACI, and Conformal PID are reviewed in \Cref{sec:problem-setup}.

@@ -1,82 +1,334 @@
 \section{Properties and interpretation}
 \label{sec:theory}
 
-PID-Expert has two distinct analytical layers. The fixed-share layer controls how weight moves among controller trajectories. The multiplier layer yields a pathwise statement about the aggregate miss sequence. Separating them clarifies which conclusions follow from the weight update and which follow from the scalar coverage state.
+PID-Expert has two analytically distinct layers. The first is the fixed-share aggregation layer, which reallocates weight among PID controller trajectories. The second is the validity-multiplier layer, which reacts to the realized miss sequence of the aggregate interval. Following the organization used for DtACI \citep{gibbs2024}, we first establish a local regret bound for the expert-weighting mechanism, then use that bound to motivate the choices of $\xi$ and $\sigma$, and finally state the pathwise coverage property supplied by the multiplier update. 
 
-\subsection{Expert recoverability}
+\subsection{Local regret of the fixed-share aggregation layer}
+\label{sec:local-regret}
 
-\begin{remark}[Expert recoverability]
-\label{rem:fixed-share-floor}
-For $0\le\sigma\le1$, the update in \Cref{eq:fixed-share-weight-update} satisfies
+Fix an interval $I=[r,s]$ of length $L=s-r+1$. For the expert losses in \Cref{eq:binary-meta-loss}, define the weight-averaged first and second moments
 \begin{equation}
-    w_{t+1}^{(m)}\ge\frac{\sigma}{M},
-    \qquad m=1,\ldots,M.
+    \bar\loss_t
+    :=\sum_{m=1}^M w_t^{(m)}\loss_t^{(m)},
+    \qquad
+    \bar v_t
+    :=\sum_{m=1}^M w_t^{(m)}\bigl(\loss_t^{(m)}\bigr)^2.
+    \label{eq:weighted-loss-moments}
+\end{equation}
+The local regret relative to a fixed expert $m$ is
+\begin{equation}
+    \operatorname{Reg}_I(m)
+    :=\sum_{t=r}^s\bar\loss_t
+      -\sum_{t=r}^s\loss_t^{(m)}.
+    \label{eq:local-regret-definition}
+\end{equation}
+This quantity concerns the loss used by the weight update. Its relationship to the realized loss of the aggregate interval is discussed below.
+
+\begin{assumption}[Well-defined expert feedback]
+\label{ass:finite-meta-loss}
+The library is finite, $M<\infty$, and for every $t$ and $m$,
+$0\le \loss_t^{(m)}<\infty$. The aggregation parameters satisfy
+$\xi>0$ and $0<\sigma\le 1/2$. The initial weights are uniform,
+$w_1^{(m)}=1/M$, and subsequent weights follow
+\Cref{eq:exponential-weight-update,eq:fixed-share-weight-update}.
+\end{assumption}
+
+For later use, introduce the exponential normalizer
+\begin{equation}
+    Z_t
+    :=\sum_{m=1}^M
+       w_t^{(m)}\exp\{-\xi\loss_t^{(m)}\}.
+    \label{eq:weight-normalizer}
+\end{equation}
+Then the intermediate weight in \Cref{eq:exponential-weight-update} is
+$\widetilde w_{t+1}^{(m)}=w_t^{(m)}\exp\{-\xi\loss_t^{(m)}\}/Z_t$.
+
+\begin{lemma}[One-step exponential-weights inequality]
+\label{lem:normalizer-upper}
+Under \Cref{ass:finite-meta-loss},
+\begin{equation}
+    \log Z_t
+    \le -\xi\bar\loss_t+\xi^2\bar v_t.
+    \label{eq:normalizer-upper}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+For $x\ge0$, $\exp(-x)\le1-x+x^2$. Applying this inequality with
+$x=\xi\loss_t^{(m)}$, multiplying by $w_t^{(m)}$, and summing over
+$m$ gives
+\[
+    Z_t\le1-\xi\bar\loss_t+\xi^2\bar v_t.
+\]
+The right-hand side is positive because it is at least $Z_t>0$.
+Monotonicity of the logarithm and $\log(1+u)\le u$ therefore yield
+\Cref{eq:normalizer-upper}.
+\end{proof}
+
+\begin{lemma}[Expert recoverability]
+\label{lem:fixed-share-floor}
+Under \Cref{ass:finite-meta-loss}, for every $t\ge1$ and every expert $m$,
+\begin{equation}
+    w_t^{(m)}\ge\frac{\sigma}{M}.
     \label{eq:fixed-share-floor}
 \end{equation}
-Thus every controller remains available when $\sigma>0$.
-\end{remark}
+\end{lemma}
 
-The result is an immediate algebraic consequence of $\widetilde w_{t+1}^{(m)}\ge0$. It is useful under nonstationarity because an expert that was unsuitable in one regime can recover later. The floor preserves access; the subsequent losses determine whether its weight actually increases.
+\begin{proof}
+At initialization, $w_1^{(m)}=1/M\ge\sigma/M$. For $t\ge1$,
+\Cref{eq:fixed-share-weight-update} and
+$\widetilde w_{t+1}^{(m)}\ge0$ imply
+$w_{t+1}^{(m)}\ge\sigma/M$.
+\end{proof}
 
-\subsection{Default aggregation scales}
-
-The aggregation learning rate $\xi$ controls concentration on experts with smaller feedback losses, while $\sigma$ smooths that concentration. Standard second-order exponential-weights analyses motivate a local-window bound of the form \citep{herbster1998tracking,cesabianchi2006prediction}
+\begin{lemma}[Local comparison with a fixed expert]
+\label{lem:normalizer-lower}
+For every interval $I=[r,s]$ and every expert $m$,
 \begin{equation}
-    \operatorname{Reg}_L(\xi)
-    \lesssim
-    \frac{A_{M,L}}{\xi}+\xi LV,
-    \qquad A_{M,L}=\log(2ML)+1,
-    \label{eq:reference-regret-form}
+    \sum_{t=r}^s\log Z_t
+    \ge
+    \log\frac{\sigma}{M}
+    +L\log(1-\sigma)
+    -\xi\sum_{t=r}^s\loss_t^{(m)}.
+    \label{eq:normalizer-lower}
 \end{equation}
-under suitable boundedness or exponential-moment conditions on the losses. Balancing the two displayed terms gives
+\end{lemma}
+
+\begin{proof}
+The fixed-share update satisfies
+\begin{align*}
+    w_{t+1}^{(m)}
+    &\ge(1-\sigma)\widetilde w_{t+1}^{(m)}\\
+    &=(1-\sigma)
+      \frac{w_t^{(m)}\exp\{-\xi\loss_t^{(m)}\}}{Z_t}.
+\end{align*}
+Consequently,
+\[
+    Z_t\ge(1-\sigma)
+    \frac{w_t^{(m)}}{w_{t+1}^{(m)}}
+    \exp\{-\xi\loss_t^{(m)}\}.
+\]
+Multiplying from $t=r$ to $s$ telescopes the weight ratios and gives
+\[
+    \prod_{t=r}^s Z_t
+    \ge(1-\sigma)^L
+       \frac{w_r^{(m)}}{w_{s+1}^{(m)}}
+       \exp\!\left\{-\xi\sum_{t=r}^s\loss_t^{(m)}\right\}.
+\]
+Because $w_{s+1}^{(m)}\le1$ and, by
+\Cref{lem:fixed-share-floor}, $w_r^{(m)}\ge\sigma/M$, taking logarithms proves
+\Cref{eq:normalizer-lower}.
+\end{proof}
+
+\begin{theorem}[Local fixed-expert regret]
+\label{thm:local-fixed-expert-regret}
+Under \Cref{ass:finite-meta-loss}, for every interval $I=[r,s]$ and every expert $m$,
+\begin{align}
+    \operatorname{Reg}_I(m)
+    &\le
+    \xi\sum_{t=r}^s\bar v_t
+    +\frac{\log(M/\sigma)-L\log(1-\sigma)}{\xi}
+    \label{eq:local-regret-exact}\\
+    &\le
+    \xi\sum_{t=r}^s\bar v_t
+    +\frac{\log(M/\sigma)+2\sigma L}{\xi}.
+    \label{eq:local-regret-simplified}
+\end{align}
+\end{theorem}
+
+\begin{proof}
+Summing \Cref{eq:normalizer-upper} over $I$ and combining it with
+\Cref{eq:normalizer-lower} yields
+\[
+    \log\frac{\sigma}{M}+L\log(1-\sigma)
+    -\xi\sum_{t=r}^s\loss_t^{(m)}
+    \le
+    -\xi\sum_{t=r}^s\bar\loss_t
+    +\xi^2\sum_{t=r}^s\bar v_t.
+\]
+Rearranging and dividing by $\xi$ proves
+\Cref{eq:local-regret-exact}. Since
+$-\log(1-\sigma)\le2\sigma$ for
+$0<\sigma\le1/2$, \Cref{eq:local-regret-simplified} follows.
+\end{proof}
+
+Theorem~\ref{thm:local-fixed-expert-regret} controls the weighted expert loss
+$\bar\loss_t$, not automatically the realized loss of the weighted threshold. 
+
+\subsection{Comparison with a target sequence}
+\label{sec:target-comparison}
+
+The fixed-share argument compares PID-Expert with any member of its finite
+library. To compare with an oracle or a time-varying target, a second approximation
+step is required.
+
+\begin{assumption}[Expert-library approximation]
+\label{ass:grid-approximation}
+For a benchmark sequence with finite losses
+$\{\loss_t^\star\}_{t\in I}$, suppose that the library contains an expert
+$m_I$ satisfying
 \begin{equation}
-    \xi_{\mathrm{ref}}
-    =\sqrt{\frac{\log(2ML)+1}{LV}}.
-    \label{eq:xi-reference-rule}
+    \sum_{t=r}^s\loss_t^{(m_I)}
+    -\sum_{t=r}^s\loss_t^\star
+    \le\Delta_{\mathrm{grid}}(I),
+    \qquad \Delta_{\mathrm{grid}}(I)\ge0.
+    \label{eq:grid-approximation}
 \end{equation}
-This is a theoretically motivated reference scale, rather than an oracle-optimal value for the realized meta-loss. For the binary meta-loss used here, the experiments adopt the normalization $V=1$.
+\end{assumption}
 
-The fixed-share rule $\sigma=1/(2L)$ injects total share mass of order one-half over $L$ successive updates while keeping each individual update small. Together, the two rules use only $M$ and a pre-specified local time scale. They select how quickly weights respond and recover; they do not choose the PID threshold trajectories themselves. Additional derivation details are provided in \ref{app:xi-share}.
+\begin{theorem}[Local comparison with a target sequence]
+\label{thm:target-sequence-regret}
+Under \Cref{ass:finite-meta-loss,ass:grid-approximation},
+\begin{equation}
+    \sum_{t=r}^s\bar\loss_t
+    -\sum_{t=r}^s\loss_t^\star
+    \le
+    \xi\sum_{t=r}^s\bar v_t
+    +\frac{\log(M/\sigma)+2\sigma L}{\xi}
+    +\Delta_{\mathrm{grid}}(I).
+    \label{eq:target-sequence-regret}
+\end{equation}
+\end{theorem}
 
-\subsection{Aggregate coverage statement}
+\begin{proof}
+Apply \Cref{thm:local-fixed-expert-regret} with $m=m_I$ and add
+\Cref{eq:grid-approximation}. The intermediate loss of expert $m_I$
+cancels, yielding \Cref{eq:target-sequence-regret}.
+\end{proof}
 
-\paragraph{Purpose.}
-The following result accounts for excessive aggregate misses through the multiplier state. It is distribution free and pathwise.
+\subsection{Rule-based aggregation parameters}
+\label{sec:aggregation-parameter-rules}
 
-\paragraph{Assumptions.}
-Let $0<\alpha<1$, $\nu>0$, and $\lambda_1\ge0$. At time $t$, the threshold $q_t$ must be selected before $s_t$ is observed, the aggregate miss is $err_t=\ind\{s_t>q_t\}\in\{0,1\}$, and the multiplier follows \Cref{eq:lambda-update-main}. No stochastic assumption is imposed on the score sequence.
+The preceding local bound turns the new aggregation parameters into quantities
+that can be set from a chosen time scale rather than selected on the evaluation
+sample. This is the sense in which PID-Expert replaces difficult PID-controller
+selection with more regular aggregation parameters; the method is not parameter
+free.
 
-\begin{proposition}[Pathwise aggregate miscoverage bound]
+\begin{corollary}[Fixed-share scale]
+\label{cor:share-rule}
+For a prescribed local interval length $L$, the value minimizing the
+$\sigma$-dependent complexity term in \Cref{eq:target-sequence-regret} is
+\begin{equation}
+    \sigma^\star=\frac{1}{2L}.
+    \label{eq:share-rule-theory}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+For fixed $\xi$, the relevant term is
+$g(\sigma)=\log(M/\sigma)+2\sigma L$.
+It is strictly convex because $g''(\sigma)=1/\sigma^2>0$, and
+$g'(\sigma)=-1/\sigma+2L$ vanishes at $\sigma=1/(2L)$.
+For $L\ge1$, this value satisfies $0<\sigma\le1/2$.
+\end{proof}
+
+Let
+\begin{equation}
+    S_I:=\sum_{t=r}^s\bar v_t,
+    \qquad
+    V_I:=\frac{S_I}{L}.
+    \label{eq:realized-second-moment}
+\end{equation}
+
+\begin{corollary}[Aggregation learning-rate scale]
+\label{cor:xi-rule}
+If $S_I>0$ and $\sigma=1/(2L)$, the value of $\xi$ minimizing the
+right-hand side of \Cref{eq:target-sequence-regret} is
+\begin{equation}
+    \xi_I^\star
+    =\sqrt{\frac{\log(2ML)+1}{S_I}}
+    =\sqrt{\frac{\log(2ML)+1}{LV_I}}.
+    \label{eq:xi-realized-optimum}
+\end{equation}
+At this value,
+\begin{equation}
+    \frac{1}{L}\operatorname{Reg}_I(m)
+    \le
+    2\sqrt{\frac{V_I\{\log(2ML)+1\}}{L}}.
+    \label{eq:average-regret-rate}
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+After substituting $\sigma=1/(2L)$, the $\xi$-dependent bound is
+\[
+    \xi S_I+\frac{\log(2ML)+1}{\xi}.
+\]
+This strictly convex function has derivative
+$S_I-\{\log(2ML)+1\}/\xi^2$, which vanishes at
+\Cref{eq:xi-realized-optimum}. Substitution gives
+\Cref{eq:average-regret-rate}.
+\end{proof}
+
+The realized scale $V_I$ is unknown before observing the interval. We therefore
+choose a reference second-moment scale $V>0$ in advance and use
+\begin{equation}
+    \boxed{
+    \sigma=\frac{1}{2L},
+    \qquad
+    \xi=\sqrt{\frac{\log(2ML)+1}{LV}}
+    }.
+    \label{eq:aggregation-rules-theory}
+\end{equation}
+
+\subsection{Pathwise aggregate coverage}
+\label{sec:pathwise-coverage}
+
+We give the long-run coverage guarantee through the scalar multiplier update.
+
+
+\begin{proposition}[Pathwise upper bound on aggregate miscoverage]
 \label{prop:lambda-certificate}
 For every $T\ge1$,
 \begin{equation}
     \frac{1}{T}\sum_{t=1}^T e_t
     \le
-    \alpha+\frac{\lambda_{T+1}-\lambda_1}{\nu T}.
+    \alpha+
+    \frac{\lambda_{T+1}-\lambda_1}{\nu T}.
     \label{eq:lambda-bound}
 \end{equation}
-If $\lambda_{T+1}=o(T)$, then
+Consequently, if $\lambda_{T+1}=o(T)$, then
 \begin{equation}
-    \limsup_{T\to\infty}\frac{1}{T}\sum_{t=1}^T e_t\le\alpha.
+    \limsup_{T\to\infty}
+    \frac{1}{T}\sum_{t=1}^T e_t
+    \le\alpha.
+    \label{eq:lambda-asymptotic-upper}
 \end{equation}
 \end{proposition}
 
 \begin{proof}
-Projection onto the nonnegative half-line gives
-$\lambda_{t+1}\ge\lambda_t+\nu(e_t-\alpha)$.
-Hence $e_t-\alpha\le(\lambda_{t+1}-\lambda_t)/\nu$. Summing over $t=1,\ldots,T$ telescopes and yields \Cref{eq:lambda-bound}. The asymptotic statement follows when $\lambda_{T+1}/T\to0$.
+Projection onto the nonnegative half-line implies
+\[
+    \lambda_{t+1}
+    \ge\lambda_t+\nu(e_t-\alpha).
+\]
+Hence
+$e_t-\alpha\le(\lambda_{t+1}-\lambda_t)/\nu$.
+Summing from $t=1$ to $T$ telescopes and gives
+\Cref{eq:lambda-bound}. Dividing the remainder by $T$ proves
+\Cref{eq:lambda-asymptotic-upper} when $\lambda_{T+1}/T\to0$.
 \end{proof}
 
-\paragraph{Interpretation.}
-The proposition begins with the realized aggregate errors. The library, width scale, aggregation learning rate, and share rate affect those errors through
+
+\subsection{Interpretation and scope}
+\label{sec:theory-scope}
+
+The coverage proposition starts from the realized aggregate error after the
+threshold has already been formed. The complete dependence chain is
 \begin{equation}
-    (\{\theta_m\},B_q,\xi,\sigma)
-    \longrightarrow \{q_t^{(m)},w_t^{(m)}\}
+    (\{\theta_m\},B_q,\xi,\sigma,\nu)
+    \longrightarrow
+    \{q_t^{(m)},w_t^{(m)}\}_{m=1}^M
     \longrightarrow q_t
     \longrightarrow e_t
-    \longrightarrow \lambda_{t+1}.
+    \longrightarrow\lambda_{t+1}.
     \label{eq:coverage-dependence-chain}
 \end{equation}
-They are absent from \Cref{eq:lambda-bound} because the telescoping argument starts at the final scalar update, not because they are behaviorally irrelevant. Fixed share and the meta-loss can help control the growth of $\lambda_t$ by reallocating weight, but sublinear multiplier growth is a condition for the asymptotic conclusion rather than a consequence proved here.
-
-
+The quantities $\{\theta_m\}$, $B_q$, $\xi$, and $\sigma$ do not appear in
+\Cref{eq:lambda-bound} because its proof begins at the final scalar update. The
+step $\nu$ appears because it directly scales that update. Fixed share, the
+meta-loss, and the expert library remain behaviorally important because they
+change $q_t$, $e_t$, and the growth of $\lambda_t$. Indeed,
+\Cref{prop:lambda-certificate} would remain algebraically true for any predictable
+rule that generates $q_t$ and then applies the same multiplier update.

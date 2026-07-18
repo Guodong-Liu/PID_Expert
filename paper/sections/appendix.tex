@@ -1,20 +1,4 @@
-\section{Reference aggregation scale}
-\label{app:xi-share}
 
-Let $A_{M,L}=\log(2ML)+1$. A standard second-order exponential-weights calculation over a local interval of length $L$ has the template
-\begin{equation}
-    \operatorname{Reg}_L(\xi)
-    \le \frac{A_{M,L}}{\xi}+\xi LV,
-    \label{eq:appendix-regret-template}
-\end{equation}
-provided the loss sequence satisfies the boundedness or exponential-moment condition required by the chosen exponential-weights inequality. The two terms represent initial model complexity and accumulated second-order variation. Minimizing the right-hand side as a function of the analytical scale $\xi$ gives
-\begin{equation}
-    \xi_{\mathrm{ref}}
-    =\sqrt{\frac{A_{M,L}}{LV}}.
-\end{equation}
-The binary-loss experiments use $V=1$ as a reference normalization fixed before evaluation. The realized loss contains both the normalized width and the data-dependent multiplier, so this calculation provides a default scale rather than an exact realized-loss optimum.
-
-The share rule $\sigma=1/(2L)$ supplies a small uniform component at each update. Over $L$ steps, the total injected share mass is approximately $L\sigma=1/2$. This interpretation links the recovery time scale to the same local window without selecting $\sigma$ on the evaluation period. The runtime algorithm does not minimize \eqref{eq:appendix-regret-template}; it substitutes each observed $\loss_t^{(m)}$ directly into \eqref{eq:exponential-weight-update}.
 
 \section{Expert libraries}
 \label{app:expert-pools}
