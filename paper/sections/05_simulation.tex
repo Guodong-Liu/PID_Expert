@@ -3,7 +3,7 @@
 \label{sec:experiments}
 
 
-In this section we evaluate the proposed aggregation method using two simulated settings. All experiments target coverage $1-\alpha=0.9$ and use the absolute-error score in \Cref{eq:absolute-score}. For each point forecaster, Conformal PID, PID-Expert, DtACI, and AgACI receive the same score sequence. PID-Expert uses weighted-mean threshold aggregation, the binary feedback loss in \Cref{eq:binary-meta-loss}, $V=1$, and $\nu=0.02$. The complete controller and ACI grids are listed in \ref{app:expert-pools} and \ref{app:aci-benchmarks}.
+In this section we evaluate the proposed aggregation method using two simulated settings. All experiments target coverage $1-\alpha=0.9$ and use the absolute-error score in \Cref{eq:absolute-score}. For each point forecaster, Conformal PID, PID-Expert, DtACI, and AgACI receive the same score sequence. PID-Expert uses weighted-mean threshold aggregation, the binary feedback loss in \Cref{eq:binary-meta-loss}, $V=1$, and $\nu=0.02$. The complete controller and ACI grids are listed in \Cref{app:expert-pools} and \Cref{app:aci-benchmarks}.
 
 For an evaluation set $\mathcal T$, empirical and rolling coverage are
 \begin{align}
@@ -50,7 +50,7 @@ where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and
     \end{threeparttable}
 \end{table}
 
-\ref{tab:nonlinear-four-method} presents the rolling coverage, interval width and MSIS for the four methods. PID-Expert attains coverage $0.901$, closest to the 0.9 target. Conformal PID covers at $0.904$, whereas DtACI and AgACI fall below the target at $0.892$ and $0.894$. Among the methods within the coverage tolerance, PID-Expert reduces mean width from $0.361$ to $0.351$ and MSIS from $2.516$ to $2.488$ relative to Conformal PID. DtACI and AgACI are shorter, but their widths are accompanied by lower coverage and are therefore not treated as unqualified efficiency improvements.
+\Cref{tab:nonlinear-four-method} presents the rolling coverage, interval width and MSIS for the four methods. PID-Expert attains coverage $0.901$, closest to the 0.9 target. Conformal PID covers at $0.904$, whereas DtACI and AgACI fall below the target at $0.892$ and $0.894$. Among the methods within the coverage tolerance, PID-Expert reduces mean width from $0.361$ to $0.351$ and MSIS from $2.516$ to $2.488$ relative to Conformal PID. DtACI and AgACI are shorter, but their widths are accompanied by lower coverage and are therefore not treated as unqualified efficiency improvements.
 
 \begin{figure}[!htbp]
     \centering
@@ -59,7 +59,7 @@ where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and
     \label{fig:nonlinear-rolling}
 \end{figure}
 
-\ref{fig:nonlinear-rolling} shows the trajectory of the methods. Conformal PID and PID-expert showslower fluctuation in rolling coverage than DtACI and AgACI. As for width, PID-Expert performs better than conformal PID most of the time.
+\Cref{fig:nonlinear-rolling} shows the trajectory of the methods. Conformal PID and PID-expert showslower fluctuation in rolling coverage than DtACI and AgACI. As for width, PID-Expert performs better than conformal PID most of the time.
 
 \Cref{fig:nonlinear-expert-scatter} compares the aggregate with all 343 PID candidates. The hindsight best feasible expert has coverage $0.903$ and mean width $0.344$. PID-Expert reaches width $0.351$ without knowing this oracle in advance, closing approximately $61\%$ of the width gap between Conformal PID and the hindsight feasible expert. Horizontal bands occur because coverage is a finite-sample proportion.
 
@@ -148,7 +148,7 @@ Conformal PID starts from $q_1=\Phi^{-1}(0.95)$ and uses $(\eta,K_I)=(0.1,2)$. P
     \small
     \input{tables/gibbs_results.tex}
     \begin{tablenotes}[flushleft]\footnotesize
-        \item Min roll. cov. is the minimum 500-point rolling coverage after warm-up, averaged across trials. Instant gap is the average of $|\Pr\{-q_t\le Y_t\le q_t\mid\mu_t\}-0.9|$. 
+        \item Min roll. cov. is the minimum 500-point rolling coverage after warm-up, averaged across trials. 
     \end{tablenotes}
     \end{threeparttable}
 \end{table}

@@ -7,7 +7,7 @@ PID-Expert extends Conformal PID in the same way that conformal calibration exte
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.98\textwidth]{pid_expert_framework.png}
+    \includegraphics[width=0.98\textwidth]{pid_expert_framework_v1.png}
     \caption{The PID-Expert predict--observe--update cycle. Before observing $y_t$, the controller library produces candidate thresholds and the current weights form the aggregate interval. The observed score then supplies expert and aggregate feedback. Fixed-share weights, the validity multiplier, and all PID states are updated for the next time point.}
     \label{fig:pid-expert-framework}
 \end{figure}
@@ -87,7 +87,7 @@ After $y_{t+1}$ is observed, the aggregate miss is $err_{t+1}=\ind\{s_{t+1}>q_{t
     \qquad \lambda_1=0,\quad \nu>0.
     \label{eq:lambda-update-main}
 \end{equation}
-where $\nu > 0$ is a step size. Thus, the expert weights are not updated using a fixed loss. Instead, the meta-loss itself becomes validity-aware: persistent undercoverage makes the aggregation rule more conservative, while persistent overcoverage shifts emphasis back toward narrower intervals.
+where $\nu > 0$ is a step size. Thus, the expert weights are not updated using a fixed loss. Instead, the meta-loss itself becomes validity-aware: persistent undercoverage makes the aggregation rule more conservative, while persistent overcoverage shifts emphasis back toward narrower intervals. In the following experiments，we set $\nu=0.02$.
 
 The normalized width term favors shorter candidate intervals. The binary term penalizes misses more heavily when aggregate undercoverage has increased $\lambda_t$.
 

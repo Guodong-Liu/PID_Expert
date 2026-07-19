@@ -1,8 +1,0 @@
-\section{Conclusion}
-\label{sec:conclusion}
-
-Conformal PID control is attractive because it updates score thresholds directly, but committing to one proportional, integral, and saturation configuration can make its empirical behavior task dependent. PID-Expert replaces that commitment with a library of complete PID controller trajectories and an online aggregation step.
-
-Across the nonlinear and distribution-shift simulations, PID-Expert consistently reduced mean interval width relative to a single conformal PID controller while maintaining average coverage near the 0.9 target. Similar gains appeared for most energy and bikeshare forecasts, with the strongest improvements for individual bikeshare models. Comparisons with DtACI and AgACI varied by setting, indicating that threshold-scale, miscoverage-level, and bound-level adaptation have complementary strengths.
-
-These results support PID-Expert as a practical way to reduce sensitivity to controller configuration, rather than as a universal replacement for other online conformal methods. Future work should connect expert switching more directly to aggregate coverage, automate score-scaled library construction, and extend the framework to asymmetric and multistep intervals.

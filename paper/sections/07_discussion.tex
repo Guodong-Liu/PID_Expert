@@ -1,22 +1,13 @@
-\section{Discussion}
+\section{Discussion and conclusion}
 \label{sec:discussion}
 
-\subsection{What aggregation changes}
+Conformal PID control is attractive because it updates score thresholds directly, but committing to one proportional, integral, and saturation configuration can make its empirical behavior task dependent. PID-Expert replaces that commitment with a library of complete PID controller trajectories and an online aggregation step. This changes the decision from selecting one trajectory before deployment to combining several trajectories using observed interval feedback. For complex time series, our aggregation can choose proper experts for every phrase. And there is a little rise in computational overhead since each expert can be calculated in parallel.
 
-PID-Expert converts the choice of $(\eta,K_I,C_{\mathrm{sat}})$ into sequential allocation across a controller library. This changes the decision from selecting one trajectory before deployment to combining several trajectories using observed interval feedback. The aggregation layer has its own quantities, but their roles are narrower: $B_q$ normalizes width, $\xi$ controls concentration, $\sigma$ controls recovery and smoothing, and $\nu$ controls multiplier response. They influence finite-sample behavior through the weights rather than directly specifying one threshold path. The default rules make these quantities reproducible across experiments, although they do not establish universal insensitivity.
+Across the nonlinear and distribution-shift simulations, PID-Expert consistently reduced mean interval width relative to a single conformal PID controller while maintaining average coverage near the 0.9 target. Similar gains appeared for most energy and bikeshare forecasts, with the strongest improvements for individual bikeshare models. Comparisons with DtACI and AgACI varied by setting, indicating that threshold-scale, miscoverage-level, and bound-level adaptation have complementary strengths. These results support PID-Expert as a practical way to reduce sensitivity to controller configuration, rather than as a universal replacement for other online conformal methods. 
 
-The expert library remains important. In the real-data experiments, scaling $K_I$ by the warm-up score bound places the integral candidates on the observed data scale. A fixed value suitable for standardized scores can be poorly matched to energy or count errors. Conversely, an extreme warm-up maximum can create an overly broad library. Robust scale estimates or data-driven library expansion are promising refinements.
-
-\subsection{Comparison across adaptation scales}
-
-PID-Expert, DtACI, and AgACI address calibration sensitivity at different levels. PID-Expert combines score thresholds, DtACI combines adaptive miscoverage levels before quantile mapping, and AgACI combines interval bounds. The experiments show no uniform ordering. PID-Expert consistently improves mean width relative to Conformal PID in the distribution-shift simulations and in most real-data forecasts. DtACI and AgACI are more efficient in some stationary or energy settings, while their intervals can widen substantially after shifts.
-
-The nonlinear expert geometry illustrates the distinction between online adaptation and hindsight selection. PID-Expert approaches a favorable region of the controller cloud without knowing the best feasible expert. It does not need to remain on one controller, and fixed share preserves the ability to move after a change. Weighted-mean aggregation can nevertheless be pulled below conservative candidates, as seen for the bikeshare model average.
+However, the analysis is restricted to one-step symmetric absolute-error intervals. Natural extensions include asymmetric lower and upper libraries, horizon-specific controllers for multistep forecasting, robust automatic construction of score-scaled grids, and alternative aggregation operators such as weighted upper quantiles. 
 
 
 
-\subsection{Limitations and extensions}
 
-The analysis is restricted to one-step symmetric absolute-error intervals. The multiplier result controls an upper accounting deviation of aggregate miscoverage and requires sublinear multiplier growth for its asymptotic interpretation. It does not establish switching regret or a two-sided PID calibration bound for the weighted aggregate. The expert library may also fail to include a well-scaled controller, and the current weighted mean can be aggressive when weight is spread across thresholds.
 
-Natural extensions include asymmetric lower and upper libraries, horizon-specific controllers for multistep forecasting, robust automatic construction of score-scaled grids, and alternative aggregation operators such as weighted upper quantiles. A final PID correction applied after aggregation could also separate the efficiency gained from controller allocation from a last-stage calibration mechanism. Establishing a joint theorem that connects switching-expert regret, multiplier growth, and aggregate coverage is the main theoretical direction.
