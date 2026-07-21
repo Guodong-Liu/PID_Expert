@@ -87,7 +87,7 @@ After $y_{t+1}$ is observed, the aggregate miss is $err_{t+1}=\ind\{s_{t+1}>q_{t
     \qquad \lambda_1=0,\quad \nu>0.
     \label{eq:lambda-update-main}
 \end{equation}
-where $\nu > 0$ is a step size. Thus, the expert weights are not updated using a fixed loss. Instead, the meta-loss itself becomes validity-aware: persistent undercoverage makes the aggregation rule more conservative, while persistent overcoverage shifts emphasis back toward narrower intervals. In the following experiments，we set $\nu=0.02$.
+where $\nu > 0$ is a step size. Thus, the expert weights are not updated using a fixed loss. Instead, the meta-loss itself becomes validity-aware: persistent undercoverage makes the aggregation rule more conservative, while persistent overcoverage shifts emphasis back toward narrower intervals. In the following experiments, we set $\nu=0.02$.
 
 The normalized width term favors shorter candidate intervals. The binary term penalizes misses more heavily when aggregate undercoverage has increased $\lambda_t$.
 

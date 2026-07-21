@@ -305,22 +305,23 @@ def ewma_trend_forecast(y: np.ndarray, config: DatasetConfig) -> np.ndarray:
     """EWMA-smoothed local trend forecast with a seasonal anchor."""
     y = np.asarray(y, dtype=float)
     forecast = np.full(y.size, np.nan, dtype=float)
-    if y.size < config.weekly_period + 2:
+    first_target = int(config.weekly_period)
+    if y.size <= first_target:
         return forecast
     lam = 0.94
-    var = float(np.var(np.diff(y[: config.weekly_period + 1])))
-    scale_floor = max(float(np.std(y[: config.weekly_period])), 1.0)
-    forecast[1] = y[0]
-    for t in range(2, y.size):
+    initial_history = y[:first_target]
+    var = float(np.var(np.diff(initial_history)))
+    scale_floor = max(float(np.std(initial_history)), 1.0)
+    for t in range(first_target, y.size):
         delta = y[t - 1] - y[t - 2]
-        var = lam * var + (1.0 - lam) * delta * delta
+        if t > first_target:
+            var = lam * var + (1.0 - lam) * delta * delta
         vol = float(np.sqrt(max(var, 1e-12)))
         shrink = 1.0 / (1.0 + vol / scale_floor)
-        seasonal_anchor = y[t - config.weekly_period] if t >= config.weekly_period else y[t - 1]
+        seasonal_anchor = y[t - config.weekly_period]
         local_trend_pred = y[t - 1] + shrink * delta
         forecast[t] = 0.75 * local_trend_pred + 0.25 * seasonal_anchor
     return np.maximum(forecast, 0.0)
-
 
 def mlp_calendar_forecast(
     y: np.ndarray,
