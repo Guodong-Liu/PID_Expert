@@ -8,7 +8,7 @@ PID-Expert extends Conformal PID in the same way that conformal calibration exte
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{pid_expert_framework_v1.png}
-    \caption{The PID-Expert predict--observe--update cycle. Before observing $y_t$, the controller library produces candidate thresholds and the current weights form the aggregate interval. The observed score then supplies expert and aggregate feedback. Fixed-share weights, the validity multiplier, and all PID states are updated for the next time point.}
+    \caption{The PID-Expert predict--observe--update cycle. Before observing $y_t$, the controller library produces candidate thresholds and the current weights form the aggregate interval. The observed value then supplies expert and aggregate feedback. Weights, the validity multiplier, and all PID states are updated for the next time point.}
     \label{fig:pid-expert-framework}
 \end{figure}
 
@@ -24,7 +24,7 @@ It maintains a proportional state $q_t^{P,(m)}$, a cumulative error $I_t^{(m)}$,
 
 After observing the expert miss
 \begin{equation}
-    e_t^{(m)}=\ind\{s_t>q_t^{(m)}\},
+    err_t^{(m)}=\ind\{s_t>q_t^{(m)}\},
     \label{eq:expert-miss}
 \end{equation}
 the states are updated by
@@ -55,7 +55,7 @@ To aggregate experts in a way that targets both validity and efficiency, we prop
     =\frac{2q_t^{(m)}}{B_q}+\lambda_t err_t^{(m)},
     \label{eq:binary-meta-loss}
 \end{equation}
-where $B_q > 0$ is a normalization constant and $\lambda_t > 0$ is a time-varing validity multiplier. The first term measures normalized interval width, while the second penalizes realized miscoverage. The multiplier $\lambda_t$ plays the same role as in primal-dual methods: when undercoverage becomes too frequent, the loss places more emphasis on validity; when the method is overly conservative, interval width becomes relatively more important.
+where $B_q > 0$ is a normalization constant and $\lambda_t > 0$ is a time-varing validity multiplier. The first term measures normalized interval width, while the second penalizes realized miscoverage. 
 
 The values in \Cref{eq:binary-meta-loss} are used directly in the next weight update. Specifically, the exponential step is
 \begin{equation}
@@ -89,8 +89,6 @@ After $y_{t+1}$ is observed, the aggregate miss is $err_{t+1}=\ind\{s_{t+1}>q_{t
 \end{equation}
 where $\nu > 0$ is a step size. Thus, the expert weights are not updated using a fixed loss. Instead, the meta-loss itself becomes validity-aware: persistent undercoverage makes the aggregation rule more conservative, while persistent overcoverage shifts emphasis back toward narrower intervals. In the following experiments, we set $\nu=0.02$.
 
-The normalized width term favors shorter candidate intervals. The binary term penalizes misses more heavily when aggregate undercoverage has increased $\lambda_t$.
-
 The thresholds, configurations, and a batch of weights are not obtained by solving a separate optimization problem. The meta-loss only ranks the already-generated candidates inside \Cref{eq:exponential-weight-update}. The complete algorithm is shown in \Cref{alg:pid-expert}.
 
 
@@ -122,15 +120,10 @@ PID parameters.
 Let $L_0$ be the initial score-scale window. We set
 \begin{equation}
     B_q
-    =2\max\left\{
-       Q_{0.9}(s_{1:L_0}),
-       0.01\max_{t\le L_0}s_t,
-       \varepsilon
-    \right\},
-    \qquad \varepsilon>0,
+    =2Q_{0.9}(s_{1:L_0}),
     \label{eq:bq-scale}
 \end{equation}
-so that $B_q$ has the same interval-length scale as $2q_t^{(m)}$. Let $L$ denote a prescribed local time scale and let $V>0$ be a reference second-moment scale. The default aggregation settings are
+so that $B_q$ has the same interval-length scale as $2q_t^{(m)}$. Let $L$ denote a prescribed local time scale and let $V>0$ be a reference second-moment scale for the loss function. The default aggregation settings are
 \begin{equation}
     \sigma=\frac{1}{2L},
     \qquad

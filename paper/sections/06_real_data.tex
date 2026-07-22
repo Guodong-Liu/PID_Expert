@@ -1,7 +1,7 @@
 \section{Real-data applications}
 \label{sec:real-data}
 
-We use two real-world datasets to examine the proposed method. In both applications, PID-Expert aggregates $M=9\times9\times9=729$ experts. Conformal PID uses a single controller constructed from the same reference score scale, while DtACI and AgACI use nine ACI step-size experts. The complete PID and ACI grids are provided in \Cref{app:expert-pools,app:aci-benchmarks}. All methods target coverage $1-\alpha=0.9$, and we report empirical coverage, mean width, median width, and MSIS.
+In this section, we use two real-world datasets to examine the proposed method. In both applications, PID-Expert aggregates $M=9\times9\times9=729$ experts. Conformal PID uses a single controller constructed from the same reference score scale, while DtACI and AgACI use nine ACI step-size experts. The complete PID and ACI grids are provided in \Cref{app:expert-pools,app:aci-benchmarks}. All methods target coverage $1-\alpha=0.9$, and we report empirical coverage, mean width, median width, and MSIS.
 
 In order to test the performance under different forecasting models, three representative forecasters and one forecast combination model are reported. The last-value forecast uses $\widehat y_t=y_{t-1}$; daily naive uses the observation one daily seasonal period earlier; and EWMA trend combines an exponentially weighted local level and trend with a seasonal anchor. The average model combines 13 common forecasts listed in \Cref{app:forecast-models}.
 
@@ -58,7 +58,7 @@ The energy series contains operational metering data from Hohhot, China, sampled
 
 
 \subsection{Capital Bikeshare Data}
-The Capital Bikeshare series contains hourly trip counts for the Washington, DC metropolitan area. We use 8784 observations from 31 May 2025 00:00 to 31 May 2026 23:00. The lower panel in \Cref{fig:real-series} displays the bikeshare data and you can see obvious periodic features. The usage counts in weekends, midnight and winter are often lower since people are less likely to ride a bike at that time.  Here $L=L_0=168$, while the first 168 available scores are excluded from evaluation to provide a one week assessment warm-up. This gives $\sigma=0.00298$ and $\xi=0.283$. Widths are measured in rides per hour. The data is publicly available from \url{https://capitalbikeshare.com/system-data}.
+The Capital Bikeshare series contains hourly trip counts for the Washington, DC metropolitan area. We use 8784 observations from 31 May 2025 00:00 to 31 May 2026 23:00. The lower panel in \Cref{fig:real-series} displays the bikeshare data and you can see obvious periodic features. The usage counts in weekends, midnight and winter are often lower caused by commuting or the temperature.  Here $L=L_0=168$, while the first 168 available scores are excluded from evaluation to provide a one week assessment warm-up. This gives $\sigma=0.00298$ and $\xi=0.283$. Widths are measured in rides per hour. The data is publicly available from \url{https://capitalbikeshare.com/system-data}.
 
 
 
@@ -77,16 +77,16 @@ The Capital Bikeshare series contains hourly trip counts for the Washington, DC 
 \end{table}
 
 
-The results are shown in \Cref{tab:bikeshare-results}. PID-Expert covers between $0.899$ and $0.900$ for the three individual forecasts, while its all-model-average coverage is lower. For last value, daily naive, and EWMA trend, PID-Expert reduces mean width relative to Conformal PID by $3.4\%$, $6.5\%$, and $8.6\%$, respectively, while retaining comparable coverage. PID-Expert has the smallest mean width for the last-value and daily-naive forecasts; DtACI is slightly shorter only for EWMA trend but undercovers in all three cases. AgACI has the lowest MSIS but wider mean intervals than PID-Expert.
+The results are shown in \Cref{tab:bikeshare-results}. PID-Expert covers between $0.899$ and $0.900$ for the three individual forecasts, while its all-model-average coverage is lower. For last value, daily naive, and EWMA trend, PID-Expert reduces mean width relative to Conformal PID by $3.4\%$, $6.5\%$, and $8.6\%$, respectively, while retaining comparable coverage. PID-Expert has the smallest mean width for the last-value and daily-naive forecasts; DtACI is slightly shorter only for EWMA trend but undercovers in all four cases. AgACI has the lowest MSIS but wider mean intervals than PID-Expert.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{bikeshare_rolling_boxplots.png}
-    \caption{Capital Bikeshare data: distributions of rolling coverage and rolling mean width across the four reported forecasting models. The red dashed line marks the 0.9 coverage target; boxes summarize the temporal distribution after a common display start.}
+    \caption{Distributions of rolling coverage and rolling mean width across the four reported forecasting models. The red dashed line marks the 0.9 coverage target while the blue dashed lines indicate the median interval width of the PID-Expert method.}
     \label{fig:bikeshare-rolling-boxplots}
 \end{figure}
 
-The compact boxplots in \Cref{fig:bikeshare-rolling-boxplots} complement the aggregate table by displaying local stability. PID-Expert produces a favorable width distribution for the individual forecasts, but its lower tail of rolling coverage remains a limitation, especially for the all-model average.
+\Cref{fig:bikeshare-rolling-boxplots} reveals differences in local behavior that are not apparent from the aggregate results alone. For the last-value, daily-naive, and EWMA-trend forecasts, the rolling coverage of PID-Expert remains centered close to the nominal level, while its rolling-width distribution is generally shifted to the left of that of Conformal PID. The reductions are particularly visible for the daily-naive and EWMA-trend forecasts and extend to the upper tail of the width distribution, indicating that the efficiency gain is not driven by only a few time points. DtACI produces comparable or occasionally narrower intervals, but its rolling coverage is more frequently below the target, whereas AgACI tends to be more conservative, especially under the daily-naive forecast. 
 
 
 

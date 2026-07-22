@@ -5,7 +5,7 @@
 
 \subsection{Conformal prediction}
 
-Conformal prediction converts the errors of an arbitrary point or probabilistic forecaster into prediction sets with a distribution-free coverage guarantee \citep{vovk2005,shafer2008,angelopoulos2023gentle}. Here we introduce a commmonly used conformal prediction method called split conformal prediction (SCP).  Consider observations $Z_i=(X_i,Y_i)\in\mathbb{R}^d\times\mathbb{R},i=1,...,n$ split into a training sample $\mathcal D_{\mathrm{tr}}$ and a calibration sample $\mathcal D_{\mathrm{cal}}$ of size $n_{\mathrm{cal}}$. A regression model $\widehat\mu$ is fitted on $\mathcal D_{\mathrm{tr}}$. For each calibration observation $i\in\mathcal D_{\mathrm{cal}}$, we can give a nonconformity measure and define the nonconformity score $s_i$ that measures how well the value $Y_i$ conforms with the prediction of our fitted model. A simple type of nonconformity score is the absolute residual
+Conformal prediction converts the errors of an arbitrary point or probabilistic forecaster into prediction sets with a distribution-free coverage guarantee \citep{vovk2005,shafer2008,angelopoulos2023gentle}. Here we introduce a commmonly used conformal prediction method called split conformal prediction (SCP).  Consider observations $Z_i=(X_i,Y_i)\in\mathbb{R}^d\times\mathbb{R},i=1,...,n$ split into a training sample $\mathcal D_{\mathrm{tr}}$ of size $n_{train}$ and a calibration sample $\mathcal D_{\mathrm{cal}}$ of size $n_{\mathrm{cal}}$. A regression model $\widehat\mu$ is fitted on $\mathcal D_{\mathrm{tr}}$. For each calibration observation $i\in\mathcal D_{\mathrm{cal}}$, we can give a nonconformity measure and define the nonconformity score $s_i$ that measures how well the value $Y_i$ conforms with the prediction of our fitted model. A simple type of nonconformity score is the absolute residual
 \begin{equation}
     s_i=\left|Y_i-\widehat\mu(X_i)\right|,
     \qquad i\in\mathcal D_{\mathrm{cal}},
@@ -34,7 +34,7 @@ where $F_P$ is the cumulative distribution function associated with $P$ and $Q_\
 \end{equation}
 where $\delta_r$ denotes a unit point mass at $r$. The additional point mass at $+\infty$ provides the standard finite-sample correction.
 
-The resulting prediction interval for a new covariate $X_{n+1}$ is
+The resulting prediction interval for a new covariate $X_{n+1}$ can be build as
 \begin{equation}
     \widehat C(X_{n+1})
     =
@@ -52,6 +52,5 @@ If the calibration observations and the new observation are exchangeable, the ra
     \ge 1-\alpha.
     \label{eq:split-guarantee}
 \end{equation}
-This coverage guarantee does not require the regression model to be correctly specified; the model primarily determines the efficiency of the resulting prediction interval.This model-agnostic separation between point prediction and calibration has made conformal inference useful with neural networks, random forests, and other black-box forecasters \citep{papadopoulos2002,lei2018}.
+This coverage guarantee does not require the regression model to be correctly specified; the model primarily determines the efficiency of the resulting prediction interval. This model-agnostic separation between point prediction and calibration has made conformal inference useful with neural networks, random forests, and other black-box forecasters \citep{papadopoulos2002,lei2018}.
 
-Split conformal is one member of a broader family. Full conformal repeatedly refits or re-evaluates the learning algorithm and can be computationally expensive. Inductive or split procedures reduce this cost by reserving calibration data \citep{papadopoulos2002}. Jackknife+ reuses leave-one-out residuals and offers finite-sample guarantees without a dedicated calibration split \citep{barber2021}. Conformalized quantile regression adapts interval shape to covariate-dependent uncertainty before conformal calibration \citep{romano2019}. These methods differ in computation and efficiency, but their standard guarantees rely on exchangeability or a suitable replacement for it.
