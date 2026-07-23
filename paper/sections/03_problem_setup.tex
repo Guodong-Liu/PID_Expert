@@ -1,6 +1,6 @@
 \subsection{Sequential forecasting setup}
 
-However, when focusing on time series pridiction, there are many real-world applications in which we do not expect the marginal distribution to be stationary. Let $\{y_t\}_{t\ge1}$ be a univariate time series, and let $\mathcal F_{t-1}$ denote the information available before $y_t$ is observed. A one-step point forecast $\widehat y_t$ and its calibration threshold must be $\mathcal F_{t-1}$-measurable. Simply, we use the absolute forecast error
+However, when focusing on time series pridiction, there are many real-world applications in which we do not expect the marginal distribution to be stationary. Let $\{y_t\}_{t\ge1}$ be a univariate time series, and let $\mathcal F_{t-1}$ denote the information available before $y_t$ is observed. A one-step point forecast $\widehat y_t$ and its calibration threshold must be $\mathcal F_{t-1}$-measurable. Simply, we still use the absolute forecast error
 \begin{equation}
     s_t=|y_t-\widehat y_t|
     \label{eq:absolute-score}
@@ -29,7 +29,7 @@ without making the intervals unnecessarily wide.
 One approach is to track a time varing $\alpha_i$ instead of a pre-defined stable $\alpha$ which is called adaptive conformal inference (ACI)\citep{gibbs2021}. ACI starts with a nested family of prediction sets $\widehat C_t(\alpha)$ indexed by a candidate miscoverage level $\alpha$ . For example, if $\widehat q_{t,1-\alpha}$ is a quantile of past scores, then
 \begin{equation}
     \widehat C_t(\alpha)
-    = \{y: s_t ≤ q_{t,1-\alpha}\}.
+    = \{y: s_t \le \widehat{q}_{t,1-\alpha}\}.
     \label{eq:aci-family}
 \end{equation}
 The procedure initializes $\alpha_1=\alpha$, then at each time $t$ it reports $\widehat C_t(\alpha_t)$, observes
@@ -78,8 +78,7 @@ Instead of updating the nominal miscoverage level $\alpha_t$, the conformal PID 
     \mathcal W_t^P=\{\max(1,t-L_P),\ldots,t-1\},
     \label{eq:pid-score-range}
 \end{equation}
-where $L_P≥ 1 $ denotes the fixed lookback length used to estimate the local
-score scale. The proportional update is
+where $L_P\ge 1 $ denotes the fixed lookback length used to estimate the local score scale. The proportional update is
 \begin{align}
     q_{t+1}^P&=q_t^P+\eta R_t(err_t-\alpha),
     \label{eq:pid-proportional}
