@@ -292,12 +292,6 @@ def write_nonlinear_four_method_outputs() -> dict[str, Path]:
 
     rows, methods, config, first_valid_score_index = run_nonlinear_four_method_comparison()
     summary_path = write_csv(rows, RESULT_DIR / "nonlinear_four_method_summary.csv")
-    plot_path = plot_nonlinear_four_method_rolling(
-        methods,
-        config,
-        first_valid_score_index,
-        RESULT_DIR / "nonlinear_four_method_rolling_metrics.png",
-    )
     presentation_summary_path = write_csv(rows, PRESENTATION_DATA_DIR / "nonlinear_four_method_summary.csv")
     presentation_plot_path = plot_nonlinear_four_method_rolling(
         methods,
@@ -308,7 +302,6 @@ def write_nonlinear_four_method_outputs() -> dict[str, Path]:
     )
     return {
         "summary": summary_path,
-        "plot": plot_path,
         "presentation_summary": presentation_summary_path,
         "presentation_plot": presentation_plot_path,
     }
@@ -318,7 +311,7 @@ def main() -> None:
 
     nonlinear_four_paths = write_nonlinear_four_method_outputs()
     print(f"nonlinear four-method summary: {nonlinear_four_paths['summary']}")
-    print(f"nonlinear four-method plot: {nonlinear_four_paths['plot']}")
+    print(f"nonlinear four-method plot: {nonlinear_four_paths['presentation_plot']}")
 
 
 if __name__ == "__main__":

@@ -45,7 +45,7 @@ where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and
     \small
     \input{tables/nonlinear_results.tex}
     \begin{tablenotes}[flushleft]\footnotesize
-        \item MSIS uses the one-step naive MAE scale. Min roll. cov. uses a 100-point window after warm-up. 
+        \item MSIS uses the one-step naive MAE scale. Min roll. cov. uses a 100-point window. 
     \end{tablenotes}
     \end{threeparttable}
 \end{table}
@@ -70,12 +70,12 @@ where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and
     \label{fig:nonlinear-expert-scatter}
 \end{figure}
 
-The selected weight trajectories in \Cref{fig:nonlinear-weights} show that allocation is not static. Weight moves toward different controller dynamics over time, and the best feasible expert receives substantially more weight late in the sequence. The expert with best interval score receives more weight at the beginning but gradually reduces when time goes on. 
+The selected weight trajectories is plotted in \Cref{fig:nonlinear-weights}. Weight moves toward different controller dynamics over time. E23 gains weight during the early period, while E27 becomes dominant in the middle of the sequence. The weight subsequently shifts toward E13 and, in the later period, toward E136 and E128. The experts favored during the early and middle periods use a relatively small learning rate, $\eta=0.025$, whereas the later dominant experts use $\eta=0.075$ and larger values of $K_I$. This shows that our method is able to adapt to the distribution shift with time going on.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.94\textwidth]{nonlinear_selected_weights.png}
-    \caption{Weights of selected nonlinear PID controllers.}
+    \caption{Weights of selected nonlinear PID controllers, smoothed using a 15-step moving average. "E23" is the index of the expert.}
     \label{fig:nonlinear-weights}
 \end{figure}
 
@@ -148,14 +148,12 @@ Thus the first and last 2000-point regimes alternate between $-0.075$ and $0.075
     \small
     \input{tables/gibbs_results.tex}
     \begin{tablenotes}[flushleft]\footnotesize
-        \item Min roll. cov. is the minimum 500-point rolling coverage after warm-up, averaged across trials. 
+        \item Min roll. cov. is the minimum 500-point rolling coverage, averaged across trials. 
     \end{tablenotes}
     \end{threeparttable}
 \end{table}
 
-\ref{tab:gibbs-summary} lists the result for the simulation. In the stationary design, all methods cover within $0.001$ of the target. Under smooth shifts, Conformal PID is closest at $0.8990$; PID-Expert covers at $0.8966$, whereas DtACI and AgACI cover above $0.9$. Under jumps, all four average coverages remain within $0.003$ of the target.
-
-PID-Expert reduces mean width relative to Conformal PID in all three scenarios: from $3.414$ to $3.334$ in the stationary case, from $5.084$ to $4.971$ under smooth shifts, and from $4.259$ to $4.167$ under jumps. DtACI and AgACI are slightly shorter when stationary, but become markedly wider under smooth and abrupt shifts.
+\Cref{tab:gibbs-summary} lists the result for the simulation. PID-Expert reduces mean width relative to Conformal PID in all three scenarios: from $3.414$ to $3.334$ in the stationary case, from $5.084$ to $4.971$ under smooth shifts, and from $4.259$ to $4.167$ under jumps. DtACI and AgACI are slightly shorter when stationary, but become markedly wider under smooth and abrupt shifts.
 
 \begin{figure}[!htbp]
     \centering
@@ -174,7 +172,7 @@ PID-Expert reduces mean width relative to Conformal PID in all three scenarios: 
     \label{fig:gibbs-jump}
 \end{figure}
 
-We plot the rolling coverage and mean width of jump simulation in \ref{fig:gibbs-jump}. Conformal PID and PID-Expert reacts quicker and shows lower coverage fluctuation when the jump accurs than DtACI and AgACI. 
+We plot the rolling coverage and mean width of jump simulation in \Cref{fig:gibbs-jump}. Conformal PID and PID-Expert reacts quicker and shows lower coverage fluctuation when the jump accurs than DtACI and AgACI. And for width, the PID-Expert performs better most of the time.
 
 \subsection{Overall analysis}
 
@@ -190,7 +188,7 @@ The nonlinear simulation and expert diagnostics primarily address RQ1--RQ2. The 
 
  With respect to RQ1, the nonlinear expert diagnostics show that aggregation reduces reliance on a single pre-specified PID configuration. The expert weights vary over time instead of collapsing permanently onto one controller. PID-Expert recovers approximately $76\%$ of the mean-width gap between Conformal PID and the hindsight best feasible expert. It does not attain the oracle result, but the oracle is selected after observing the evaluation sample, whereas PID-Expert operates online without knowing which controller will perform best.
 
-For RQ2--RQ3, PID-Expert consistently reduces mean width relative to Conformal PID across the nonlinear, stationary, smooth-shift, and jump-shift experiments, with reductions of approximately $2.2$--$2.4\%$, while keeping overall coverage within $0.004$ of the nominal level. In the nonlinear experiment it also improves MSIS and produces coverage closest to $0.9$. The gains are modest in the stationary setting, where DtACI and AgACI achieve slightly shorter intervals. Under gradual and abrupt distribution shifts, however, DtACI and AgACI become substantially wider, whereas PID-Expert retains shorter intervals than all three comparators while maintaining near-nominal average coverage. This suggests that threshold-scale aggregation is particularly useful when the preferred PID dynamics change over time. The improvement is not uniform across every metric: Conformal PID has higher minimum rolling coverage in all simulation settings, indicating that PID-Expert's global coverage--width trade-off can be accompanied by weaker worst-window stability.
+For RQ2--RQ3, PID-Expert consistently reduces mean width relative to Conformal PID across the nonlinear, stationary, smooth-shift, and jump-shift experiments, with reductions of approximately $2.2$--$2.4\%$, while keeping overall coverage within $0.004$ of the nominal level. In the nonlinear experiment it also improves MSIS and produces coverage closest to $0.9$. The gains are modest in the stationary setting, where DtACI and AgACI achieve slightly shorter intervals. Under gradual and abrupt distribution shifts, however, DtACI and AgACI become substantially wider, whereas PID-Expert retains shorter intervals than all three comparators while maintaining near-nominal average coverage. This suggests that threshold-scale aggregation is particularly useful when the preferred PID dynamics change over time. 
 
 For RQ4, the results do not identify one aggregation scale as uniformly dominant. Miscoverage-level aggregation is competitive in stationary environments, while PID threshold aggregation is more favorable in the nonlinear and distribution-shift settings once coverage and width are considered jointly. Thus, the main empirical benefit of PID-Expert is not that it dominates every comparator at every time point, but that it converts PID parameter uncertainty into an online allocation problem and obtains a stable compromise among heterogeneous controller trajectories. 
 

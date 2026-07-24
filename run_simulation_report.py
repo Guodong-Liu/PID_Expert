@@ -6,32 +6,21 @@ from pathlib import Path
 
 CODE_DIR = Path(__file__).resolve().parent
 SIM_RESULT_DIR = CODE_DIR / "results" / "simulations"
+PRESENTATION_FIG_DIR = CODE_DIR / "results" / "presentation_assets" / "figures"
 
 
 def expected_outputs(include_expert_comparison: bool = True) -> list[Path]:
 
     paths = [
         SIM_RESULT_DIR / "nonlinear_four_method_summary.csv",
-        SIM_RESULT_DIR / "nonlinear_four_method_rolling_metrics.png",
         SIM_RESULT_DIR / "gibbs_interval_summary.csv",
-        SIM_RESULT_DIR / "gibbs_interval_summary.png",
-        SIM_RESULT_DIR / "gibbs_dgp_interval_methods" / "mu_trajectories.png",
-        SIM_RESULT_DIR / "gibbs_dgp_interval_methods" / "rolling_coverage_stationary.png",
-        SIM_RESULT_DIR / "gibbs_dgp_interval_methods" / "rolling_mean_width_stationary.png",
-        SIM_RESULT_DIR / "gibbs_dgp_interval_methods" / "instant_coverage_gap_stationary.png",
-        SIM_RESULT_DIR / "gibbs_dgp_interval_methods" / "rolling_coverage_smooth.png",
-        SIM_RESULT_DIR / "gibbs_dgp_interval_methods" / "rolling_mean_width_smooth.png",
-        SIM_RESULT_DIR / "gibbs_dgp_interval_methods" / "instant_coverage_gap_smooth.png",
-        SIM_RESULT_DIR / "gibbs_dgp_interval_methods" / "rolling_coverage_jump.png",
-        SIM_RESULT_DIR / "gibbs_dgp_interval_methods" / "rolling_mean_width_jump.png",
-        SIM_RESULT_DIR / "gibbs_dgp_interval_methods" / "instant_coverage_gap_jump.png",
+        PRESENTATION_FIG_DIR / "nonlinear_rolling_metrics.png",
     ]
     if include_expert_comparison:
         paths.extend([
             SIM_RESULT_DIR / "expert_comparison" / "expert_oracle_all_experts_nonlinear_theta.csv",
             SIM_RESULT_DIR / "expert_comparison" / "expert_oracle_selected_methods_nonlinear_theta.csv",
-            SIM_RESULT_DIR / "expert_comparison" / "expert_oracle_coverage_width_scatter_nonlinear_theta.png",
-            SIM_RESULT_DIR / "expert_comparison" / "expert_oracle_selected_weights_nonlinear_theta.png",
+            SIM_RESULT_DIR / "expert_comparison" / "expert_weight_trajectories_nonlinear_theta.png",
         ])
     return paths
 
@@ -86,7 +75,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
 
 
 

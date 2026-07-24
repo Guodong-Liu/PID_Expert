@@ -5,7 +5,7 @@ However, when focusing on time series pridiction, there are many real-world appl
     s_t=|y_t-\widehat y_t|
     \label{eq:absolute-score}
 \end{equation}
-as the nonconformity score. Then you can get a symmetric prediction interval with a threshold $q_t\ge0$
+as the nonconformity score. And you can get a symmetric prediction interval with a threshold $q_t\ge0$
 \begin{equation}
     \widehat C_t=[\widehat y_t-q_t,\widehat y_t+q_t],
     \qquad \operatorname{width}(\widehat C_t)=2q_t.
@@ -98,6 +98,7 @@ q_{t+1}&=K_I\tan\!\left\{\frac{I_t\log t}{tC_{\mathrm{sat}}}\right\},
 $K_I$ scales accumulated calibration correction, and $C_{\mathrm{sat}}$ determines when the tangent integrator enters its steep region. In numerical implementation, the tangent argument is clipped inside $(-\pi/2,\pi/2)$ to keep the update finite.
 
 \textbf{Scorecasting (D control)} The third module is scorecasting $\hat{s}_{t+1}$, a forward-looking component that predicts the next conformity-score threshold. Instead of relying only on past errors, one learns a forecasting model for the score process itself.
+
 Take all of these together, the full PID update takes the form
 \begin{equation}
     q_{t+1}

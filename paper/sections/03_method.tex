@@ -8,7 +8,7 @@ PID-Expert extends Conformal PID in the same way that conformal calibration exte
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{pid_expert_framework_v2.png}
-    \caption{The PID-Expert predict--observe--update cycle. Before observing $y_t$, the controller library produces candidate thresholds and the current weights form the aggregate interval. The observed value then supplies expert and aggregate feedback. Weights, the validity multiplier, and all PID states are updated for the next time point.}
+    \caption{The PID-Expert aggregation framework.}
     \label{fig:pid-expert-framework}
 \end{figure}
 
@@ -47,27 +47,15 @@ the states are updated by
 \end{align}
 Finite gains, $C_{\mathrm{sat},m}>0$, and numerical clipping of the tangent argument make every candidate update well defined. The candidates remain ordinary PID trajectories; aggregation does not alter their internal equations.
 
-\subsection{Validity-aware meta-loss and weight update}
+\subsection{Width-validity meta-loss}
 
-After observing $s_t$, define the aggregate miss
-\begin{equation}
-    e_t=\ind\{s_t>q_t\}.
-    \label{eq:aggregate-miss}
-\end{equation}
-The current feedback is first absorbed by the nonnegative validity multiplier:
-\begin{equation}
-    \lambda_{t+1}
-    =\left[\lambda_t+\nu(e_t-\alpha)\right]_+,
-    \qquad \lambda_1=0,\quad \nu>0.
-    \label{eq:lambda-update-main}
-\end{equation}
-We then assign each expert the composite loss
+To aggregate experts in a way that targets both validity and efficiency, we propose to assign each expert the composite loss
 \begin{equation}
     \loss_t^{(m)}
-    =\frac{2q_t^{(m)}}{B_q}+\lambda_{t+1}err_t^{(m)},
+    =\frac{2q_t^{(m)}}{B_q}+\lambda_t err_t^{(m)},
     \label{eq:binary-meta-loss}
 \end{equation}
-where $B_q>0$ is a normalization constant. The first term measures normalized interval width, while the second penalizes realized miscoverage using the post-feedback validity state. Persistent undercoverage therefore increases the miss penalty, whereas persistent overcoverage shifts emphasis back toward narrower intervals. In the following experiments, we set $\nu=0.02$.
+here $B_q > 0$ is a normalization constant and $\lambda_t > 0$ is a time-varing validity multiplier. The first term measures normalized interval width, while the second penalizes realized miscoverage. 
 
 The values in \Cref{eq:binary-meta-loss} are used directly in the next weight update. Specifically, the exponential step is
 \begin{equation}
@@ -90,9 +78,18 @@ in order to prevent experts from being permanently eliminated. With $\sum_{m=1}^
 \end{equation}
 The final conformal interval is then $[\widehat y_{t+1}-q_{t+1},\widehat y_{t+1}+q_{t+1}]$. Because the weights and candidates are $\mathcal F_{t}$-measurable, so is $q_{t+1}$.
 
-This ordering is online: $q_t$ is formed before $s_t$ and $y_t$ are observed. Once the current feedback becomes available, $e_t$ updates $\lambda_{t+1}$ immediately, and this post-feedback multiplier is used to compute $w_{t+1}$ for the next prediction.
+\subsection{Validity-aware meta-update}
 
-The thresholds, configurations, and a batch of weights are not obtained by solving a separate optimization problem. The meta-loss only ranks the already-generated candidates inside \Cref{eq:exponential-weight-update}. The complete algorithm is shown in \Cref{alg:pid-expert}.
+After $y_{t+1}$ is observed, the aggregate miss is $err_{t+1}=\ind\{s_{t+1}>q_{t+1}\}$. A nonnegative validity multiplier records sustained undercoverage pressure:
+\begin{equation}
+    \lambda_{t+1}
+    =\left[\lambda_t+\nu(err_{t+1}-\alpha)\right]_+,
+    \qquad \lambda_1=0,\quad \nu>0.
+    \label{eq:lambda-update-main}
+\end{equation}
+where $\nu > 0$ is a step size. Thus, the expert weights are not updated using a fixed loss. Instead, the meta-loss itself becomes validity-aware: persistent undercoverage makes the aggregation rule more conservative, while persistent overcoverage shifts emphasis back toward narrower intervals. In the following experiments, we set $\nu=0.02$.
+
+The thresholds, configurations, and a batch of weights are not obtained by solving a separate optimization problem. The complete algorithm is shown in \Cref{alg:pid-expert}.
 
 
 \begin{algorithm}[h]
@@ -101,13 +98,13 @@ The thresholds, configurations, and a batch of weights are not obtained by solvi
 \small
 \begin{algorithmic}[1]
 \Require Target $\alpha$; PID library $\{\theta_m\}_{m=1}^M$; $B_q,\xi,\sigma,\nu$.
-\State Initialize all PID states, $w_1^{(m)}\gets1/M$, and $\lambda_1\gets0$.
+\State Initialize all PID states, $w_1^{(m)}\gets1/M$, and $\lambda_0\gets0$.
 \For{$t=1,\ldots,T$}
     \State Obtain predictable candidates $q_t^{(1)},\ldots,q_t^{(M)}$.
     \State Set $q_t\gets\sum_m w_t^{(m)}q_t^{(m)}$ and output $[\widehat y_t-q_t,\widehat y_t+q_t]$.
-    \State Observe $s_t$ and compute $e_t$ and $\{err_t^{(m)}\}_{m=1}^M$.
-    \State Update $\lambda_{t+1}$ using \Cref{eq:lambda-update-main}.
-    \State Evaluate $\loss_t^{(m)}\gets2q_t^{(m)}/B_q+\lambda_{t+1}err_t^{(m)}$.
+    \State Observe $s_t$ and compute $err_t$ and $\{err_t^{(m)}\}_{m=1}^M$.
+    \State Update $\lambda_{t}$ using \Cref{eq:lambda-update-main}.
+    \State Evaluate $\loss_t^{(m)}\gets2q_t^{(m)}/B_q+\lambda_{t}err_t^{(m)}$.
     \State Compute $\widetilde w_{t+1}$ using \Cref{eq:exponential-weight-update}.
     \State Compute $w_{t+1}$ using \Cref{eq:fixed-share-weight-update}.
     \State Update all PID states using \Cref{eq:expert-p-update}--\Cref{eq:expert-threshold-update}.

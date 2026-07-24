@@ -10,7 +10,7 @@ In order to test the performance under different forecasting models, three repre
 
 The energy series contains operational metering data from Hohhot, China, sampled every 15 minutes. We use 9600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with energy consumption in kWh as the response. The upper panel in \Cref{fig:real-series} displays the energy consumption over the period. The local and score-scale windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.148$. Widths are reported in $10^3$ kWh.
 
-\Cref{tab:energy-results} shows the results for all four calibration methods. PID-Expert coverages lie between $0.899$ and $0.904$ across the forecasting models. The comparison methods are also close to the target, with deviations no larger than $0.004$ in the displayed forecasts. PID-Expert is shorter than Conformal PID for last-value, EWMA-trend, and all-model-average forecasts; daily naive is essentially tied. Its MSIS is lower than Conformal PID in all four comparisons. DtACI and AgACI remain competitive and produce the lowest width in several forecast groups at the cost of coverage.
+\Cref{tab:energy-results} shows the results for all four calibration methods. PID-Expert coverages lie between $0.899$ and $0.904$ across the forecasting models. The comparison methods are also close to the target, with deviations no larger than $0.004$ in the displayed forecasts. PID-Expert is shorter than Conformal PID for last-value, EWMA-trend, and model-average forecasts; daily naive is essentially tied. Its MSIS is lower than Conformal PID in all four comparisons. DtACI and AgACI remain competitive and produce the lowest width in several forecast groups at the cost of little undercoverage.
 
 
 

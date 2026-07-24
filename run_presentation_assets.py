@@ -142,12 +142,7 @@ def auto_coverage_ylim(series: list[np.ndarray], start: int, target: float) -> t
 def build_nonlinear_assets() -> None:
 
     sim_data = ADVISOR_DIR / "results" / "simulations" / "nonlinear_four_method_summary.csv"
-    sim_plot = ADVISOR_DIR / "results" / "simulations" / "nonlinear_four_method_rolling_metrics.png"
-    presentation_plot = FIG_DIR / "nonlinear_rolling_metrics.png"
-
     shutil.copy2(sim_data, DATA_DIR / "nonlinear_four_method_summary.csv")
-    if not presentation_plot.exists() and sim_plot.exists():
-        shutil.copy2(sim_plot, presentation_plot)
 
 
 def build_nonlinear_scatter() -> None:
@@ -345,29 +340,6 @@ def plot_presentation_gibbs_scenario(
     fig.savefig(FIG_DIR / f"gibbs_rolling_mean_width_{scenario}.png", bbox_inches="tight")
     plt.close(fig)
 
-    fig, ax = plt.subplots(figsize=(12.5, 4.6))
-    gap_start = config.eval_burn_in
-    for method in METHOD_ORDER:
-        n = int(moments[method]["n"])
-        mean, se = mean_and_se(
-            np.asarray(moments[method]["instant_gap"], dtype=float),
-            np.asarray(moments[method]["instant_gap_sq"], dtype=float),
-            n,
-        )
-        mean = local_smooth(mean, 50)
-        se = local_smooth(se, 50)
-        method_line(ax, method, mean, se, gap_start)
-    add_gibbs_shift_markers(ax, scenario)
-    ax.set_title(f"Gibbs {title_name}: instant coverage gap")
-    ax.set_xlabel("Time")
-    ax.set_ylabel(r"$|\mathrm{coverage}_t - 0.9|$")
-    ax.grid(True, alpha=0.22)
-    ax.legend(loc="best", ncol=4, frameon=True)
-    fig.tight_layout()
-    fig.savefig(FIG_DIR / f"gibbs_instant_coverage_gap_{scenario}.png", bbox_inches="tight")
-    plt.close(fig)
-
-
 def build_gibbs_assets() -> None:
 
     config = replace(GIBBS_CONFIG)
@@ -416,8 +388,7 @@ def build_gibbs_assets() -> None:
     )
     write_csv(summary, DATA_DIR / "gibbs_interval_summary.csv")
     plot_presentation_mu(mu_by_scenario)
-    for scenario in SCENARIOS:
-        plot_presentation_gibbs_scenario(scenario, interval_moments[scenario])
+    plot_presentation_gibbs_scenario("jump", interval_moments["jump"])
 
 
 def build_real_data_timeseries() -> None:
@@ -686,12 +657,6 @@ def plot_rolling_trajectories(
     common_end = pd.Timestamp(common_frame["timestamp"].max())
 
     fig, axes = plt.subplots(4, 2, figsize=(16.5, 14.0), sharex="col")
-    fig.suptitle(
-        f"{EMPIRICAL_DATASET_TITLES[dataset]}: rolling metric trajectories",
-        fontsize=19,
-        fontweight="bold",
-        y=0.995,
-    )
 
     for row_index, model_name in enumerate(DEFAULT_FORECASTS):
         model_frame = common_frame.loc[common_frame["forecast_model"] == model_name]
@@ -753,15 +718,7 @@ def plot_rolling_trajectories(
         frameon=False,
         fontsize=11.5,
     )
-    fig.text(
-        0.5,
-        0.007,
-        f"All rows use the common start {common_start:%Y-%m-%d %H:%M}. "
-        "PID-expert is red; the dashed horizontal line is the 0.9 target.",
-        ha="center",
-        fontsize=10.5,
-    )
-    fig.tight_layout(rect=(0.02, 0.025, 0.99, 0.942), h_pad=1.4, w_pad=1.8)
+    fig.tight_layout(rect=(0.02, 0.015, 0.99, 0.955), h_pad=1.4, w_pad=1.8)
     output_dir.mkdir(parents=True, exist_ok=True)
     png_path = output_dir / f"{dataset}_rolling_trajectories.png"
     fig.savefig(png_path, dpi=300, bbox_inches="tight")

@@ -1,4 +1,4 @@
-"""Generate real-data empirical CSV results and figures for PID-expert."""
+"""Generate real-data empirical CSV results for PID-expert."""
 
 from __future__ import annotations
 
@@ -8,10 +8,6 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
-import matplotlib
-
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
@@ -33,14 +29,6 @@ DATA_DIR = CODE_DIR / "data_raw"
 RESULT_DIR = CODE_DIR / "results"
 DEFAULT_OUTPUT_DIR = RESULT_DIR / "empirical"
 DEFAULT_RESULT_FILE = "empirical_all_methods.csv"
-
-COLORS = {
-    "Original PID": "#1f77b4",
-    "PID-expert": "#d62728",
-    "DtACI": "#2ca02c",
-    "AgACI": "#9467bd",
-}
-MARKERS = {"Original PID": "o", "PID-expert": "s", "DtACI": "^", "AgACI": "D"}
 
 DEFAULT_SINGLE_FORECASTS = ("last_value", "daily_naive", "ewma_trend")
 DEFAULT_FORECASTS = (
@@ -296,49 +284,6 @@ def read_cached_results(path: Path, dataset: str) -> list[dict[str, Any]]:
     return rows
 
 
-def plot_dataset_results(rows: list[dict[str, Any]], dataset: str, outfile: Path) -> Path:
-
-    model_names = [name for name in DEFAULT_FORECASTS if any(row["forecast_model"] == name for row in rows)]
-    labels = [MODEL_LABELS[name] for name in model_names]
-    x = np.arange(len(model_names))
-    metrics = [("coverage", "Coverage"), ("mean_width", "Mean width"), ("median_width", "Median width"), ("msis", "MSIS")]
-    fig, axes = plt.subplots(len(metrics), 1, figsize=(15, 13), sharex=True)
-    for ax, (metric, ylabel) in zip(axes, metrics):
-        for method in METHOD_ORDER:
-            values = []
-            for model_name in model_names:
-                match = [row for row in rows if row["forecast_model"] == model_name and row["method"] == method]
-                values.append(float(match[0][metric]) if match else np.nan)
-            ax.plot(x, values, marker=MARKERS[method], linewidth=1.8, markersize=5.5, color=COLORS[method], label=method)
-        if metric == "coverage":
-            ax.axhline(1.0 - ALPHA, color="black", linestyle="--", linewidth=1.0)
-            vals = [float(row["coverage"]) for row in rows]
-            ax.set_ylim(min(vals + [0.9]) - 0.01, max(vals + [0.9]) + 0.01)
-        ax.set_ylabel(ylabel)
-        ax.grid(True, alpha=0.25)
-        ax.set_title(f"{dataset}: {ylabel}")
-    axes[0].legend(loc="best", fontsize=8, ncol=5)
-    axes[-1].set_xticks(x)
-    axes[-1].set_xticklabels(labels, rotation=25, ha="right")
-    fig.tight_layout()
-    outfile.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(outfile, dpi=160, bbox_inches="tight")
-    plt.close(fig)
-    return outfile
-
-
-def write_plots(rows: list[dict[str, Any]], output_dir: Path, skip_plots: bool) -> None:
-
-
-    if skip_plots:
-        return
-    for dataset in ("energy", "bikeshare"):
-        dataset_rows = [row for row in rows if row["dataset"] == dataset]
-        if dataset_rows:
-            plot_path = plot_dataset_results(dataset_rows, dataset, output_dir / f"{dataset}_empirical.png")
-            print(f"plot: {plot_path}")
-
-
 def run_default_experiment(args: argparse.Namespace) -> list[dict[str, Any]]:
 
 
@@ -365,7 +310,7 @@ def run_default_experiment(args: argparse.Namespace) -> list[dict[str, Any]]:
 def parse_args() -> argparse.Namespace:
 
 
-    parser = argparse.ArgumentParser(description="Recompute Energy/Bikeshare empirical CSV results and figures.")
+    parser = argparse.ArgumentParser(description="Recompute Energy/Bikeshare empirical CSV results.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument(
         "--recompute",
@@ -382,7 +327,6 @@ def parse_args() -> argparse.Namespace:
     parser.set_defaults(recompute=True)
     parser.add_argument("--dataset", choices=["all", "energy", "bikeshare"], default="all")
     parser.add_argument("--output-dir", default=None, help="optional output directory")
-    parser.add_argument("--skip-plots", action="store_true", help="skip figure generation")
     parser.add_argument("--bike-start", default=BIKE_ONE_YEAR_START, help="bikeshare start date")
     parser.add_argument("--bike-end", default=BIKE_ONE_YEAR_END, help="bikeshare end date")
     parser.add_argument("--bike-eval-burn-in", type=int, default=BIKE_ONE_YEAR_EVAL_BURN_IN, help="bikeshare burn-in excluded from evaluation")
@@ -404,11 +348,9 @@ def main() -> None:
         csv_path = write_results_csv(rows, output_dir / DEFAULT_RESULT_FILE)
 
     print(f"csv: {csv_path}")
-    write_plots(rows, output_dir, args.skip_plots)
     print(f"results: {output_dir}")
 
 
 if __name__ == "__main__":
     main()
-
 
