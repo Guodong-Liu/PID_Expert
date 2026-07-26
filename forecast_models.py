@@ -30,8 +30,12 @@ class DatasetConfig:
     weekly_period: int
     fit_window: int
     refit_every: int
-    rolling_window: int
-    eval_burn_in: int
+    proportional_window: int
+    aggregation_horizon: int
+    bq_warmup_length: int
+    adaptive_calibration_window: int
+    evaluation_window: int
+    evaluation_burn_in: int
 
 
 @dataclass(frozen=True)
@@ -53,8 +57,12 @@ ENERGY_CONFIG = DatasetConfig(
     weekly_period=672,
     fit_window=2688,
     refit_every=96,
-    rolling_window=672,
-    eval_burn_in=672,
+    proportional_window=672,
+    aggregation_horizon=672,
+    bq_warmup_length=672,
+    adaptive_calibration_window=672,
+    evaluation_window=672,
+    evaluation_burn_in=672,
 )
 
 BIKESHARE_CONFIG = DatasetConfig(
@@ -64,8 +72,12 @@ BIKESHARE_CONFIG = DatasetConfig(
     weekly_period=168,
     fit_window=672,
     refit_every=24,
-    rolling_window=168,
-    eval_burn_in=168,
+    proportional_window=168,
+    aggregation_horizon=168,
+    bq_warmup_length=168,
+    adaptive_calibration_window=168,
+    evaluation_window=168,
+    evaluation_burn_in=168,
 )
 
 ENERGY_START = "2025-09-24 00:00:00"

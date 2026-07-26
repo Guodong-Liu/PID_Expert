@@ -161,11 +161,14 @@ def calibration_method_metrics(
     q = np.maximum(np.asarray(result["q"], dtype=float), 0.0)
     errors = result_errors(result)
 
-    eval_start = min(config.eval_burn_in, scores.size - 1)
-    display_start = min(config.eval_burn_in + config.rolling_window, scores.size - 1)
+    eval_start = min(config.evaluation_burn_in, scores.size - 1)
+    display_start = min(
+        config.evaluation_burn_in + config.evaluation_window,
+        scores.size - 1,
+    )
     widths = 2.0 * q
     cover = 1.0 - errors
-    rolling_coverage = trailing_mean(cover, config.rolling_window)
+    rolling_coverage = trailing_mean(cover, config.evaluation_window)
     excess = np.maximum(scores - q, 0.0)
     interval_score = widths + (2.0 / ALPHA) * excess
     winkler_mean = float(np.mean(interval_score[eval_start:]))
@@ -184,8 +187,8 @@ def calibration_method_metrics(
         "msis_scale": float(msis_scale),
         "eval_n": int(scores.size - eval_start),
         "score_n": int(scores.size),
-        "rolling_window": int(config.rolling_window),
-        "eval_burn_in": int(config.eval_burn_in),
+        "rolling_window": int(config.evaluation_window),
+        "eval_burn_in": int(config.evaluation_burn_in),
     }
 
 
@@ -212,8 +215,10 @@ def run_dataset_experiment(dataset: str, series: SeriesData, config: DatasetConf
         methods, diag = run_empirical_calibration_methods(
             scores,
             alpha=ALPHA,
-            window_length=config.rolling_window,
-            warmup_length=config.rolling_window,
+            proportional_window=config.proportional_window,
+            aggregation_horizon=config.aggregation_horizon,
+            bq_warmup_length=config.bq_warmup_length,
+            adaptive_calibration_window=config.adaptive_calibration_window,
             q0=0.0,
             clip_q_min=0.0,
         )
@@ -301,7 +306,7 @@ def run_default_experiment(args: argparse.Namespace) -> list[dict[str, Any]]:
         bike_config = replace(
             BIKESHARE_CONFIG,
             display_name=f"Bikeshare {args.bike_start} to {args.bike_end}",
-            eval_burn_in=int(args.bike_eval_burn_in),
+            evaluation_burn_in=int(args.bike_eval_burn_in),
         )
         all_rows.extend(run_dataset_experiment("bikeshare", bike_series, bike_config))
     return all_rows

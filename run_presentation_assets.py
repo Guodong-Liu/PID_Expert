@@ -269,7 +269,10 @@ def plot_presentation_gibbs_scenario(
 
     config = replace(GIBBS_CONFIG)
     x = np.arange(config.T)
-    start = min(max(config.eval_burn_in + config.rolling_window - 1, 0), config.T - 1)
+    start = min(
+        max(config.evaluation_burn_in + config.evaluation_window - 1, 0),
+        config.T - 1,
+    )
     target = 1.0 - config.alpha
     title_name = {
         "stationary": "stationary",
@@ -466,13 +469,15 @@ def rolling_metric_frame(
         methods, _ = run_empirical_calibration_methods(
             scores,
             alpha=ALPHA,
-            window_length=config.rolling_window,
-            warmup_length=config.rolling_window,
+            proportional_window=config.proportional_window,
+            aggregation_horizon=config.aggregation_horizon,
+            bq_warmup_length=config.bq_warmup_length,
+            adaptive_calibration_window=config.adaptive_calibration_window,
             q0=0.0,
             clip_q_min=0.0,
         )
         display_start = min(
-            config.eval_burn_in + config.rolling_window,
+            config.evaluation_burn_in + config.evaluation_window,
             scores.size - 1,
         )
 
@@ -480,8 +485,8 @@ def rolling_metric_frame(
             result: dict[str, Any] = methods[method]
             errors = result_errors(result)
             q = np.maximum(np.asarray(result["q"], dtype=float), 0.0)
-            rolling_coverage = trailing_mean(1.0 - errors, config.rolling_window)
-            rolling_mean_width = trailing_mean(2.0 * q, config.rolling_window)
+            rolling_coverage = trailing_mean(1.0 - errors, config.evaluation_window)
+            rolling_mean_width = trailing_mean(2.0 * q, config.evaluation_window)
             selected = slice(display_start, scores.size)
             frames.append(
                 pd.DataFrame(
@@ -493,8 +498,8 @@ def rolling_metric_frame(
                         "timestamp": pd.to_datetime(timestamps[selected]),
                         "rolling_coverage": rolling_coverage[selected],
                         "rolling_mean_width": rolling_mean_width[selected],
-                        "rolling_window": int(config.rolling_window),
-                        "eval_burn_in": int(config.eval_burn_in),
+                        "rolling_window": int(config.evaluation_window),
+                        "eval_burn_in": int(config.evaluation_burn_in),
                     }
                 )
             )
@@ -744,7 +749,7 @@ def build_empirical_rolling_frame(dataset: str) -> pd.DataFrame:
         config = replace(
             BIKESHARE_CONFIG,
             display_name=f"Bikeshare {BIKE_ONE_YEAR_START} to {BIKE_ONE_YEAR_END}",
-            eval_burn_in=BIKE_ONE_YEAR_EVAL_BURN_IN,
+            evaluation_burn_in=BIKE_ONE_YEAR_EVAL_BURN_IN,
         )
         frame = rolling_metric_frame(dataset, series, config)
 

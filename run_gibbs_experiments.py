@@ -23,8 +23,12 @@ class ExperimentConfig:
     T: int = 6000
     n_trials: int = 100
     alpha: float = 0.1
-    rolling_window: int = 500
-    eval_burn_in: int = 500
+    proportional_window: int = 500
+    aggregation_horizon: int = 500
+    bq_warmup_length: int = 500
+    adaptive_calibration_window: int = 500
+    evaluation_window: int = 500
+    evaluation_burn_in: int = 500
     seed: int = 1
     n_workers: int = 8
     output_dir: Path = Path(__file__).resolve().parent / "results" / "simulations"
@@ -49,19 +53,23 @@ def run_interval_methods(y: np.ndarray, config: ExperimentConfig) -> dict[str, n
         eta=0.1,
         KI=2.0,
         Csat=Csat,
-        window_length=config.rolling_window,
+        proportional_window=config.proportional_window,
         q0=q0,
         clip_q_min=0.0,
     )
     expert = pid_expert_aggregation(
         scores,
         alpha=alpha,
-        window_length=config.rolling_window,
-        warmup_length=config.rolling_window,
+        aggregation_horizon=config.aggregation_horizon,
+        proportional_window=config.proportional_window,
+        bq_warmup_length=config.bq_warmup_length,
         q0=q0,
         clip_q_min=0.0,
     )
-    dtaci_eta, dtaci_sigma, _ = dtaci_reference_params(alpha, config.rolling_window)
+    dtaci_eta, dtaci_sigma, _ = dtaci_reference_params(
+        alpha,
+        config.adaptive_calibration_window,
+    )
     dtaci_result = dtaci(beta, alpha=alpha, eta=dtaci_eta, sigma=dtaci_sigma)
     agaci_result = agaci(beta, alpha=alpha)
 
@@ -91,11 +99,14 @@ def interval_metrics(
     errors = (np.abs(y) > radius).astype(float)
     coverage = 1.0 - errors
     widths = 2.0 * radius
-    rolling_coverage = trailing_mean(coverage, config.rolling_window)
+    rolling_coverage = trailing_mean(coverage, config.evaluation_window)
     instant_coverage = norm.cdf(radius - mu) - norm.cdf(-radius - mu)
     instant_gap = np.abs(instant_coverage - (1.0 - config.alpha))
-    rolling_start = min(config.eval_burn_in + config.rolling_window - 1, y.size - 1)
-    eval_slice = slice(config.eval_burn_in, None)
+    rolling_start = min(
+        config.evaluation_burn_in + config.evaluation_window - 1,
+        y.size - 1,
+    )
+    eval_slice = slice(config.evaluation_burn_in, None)
 
     return {
         "experiment": "interval",
@@ -140,8 +151,8 @@ def interval_series(y: np.ndarray, mu: np.ndarray, q: np.ndarray, config: Experi
     instant_coverage = norm.cdf(radius - mu) - norm.cdf(-radius - mu)
     instant_gap = np.abs(instant_coverage - (1.0 - config.alpha))
     return {
-        "rolling_coverage": trailing_mean(coverage, config.rolling_window),
-        "rolling_mean_width": trailing_mean(widths, config.rolling_window),
+        "rolling_coverage": trailing_mean(coverage, config.evaluation_window),
+        "rolling_mean_width": trailing_mean(widths, config.evaluation_window),
         "instant_gap": instant_gap,
     }
 

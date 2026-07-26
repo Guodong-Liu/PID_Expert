@@ -35,13 +35,13 @@ def nonlinear_local_expert_grid(csat_center: float) -> list[PIDExpert]:
 
 
 
-def infer_interval_scale_Bq(scores: np.ndarray, warmup_length: int) -> float:
+def infer_interval_scale_Bq(scores: np.ndarray, bq_warmup_length: int) -> float:
     """Infer the interval-length scale Bq from warm-up scores."""
 
     scores = np.asarray(scores, dtype=float)
 
     n = scores.size
-    end = min(max(int(warmup_length), 1), n)
+    end = min(max(int(bq_warmup_length), 1), n)
     warmup_scores = np.abs(scores[:end])
     eps = np.finfo(float).eps
     score_scale = max(
@@ -52,10 +52,19 @@ def infer_interval_scale_Bq(scores: np.ndarray, warmup_length: int) -> float:
     return 2.0 * score_scale
 
 
-def reference_xi(num_experts: int, window_length: int, reference_second_moment: float = 1.0) -> float:
+def reference_xi(
+    num_experts: int,
+    aggregation_horizon: int,
+    reference_second_moment: float = 1.0,
+) -> float:
 
 
-    return float(np.sqrt((np.log(2.0 * num_experts * window_length) + 1.0) / (window_length * reference_second_moment)))
+    return float(
+        np.sqrt(
+            (np.log(2.0 * num_experts * aggregation_horizon) + 1.0)
+            / (aggregation_horizon * reference_second_moment)
+        )
+    )
 
 
 def fixed_share_update(weights: np.ndarray, losses: np.ndarray, xi: float, share: float) -> np.ndarray:
@@ -89,8 +98,9 @@ def pid_expert_aggregation(
     scores: np.ndarray,
     *,
     alpha: float = 0.1,
-    window_length: int = 500,
-    warmup_length: int | None = None,
+    aggregation_horizon: int = 500,
+    proportional_window: int = 500,
+    bq_warmup_length: int = 500,
     q0: float = 0.0,
     clip_q_min: float = 0.0,
     scorecasts: np.ndarray | None = None,
@@ -101,14 +111,13 @@ def pid_expert_aggregation(
     scores = np.asarray(scores, dtype=float)
 
     T = scores.size
-    warmup = window_length if warmup_length is None else int(warmup_length)
     expert_list = default_expert_grid() if experts is None else list(experts)
     M = len(expert_list)
     scorecasts_arr = np.zeros(T, dtype=float) if scorecasts is None else np.asarray(scorecasts, dtype=float)
 
-    share = 1.0 / (2.0 * window_length)
-    xi = reference_xi(M, window_length, reference_second_moment=1.0)
-    Bq = infer_interval_scale_Bq(scores, warmup)
+    share = 1.0 / (2.0 * aggregation_horizon)
+    xi = reference_xi(M, aggregation_horizon, reference_second_moment=1.0)
+    Bq = infer_interval_scale_Bq(scores, bq_warmup_length)
 
     eta = np.array([expert.eta for expert in expert_list], dtype=float)
     expert_q = np.zeros((T, M), dtype=float)
@@ -139,10 +148,8 @@ def pid_expert_aggregation(
         aggregate_errors[t] = aggregate_miss
         lambda_values[t] = lambda_t
 
-        # Absorb the current aggregate miss before updating the next weights.
         lambda_next = max(0.0, lambda_t + nu * (aggregate_errors[t] - alpha))
 
-        # Binary meta-loss with the post-feedback validity multiplier.
         losses = 2.0 * expert_q[t] / Bq + lambda_next * expert_errors[t]
         current_weights = fixed_share_update(current_weights, losses, xi=xi, share=share)
 
@@ -151,13 +158,12 @@ def pid_expert_aggregation(
         if t == T - 1:
             continue
 
-        # Update each PID expert with the current feedback.
         centered_error = expert_errors[t] - alpha
         integral_error += centered_error
         integrator = safe_tangent_integrator(integral_error, t, expert_list)
 
-        if warmup > 0 and t > 0:
-            scale_start = max(t - warmup, 0)
+        if proportional_window > 0 and t > 0:
+            scale_start = max(t - proportional_window, 0)
             local_scores = scores[scale_start:t]
             scale = float(np.max(local_scores) - np.min(local_scores))
         else:
@@ -180,6 +186,9 @@ def pid_expert_aggregation(
         "xi": xi,
         "Bq": Bq,
         "nu": nu,
+        "aggregation_horizon": aggregation_horizon,
+        "proportional_window": proportional_window,
+        "bq_warmup_length": bq_warmup_length,
     }
 
 

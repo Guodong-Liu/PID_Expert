@@ -32,10 +32,15 @@ def _result_errors(result: dict[str, Any]) -> np.ndarray:
     return np.asarray(result["errors"], dtype=float)
 
 
-def winkler_score(scores: np.ndarray, q: np.ndarray, alpha: float, eval_burn_in: int) -> float:
+def winkler_score(
+    scores: np.ndarray,
+    q: np.ndarray,
+    alpha: float,
+    evaluation_burn_in: int,
+) -> float:
 
-    scores_eval = np.asarray(scores, dtype=float)[eval_burn_in:]
-    q_eval = np.maximum(np.asarray(q, dtype=float)[eval_burn_in:], 0.0)
+    scores_eval = np.asarray(scores, dtype=float)[evaluation_burn_in:]
+    q_eval = np.maximum(np.asarray(q, dtype=float)[evaluation_burn_in:], 0.0)
     lengths = 2.0 * q_eval
     excess = np.maximum(scores_eval - q_eval, 0.0)
     return float(np.mean(lengths + (2.0 / alpha) * excess))
@@ -55,10 +60,13 @@ def metric_row(
 
     q = np.asarray(q, dtype=float)
     errors = np.asarray(errors, dtype=float)
-    eval_slice = slice(config.eval_burn_in, None)
+    eval_slice = slice(config.evaluation_burn_in, None)
     widths = 2.0 * np.maximum(q, 0.0)
-    rolling_coverage = trailing_mean(1.0 - errors, config.rolling_window)
-    display_start = min(config.eval_burn_in + config.rolling_window, q.size - 1)
+    rolling_coverage = trailing_mean(1.0 - errors, config.evaluation_window)
+    display_start = min(
+        config.evaluation_burn_in + config.evaluation_window,
+        q.size - 1,
+    )
     return {
         "role": role,
         "method": method,
@@ -71,7 +79,12 @@ def metric_row(
         "median_width": float(np.median(widths[eval_slice])),
         "min_rolling_coverage": float(np.min(rolling_coverage[display_start:])),
         "max_rolling_coverage": float(np.max(rolling_coverage[display_start:])),
-        "winkler": winkler_score(scores, q, config.alpha, config.eval_burn_in),
+        "winkler": winkler_score(
+            scores,
+            q,
+            config.alpha,
+            config.evaluation_burn_in,
+        ),
         "selection_note": note,
     }
 
@@ -87,7 +100,7 @@ def all_expert_metrics(
     weights = np.asarray(result["weights"], dtype=float)
     experts = list(result["experts"])
     rows: list[dict[str, Any]] = []
-    eval_slice = slice(config.eval_burn_in, None)
+    eval_slice = slice(config.evaluation_burn_in, None)
 
     for idx, expert in enumerate(experts):
         row = metric_row(
@@ -180,19 +193,19 @@ def plot_expert_weight_trajectories(
     output_path: Path,
     pid_expert: dict[str, Any],
     expert_indices: tuple[int, ...],
-    eval_burn_in: int,
+    evaluation_burn_in: int,
     index_offset: int,
     smooth_window: int = 15,
 ) -> Path:
 
     weights = np.asarray(pid_expert["weights"], dtype=float)
     experts = list(pid_expert["experts"])
-    x = index_offset + np.arange(eval_burn_in, weights.shape[0])
+    x = index_offset + np.arange(evaluation_burn_in, weights.shape[0])
     colors = plt.get_cmap("tab10")(np.linspace(0.0, 0.9, len(expert_indices)))
 
     fig, ax = plt.subplots(figsize=(12.5, 5.6))
     for color, idx in zip(colors, expert_indices):
-        raw = weights[eval_burn_in:, idx]
+        raw = weights[evaluation_burn_in:, idx]
         smoothed = trailing_mean(raw, smooth_window)
         expert = experts[idx]
         label = (
@@ -220,7 +233,10 @@ def run_one(config: TimeSeriesConfig, scorecaster: str) -> dict[str, Any]:
 
     scores, _y, index_offset = load_scores(config)
     scorecasts = (
-        precompute_theta_scorecasts(scores, warmup_length=config.warmup_length)
+        precompute_theta_scorecasts(
+            scores,
+            scorecaster_warmup_length=config.scorecaster_warmup_length,
+        )
         if scorecaster == "theta"
         else None
     )
@@ -230,7 +246,7 @@ def run_one(config: TimeSeriesConfig, scorecaster: str) -> dict[str, Any]:
         eta=config.lr,
         KI=config.KI,
         Csat=config.Csat,
-        window_length=config.warmup_length,
+        proportional_window=config.proportional_window,
         q0=0.0,
         clip_q_min=-np.inf,
         scorecasts=scorecasts,
@@ -239,8 +255,9 @@ def run_one(config: TimeSeriesConfig, scorecaster: str) -> dict[str, Any]:
     pid_expert = pid_expert_aggregation(
         scores,
         alpha=config.alpha,
-        window_length=config.rolling_window,
-        warmup_length=config.warmup_length,
+        aggregation_horizon=config.aggregation_horizon,
+        proportional_window=config.proportional_window,
+        bq_warmup_length=config.bq_warmup_length,
         q0=0.0,
         clip_q_min=0.0,
         scorecasts=scorecasts,
@@ -272,7 +289,9 @@ def run_one(config: TimeSeriesConfig, scorecaster: str) -> dict[str, Any]:
         "scorecaster": scorecaster,
         "parameter_rule": "binary_reference",
         "M": len(pid_expert["experts"]),
-        "L": config.rolling_window,
+        "L": config.aggregation_horizon,
+        "L_P": config.proportional_window,
+        "Bq_warmup_length": config.bq_warmup_length,
         "share": float(pid_expert["share"]),
         "xi_reference_v0": 1.0,
         "xi_reference_value": float(pid_expert["xi"]),
@@ -296,7 +315,7 @@ def run_one(config: TimeSeriesConfig, scorecaster: str) -> dict[str, Any]:
         weight_trajectories_plot,
         pid_expert,
         (27, 23, 13, 136, 128),
-        config.eval_burn_in,
+        config.evaluation_burn_in,
         index_offset,
     )
 

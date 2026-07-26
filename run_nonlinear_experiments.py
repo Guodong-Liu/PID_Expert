@@ -46,9 +46,13 @@ class TimeSeriesConfig:
     name: str
     forecast_path: Path
     alpha: float
-    warmup_length: int
-    eval_burn_in: int
-    rolling_window: int
+    scorecaster_warmup_length: int
+    proportional_window: int
+    aggregation_horizon: int
+    bq_warmup_length: int
+    adaptive_calibration_window: int
+    evaluation_burn_in: int
+    evaluation_window: int
     lr: float
     KI: float
     Csat: float
@@ -67,9 +71,13 @@ CONFIGS = (
         name="Nonlinear",
         forecast_path=DATA_DIR / "nonlinear_onestep_forecasts.npz",
         alpha=0.1,
-        warmup_length=500,
-        eval_burn_in=500,
-        rolling_window=100,
+        scorecaster_warmup_length=500,
+        proportional_window=500,
+        aggregation_horizon=100,
+        bq_warmup_length=500,
+        adaptive_calibration_window=100,
+        evaluation_burn_in=500,
+        evaluation_window=100,
         lr=0.1,
         KI=0.5,
         Csat=nonlinear_csat(),
@@ -89,10 +97,10 @@ def load_scores(config: TimeSeriesConfig) -> tuple[np.ndarray, np.ndarray, int]:
     return scores_full[finite], y_full[finite], first_valid
 
 
-def naive_mae_scale(y: np.ndarray, eval_burn_in: int) -> float:
+def naive_mae_scale(y: np.ndarray, evaluation_burn_in: int) -> float:
 
     y_arr = np.asarray(y, dtype=float)
-    eval_y = y_arr[eval_burn_in:]
+    eval_y = y_arr[evaluation_burn_in:]
     if eval_y.size < 2:
         eval_y = y_arr
     diffs = np.abs(np.diff(eval_y))
@@ -116,9 +124,12 @@ def method_metrics(
         errors = np.asarray(result["errors"], dtype=float)
 
     widths = 2.0 * np.maximum(q, 0.0)
-    eval_slice = slice(config.eval_burn_in, None)
-    rolling_coverage = trailing_mean(1.0 - errors, config.rolling_window)
-    display_start = min(config.eval_burn_in + config.rolling_window, q.size - 1)
+    eval_slice = slice(config.evaluation_burn_in, None)
+    rolling_coverage = trailing_mean(1.0 - errors, config.evaluation_window)
+    display_start = min(
+        config.evaluation_burn_in + config.evaluation_window,
+        q.size - 1,
+    )
     excess = np.maximum(scores[eval_slice] - np.maximum(q[eval_slice], 0.0), 0.0)
     winkler = float(np.mean(widths[eval_slice] + (2.0 / config.alpha) * excess))
     msis = float(winkler / msis_scale)
@@ -191,8 +202,11 @@ def run_nonlinear_four_method_comparison() -> tuple[
 
     config = nonlinear_config()
     scores, y, first_valid_score_index = load_scores(config)
-    scorecasts = precompute_theta_scorecasts(scores, warmup_length=config.warmup_length)
-    msis_scale = naive_mae_scale(y, config.eval_burn_in)
+    scorecasts = precompute_theta_scorecasts(
+        scores,
+        scorecaster_warmup_length=config.scorecaster_warmup_length,
+    )
+    msis_scale = naive_mae_scale(y, config.evaluation_burn_in)
     experts = nonlinear_local_expert_grid(config.Csat)
 
     original = original_pid(
@@ -201,7 +215,7 @@ def run_nonlinear_four_method_comparison() -> tuple[
         eta=config.lr,
         KI=config.KI,
         Csat=config.Csat,
-        window_length=config.warmup_length,
+        proportional_window=config.proportional_window,
         q0=0.0,
         clip_q_min=-np.inf,
         scorecasts=scorecasts,
@@ -209,15 +223,26 @@ def run_nonlinear_four_method_comparison() -> tuple[
     expert = pid_expert_aggregation(
         scores,
         alpha=config.alpha,
-        window_length=config.rolling_window,
-        warmup_length=config.warmup_length,
+        aggregation_horizon=config.aggregation_horizon,
+        proportional_window=config.proportional_window,
+        bq_warmup_length=config.bq_warmup_length,
         q0=0.0,
         clip_q_min=0.0,
         scorecasts=scorecasts,
         experts=experts,
     )
-    dtaci = run_dtaci_like_method("DtACI", scores, alpha=config.alpha, window=config.rolling_window)
-    agaci = run_dtaci_like_method("AgACI", scores, alpha=config.alpha, window=config.rolling_window)
+    dtaci = run_dtaci_like_method(
+        "DtACI",
+        scores,
+        alpha=config.alpha,
+        adaptive_calibration_window=config.adaptive_calibration_window,
+    )
+    agaci = run_dtaci_like_method(
+        "AgACI",
+        scores,
+        alpha=config.alpha,
+        adaptive_calibration_window=config.adaptive_calibration_window,
+    )
 
     methods = {
         "Original PID": original,
@@ -256,9 +281,15 @@ def plot_nonlinear_four_method_rolling(
     with plt.rc_context(rc):
         first_result = next(iter(methods.values()))
         q_size = len(first_result["q"])
-        start = min(config.eval_burn_in + config.rolling_window, q_size - 1)
+        start = min(
+            config.evaluation_burn_in + config.evaluation_window,
+            q_size - 1,
+        )
         x = first_valid_score_index + np.arange(start, q_size)
-        metric_data = {name: rolling_metric_arrays(result, config.rolling_window) for name, result in methods.items()}
+        metric_data = {
+            name: rolling_metric_arrays(result, config.evaluation_window)
+            for name, result in methods.items()
+        }
 
         fig, axes = plt.subplots(3, 1, figsize=(13.5, 9.2) if slide_style else (12.0, 8.5), sharex=True)
         for name in FOUR_METHOD_ORDER:

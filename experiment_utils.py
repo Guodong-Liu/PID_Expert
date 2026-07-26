@@ -196,18 +196,18 @@ def finite_positive(value: float, fallback: float = 1.0) -> float:
     return float(fallback)
 
 
-def warmup_scores(scores: np.ndarray, window_length: int) -> np.ndarray:
+def warmup_scores(scores: np.ndarray, reference_history_length: int) -> np.ndarray:
     """Return the warm-up score segment used to estimate K_I."""
 
     scores_arr = np.asarray(scores, dtype=float)
-    warmup = min(max(int(window_length), 1), scores_arr.size)
+    warmup = min(max(int(reference_history_length), 1), scores_arr.size)
     return scores_arr[:warmup]
 
 
-def infer_ki_bound(scores: np.ndarray, window_length: int) -> float:
+def infer_ki_bound(scores: np.ndarray, reference_history_length: int) -> float:
     """Estimate K_I by the PID-paper-inspired warm-up score bound."""
 
-    warm = warmup_scores(scores, window_length)
+    warm = warmup_scores(scores, reference_history_length)
     return finite_positive(float(np.max(np.abs(warm))), fallback=1.0)
 
 
@@ -228,13 +228,16 @@ def ki_rule_expert_grid(ki_bound: float, csat_star: float) -> list[PIDExpert]:
     ]
 
 
-def rolling_empirical_betas(scores: np.ndarray, window: int) -> np.ndarray:
+def rolling_empirical_betas(
+    scores: np.ndarray,
+    adaptive_calibration_window: int,
+) -> np.ndarray:
     """Convert scores to rolling empirical tail probabilities for DtACI/AgACI."""
 
     scores = np.asarray(scores, dtype=float)
     beta = np.ones(scores.size, dtype=float)
     for t in range(scores.size):
-        start = max(0, t - int(window))
+        start = max(0, t - int(adaptive_calibration_window))
         history = scores[start:t]
         beta[t] = (1.0 + float(np.sum(history >= scores[t]))) / (history.size + 1.0)
     return np.clip(beta, 1e-12, 1.0)
@@ -246,7 +249,11 @@ def empirical_quantile(values: np.ndarray, prob: float) -> float:
     values = np.asarray(values, dtype=float)
     prob = float(np.clip(prob, 0.0, 1.0))
     return float(np.quantile(values, prob, method="higher"))
-def alpha_to_rolling_thresholds(scores: np.ndarray, alphas: np.ndarray, window: int) -> np.ndarray:
+def alpha_to_rolling_thresholds(
+    scores: np.ndarray,
+    alphas: np.ndarray,
+    adaptive_calibration_window: int,
+) -> np.ndarray:
     """Map DtACI/AgACI alpha_t outputs back to score thresholds q_t."""
 
     scores = np.asarray(scores, dtype=float)
@@ -254,7 +261,7 @@ def alpha_to_rolling_thresholds(scores: np.ndarray, alphas: np.ndarray, window: 
 
     q = np.zeros(scores.size, dtype=float)
     for t in range(scores.size):
-        start = max(0, t - int(window))
+        start = max(0, t - int(adaptive_calibration_window))
         history = scores[start:t]
         if history.size == 0:
             q[t] = 0.0
@@ -264,19 +271,32 @@ def alpha_to_rolling_thresholds(scores: np.ndarray, alphas: np.ndarray, window: 
     return q
 
 
-def run_dtaci_like_method(method_name: str, scores: np.ndarray, *, alpha: float, window: int) -> dict[str, Any]:
+def run_dtaci_like_method(
+    method_name: str,
+    scores: np.ndarray,
+    *,
+    alpha: float,
+    adaptive_calibration_window: int,
+) -> dict[str, Any]:
     """Run DtACI or AgACI on the rolling empirical beta scale."""
 
-    beta = rolling_empirical_betas(scores, window)
+    beta = rolling_empirical_betas(scores, adaptive_calibration_window)
     extra: dict[str, float] = {}
     if method_name == "DtACI":
-        eta, sigma, v_pin = dtaci_reference_params(alpha, window)
+        eta, sigma, v_pin = dtaci_reference_params(
+            alpha,
+            adaptive_calibration_window,
+        )
         result = dtaci(beta, alpha=alpha, eta=eta, sigma=sigma)
         extra = {"dtaci_eta": eta, "dtaci_sigma": sigma, "dtaci_V_pin": v_pin}
     elif method_name == "AgACI":
         result = agaci(beta, alpha=alpha)
 
-    q = alpha_to_rolling_thresholds(scores, np.asarray(result["alpha"], dtype=float), window)
+    q = alpha_to_rolling_thresholds(
+        scores,
+        np.asarray(result["alpha"], dtype=float),
+        adaptive_calibration_window,
+    )
     weights = np.asarray(result["weights"], dtype=float)
     return {
         "method": method_name,
@@ -302,6 +322,9 @@ def slim_pid_expert_result(result: dict[str, Any]) -> dict[str, Any]:
         "xi": result.get("xi"),
         "Bq": result.get("Bq"),
         "nu": result.get("nu"),
+        "aggregation_horizon": result.get("aggregation_horizon"),
+        "proportional_window": result.get("proportional_window"),
+        "bq_warmup_length": result.get("bq_warmup_length"),
     }
 
 
@@ -309,8 +332,10 @@ def run_empirical_calibration_methods(
     scores: np.ndarray,
     *,
     alpha: float,
-    window_length: int,
-    warmup_length: int | None = None,
+    proportional_window: int,
+    aggregation_horizon: int,
+    bq_warmup_length: int,
+    adaptive_calibration_window: int,
     q0: float = 0.0,
     clip_q_min: float = 0.0,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
@@ -318,9 +343,7 @@ def run_empirical_calibration_methods(
 
     scores_arr = np.asarray(scores, dtype=float)
 
-    L = int(window_length)
-    warmup = L if warmup_length is None else int(warmup_length)
-    ki_bound = infer_ki_bound(scores_arr, warmup)
+    ki_bound = infer_ki_bound(scores_arr, bq_warmup_length)
     csat_star = pid_csat(scores_arr.size)
     experts = ki_rule_expert_grid(ki_bound, csat_star)
 
@@ -330,15 +353,16 @@ def run_empirical_calibration_methods(
         eta=0.1,
         KI=ki_bound,
         Csat=csat_star,
-        window_length=L,
+        proportional_window=proportional_window,
         q0=q0,
         clip_q_min=clip_q_min,
     )
     expert = pid_expert_aggregation(
         scores_arr,
         alpha=alpha,
-        window_length=L,
-        warmup_length=warmup,
+        aggregation_horizon=aggregation_horizon,
+        proportional_window=proportional_window,
+        bq_warmup_length=bq_warmup_length,
         q0=q0,
         clip_q_min=clip_q_min,
         experts=experts,
@@ -346,11 +370,24 @@ def run_empirical_calibration_methods(
     methods = {
         "Original PID": original,
         "PID-expert": slim_pid_expert_result(expert),
-        "DtACI": run_dtaci_like_method("DtACI", scores_arr, alpha=alpha, window=L),
-        "AgACI": run_dtaci_like_method("AgACI", scores_arr, alpha=alpha, window=L),
+        "DtACI": run_dtaci_like_method(
+            "DtACI",
+            scores_arr,
+            alpha=alpha,
+            adaptive_calibration_window=adaptive_calibration_window,
+        ),
+        "AgACI": run_dtaci_like_method(
+            "AgACI",
+            scores_arr,
+            alpha=alpha,
+            adaptive_calibration_window=adaptive_calibration_window,
+        ),
     }
     diagnostics = {
-        "warmup_length": warmup,
+        "proportional_window": proportional_window,
+        "aggregation_horizon": aggregation_horizon,
+        "bq_warmup_length": bq_warmup_length,
+        "adaptive_calibration_window": adaptive_calibration_window,
         "KI_rule": ki_bound,
         "Csat_star": csat_star,
         "M_ki_rule": len(experts),

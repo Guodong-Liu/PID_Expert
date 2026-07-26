@@ -36,7 +36,7 @@ def original_pid(
     eta: float = 0.1,
     KI: float = 2.0,
     Csat: float | None = None,
-    window_length: int = 500,
+    proportional_window: int = 500,
     q0: float = 0.0,
     clip_q_min: float = 0.0,
     scorecasts: np.ndarray | None = None,
@@ -61,7 +61,7 @@ def original_pid(
         gradient = alpha if covered[t] else -(1.0 - alpha)
 
         if t > 0:
-            start = max(t - window_length, 0)
+            start = max(t - proportional_window, 0)
             local_scores = scores[start:t]
             scale = float(np.max(local_scores) - np.min(local_scores))
         else:
@@ -106,7 +106,7 @@ def theta_scorecast(
 def precompute_theta_scorecasts(
     scores: np.ndarray,
     *,
-    warmup_length: int,
+    scorecaster_warmup_length: int,
     ahead: int = 1,
     seasonal_period: int = 1,
 ) -> np.ndarray:
@@ -118,7 +118,7 @@ def precompute_theta_scorecasts(
         t_pred = t - ahead + 1
         if t_pred < 0 or t == scores.size - 1:
             continue
-        if t_pred > warmup_length and t + ahead < scores.size:
+        if t_pred > scorecaster_warmup_length and t + ahead < scores.size:
             fallback = scorecasts[t + ahead - 1] if t + ahead - 1 >= 0 else scores[t_pred]
             scorecasts[t + ahead] = theta_scorecast(
                 scores[:t_pred+1],
@@ -244,10 +244,14 @@ def default_gamma_grid() -> np.ndarray:
 
     return np.asarray([0.001, 0.002, 0.004, 0.008, 0.016, 0.032, 0.064, 0.128, 0.256], dtype=float)
 
-def dtaci_reference_params(alpha: float, window_length: int, gamma_grid: np.ndarray | None = None) -> tuple[float, float, float]:
+def dtaci_reference_params(
+    alpha: float,
+    adaptation_horizon: int,
+    gamma_grid: np.ndarray | None = None,
+) -> tuple[float, float, float]:
     """Return the experiment-specific DtACI ``(eta, sigma, V_pin)``."""
 
-    L = max(int(window_length), 1)
+    L = max(int(adaptation_horizon), 1)
     gammas = default_gamma_grid() if gamma_grid is None else np.asarray(gamma_grid, dtype=float)
     k = int(gammas.size)
     alpha_value = float(alpha)
