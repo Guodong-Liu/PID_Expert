@@ -18,7 +18,7 @@ After $y_t$ is observed, the miss indicator is
 \end{equation}
 For a target miscoverage rate $0<\alpha<1$, online calibration seeks
 \begin{equation}
-   lim_{T\xrightarrow{}\infty} \frac{1}{T}\sum_{t=1}^T e_t=\alpha
+   lim_{T\xrightarrow{}\infty} \frac{1}{T}\sum_{t=1}^T err_t=\alpha
     \label{eq:coverage-target}
 \end{equation}
 without making the intervals unnecessarily wide. 
@@ -26,7 +26,7 @@ without making the intervals unnecessarily wide.
 \subsection{Adaptive conformal inference}
 \label{sec:aci-review}
 
-One approach is to track a time varing $\alpha_i$ instead of a pre-defined stable $\alpha$ which is called adaptive conformal inference (ACI)\citep{gibbs2021}. ACI starts with a nested family of prediction sets $\widehat C_t(\alpha)$ indexed by a candidate miscoverage level $\alpha$ . For example, if $\widehat q_{t,1-\alpha}$ is a quantile of past scores, then
+One approach is to track a time varing $\alpha_i$ instead of a pre-defined stable $\alpha$ which is called adaptive conformal inference(ACI)\citep{gibbs2021}. ACI starts with a nested family of prediction sets $\widehat C_t(\alpha)$ indexed by a candidate miscoverage level $\alpha$ . For example, if $\widehat q_{t,1-\alpha}$ is a quantile of past scores, then
 \begin{equation}
     \widehat C_t(\alpha)
     = \{y: s_t \le \widehat{q}_{t,1-\alpha}\}.
@@ -47,15 +47,13 @@ A miss has $err_t=1$ and decreases $\alpha_{t+1}$, selecting a higher score quan
 \end{equation}
 so bounded adaptive levels imply convergence of average miscoverage to $\alpha$. Standard ACI extends the nested family outside $[0,1]$ by empty/full-set conventions, which keeps the feedback process controlled.
 
-The step size $\gamma$ determines the temporal scale of adaptation. A small value is stable in a nearly stationary environment but responds slowly to abrupt changes; a large value reacts quickly but can generate oscillating interval widths. This sensitivity motivates both AgACI and DtACI.
-
-AgACI runs ACI over a grid $\{\gamma_i\}_{i=1}^K$ and uses online aggregation to combine the candidate lower and upper bounds separately \citep{zaffran2022}. Its Bernstein online aggregation weights adapt to the observed interval losses, so the user need not select one ACI learning rate in advance. 
+The step size $\gamma$ determines the temporal scale of adaptation.  This sensitivity motivates both AgACI and DtACI. AgACI runs ACI over a grid $\{\gamma_i\}_{i=1}^M$ and uses online aggregation to combine the candidate lower and upper bounds separately \citep{zaffran2022}. Its Bernstein online aggregation weights adapt to the observed interval losses, so the user need not select one ACI learning rate in advance. 
 
 DtACI also maintains ACI experts,
 \begin{equation}
     \alpha_{t+1}^{(i)}
     =\alpha_t^{(i)}+\gamma_i(\alpha-err_t^{(i)}),
-    \qquad i=1,\ldots,K,
+    \qquad i=1,\ldots,M,
     \label{eq:dtaci-experts}
 \end{equation}
 but aggregates their adaptive miscoverage levels \citep{gibbs2024}. If $w_t^{(i)}$ denotes the normalized weight, its weighted-mean version reports

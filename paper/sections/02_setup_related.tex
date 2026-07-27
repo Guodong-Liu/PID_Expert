@@ -44,6 +44,7 @@ The resulting prediction interval for a new covariate $X_{n+1}$ can be build as
     \right].
     \label{eq:split-interval}
 \end{equation}
+
 If the calibration observations and the new observation are exchangeable, the rank of the test nonconformity score among the calibration and test scores is uniform. Consequently,
 \begin{equation}
     \Pr\!\left\{
@@ -52,5 +53,6 @@ If the calibration observations and the new observation are exchangeable, the ra
     \ge 1-\alpha.
     \label{eq:split-guarantee}
 \end{equation}
+
 This coverage guarantee does not require the regression model to be correctly specified; the model primarily determines the efficiency of the resulting prediction interval. This model-agnostic separation between point prediction and calibration has made conformal inference useful with neural networks, random forests, and other black-box forecasters \citep{papadopoulos2002,lei2018}.
 

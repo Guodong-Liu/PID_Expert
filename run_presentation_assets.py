@@ -98,10 +98,14 @@ EMPIRICAL_DATASET_TITLES = {
     "bikeshare": "Capital Bikeshare",
 }
 BOXPLOT_FACET_LABELS = {
-    "last_value": "Last value",
+    "last_value": "Naive",
     "daily_naive": "Daily naive",
     "ewma_trend": "EWMA",
     "all_models_average": "All-model avg",
+}
+PRESENTATION_MODEL_LABELS = {
+    **MODEL_LABELS,
+    "last_value": "Naive",
 }
 
 
@@ -182,7 +186,7 @@ def build_nonlinear_scatter() -> None:
         "pid_expert_aggregation": "PID-Expert",
         "best_feasible": "Best feasible expert",
         "best_evaluation_winkler": "Best MSIS expert",
-        "worst_coverage": "Worst coverage expert",
+        "worst_coverage": "Lowest coverage expert",
     }
     for row in selected:
         role = row["role"]
@@ -695,8 +699,8 @@ def plot_rolling_trajectories(
         coverage_ax.set_ylim(*empirical_coverage_limits(model_frame["rolling_coverage"].to_numpy(dtype=float)))
         coverage_ax.set_ylabel("Rolling coverage", fontsize=11.5)
         width_ax.set_ylabel(width_label, fontsize=11.5)
-        coverage_ax.set_title(MODEL_LABELS[model_name], fontsize=14, fontweight="bold")
-        width_ax.set_title(MODEL_LABELS[model_name], fontsize=14, fontweight="bold")
+        coverage_ax.set_title(PRESENTATION_MODEL_LABELS[model_name], fontsize=14, fontweight="bold")
+        width_ax.set_title(PRESENTATION_MODEL_LABELS[model_name], fontsize=14, fontweight="bold")
 
         for ax in (coverage_ax, width_ax):
             ax.set_xlim(common_start, common_end)

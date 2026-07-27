@@ -3,7 +3,7 @@
 \label{sec:experiments}
 
 
-In this section we evaluate the proposed aggregation method using two simulated settings. All experiments target coverage $1-\alpha=0.9$ and use the absolute-error score in \Cref{eq:absolute-score}. For each point forecaster, Conformal PID, PID-Expert, DtACI, and AgACI receive the same score sequence. PID-Expert uses weighted-mean threshold aggregation, the binary feedback loss in \Cref{eq:binary-meta-loss}, $V=1$, and $\nu=0.02$. The complete controller and ACI grids are listed in \Cref{app:expert-pools} and \Cref{app:aci-benchmarks}.
+In this section we evaluate the proposed aggregation method using two simulated settings. All experiments target coverage $1-\alpha=0.9$ and use the absolute-error score in \Cref{eq:absolute-score}. For each point forecaster, Conformal PID, PID-Expert, DtACI, and AgACI receive the same score sequence. The complete controller and ACI grids are listed in \Cref{app:expert-pools} and \Cref{app:aci-benchmarks}.
 
 For an evaluation set $\mathcal T$, empirical and rolling coverage are
 \begin{align}
@@ -59,9 +59,7 @@ where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and
     \label{fig:nonlinear-rolling}
 \end{figure}
 
-\Cref{fig:nonlinear-rolling} shows the trajectories of the methods. Conformal PID and PID-Expert show lower rolling-coverage variability than DtACI and AgACI. PID-Expert also produces narrower intervals than Conformal PID for most of the evaluation period.
-
-\Cref{fig:nonlinear-expert-scatter} compares the aggregate with all 343 PID candidates. All the experts meet the 0.9 coverage target shows the robustness of PID method. The hindsight best feasible expert means having the shortest width while achieving coverage target. PID-Expert reaches width $0.351$ without knowing this oracle in advance, closing approximately $76\%$ of the width gap between Conformal PID and the hindsight feasible expert. Horizontal bands occur because coverage is a finite-sample proportion.
+\Cref{fig:nonlinear-rolling} shows the trajectories of the methods. Conformal PID and PID-Expert show lower rolling-coverage variability than DtACI and AgACI. PID-Expert also produces narrower intervals than Conformal PID for most of the evaluation period. \Cref{fig:nonlinear-expert-scatter} compares the aggregate with all 343 PID candidates. All the experts meet the 0.9 coverage target shows the robustness of PID method. The hindsight best feasible expert means having the shortest width while achieving coverage target. PID-Expert reaches width $0.351$ without knowing this oracle in advance, closing approximately $76\%$ of the width gap between Conformal PID and the hindsight feasible expert. Horizontal bands occur because coverage is a finite-sample proportion.
 
 \begin{figure}[!htbp]
     \centering
@@ -70,7 +68,7 @@ where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and
     \label{fig:nonlinear-expert-scatter}
 \end{figure}
 
-The selected weight trajectories is plotted in \Cref{fig:nonlinear-weights}. Weight moves toward different controller dynamics over time. E23 gains weight during the early period, while E27 becomes dominant in the middle of the sequence. The weight subsequently shifts toward E13 and, in the later period, toward E136 and E128. The experts favored during the early and middle periods use a relatively small learning rate, $\eta=0.025$, whereas the later dominant experts use $\eta=0.075$ and larger values of $K_I$. This shows that our method is able to adapt to the distribution shift with time going on.
+The trajectories of experts with higher weights are plotted in \Cref{fig:nonlinear-weights}. The weight moves toward different controller dynamics over time. E23 gains weight during the early period, while E27 becomes dominant in the middle of the sequence. The weight subsequently shifts toward E13 and, in the later period, toward E136 and E128. The experts favored during the early and middle periods use a relatively small learning rate, $\eta=0.025$, whereas the later dominant experts use $\eta=0.075$ and larger values of $K_I$. This shows that our method is able to adapt to the distribution shift with time going on.
 
 \begin{figure}[!htbp]
     \centering

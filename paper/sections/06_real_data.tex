@@ -3,14 +3,14 @@
 
 In this section, we use two real-world datasets to examine the proposed method. In both applications, PID-Expert aggregates $M=9\times9\times9=729$ experts. Conformal PID uses a single controller constructed from the same reference score scale, while DtACI and AgACI use nine ACI step-size experts. The complete PID and ACI grids are provided in \Cref{app:expert-pools,app:aci-benchmarks}. All methods target coverage $1-\alpha=0.9$, and we report empirical coverage, mean width, median width, and MSIS.
 
-In order to test the performance under different forecasting models, three representative forecasters and one forecast combination model are reported. The last-value forecast uses $\widehat y_t=y_{t-1}$; daily naive uses the observation one daily seasonal period earlier; and EWMA trend combines an exponentially weighted local level and trend with a seasonal anchor. The average model combines 13 common forecasts listed in \Cref{app:forecast-models}.
+In order to test the performance under different forecasting models, three representative forecasters and one forecast combination model are reported. The naive forecast uses $\widehat y_t=y_{t-1}$; daily naive uses the observation one daily seasonal period earlier; and EWMA trend combines an exponentially weighted local level and trend with a seasonal anchor. The average model combines 13 common forecasts listed in \Cref{app:forecast-models}.
 
 
 \subsection{Energy Consumption of Hohhot}
 
 The energy series contains operational metering data from Hohhot, China, sampled every 15 minutes. We use 9600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with energy consumption in kWh as the response. The upper panel in \Cref{fig:real-series} displays the energy consumption over the period. The local and score-scale windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.148$. Widths are reported in $10^3$ kWh.
 
-\Cref{tab:energy-results} shows the results for all four calibration methods. PID-Expert coverages lie between $0.899$ and $0.904$ across the forecasting models. The comparison methods are also close to the target, with deviations no larger than $0.004$ in the displayed forecasts. PID-Expert is shorter than Conformal PID for last-value, EWMA-trend, and model-average forecasts; daily naive is essentially tied. Its MSIS is lower than Conformal PID in all four comparisons. DtACI and AgACI remain competitive and produce the lowest width in several forecast groups at the cost of little undercoverage.
+\Cref{tab:energy-results} shows the results for all four calibration methods. PID-Expert coverages lie between $0.899$ and $0.904$ across the forecasting models. The comparison methods are also close to the target, with deviations no larger than $0.004$ in the displayed forecasts. PID-Expert is shorter than Conformal PID for naive, EWMA-trend, and model-average forecasts; daily naive is essentially tied. Its MSIS is lower than Conformal PID in all four comparisons. DtACI and AgACI remain competitive, although their coverage deviations and efficiency rankings vary across forecasting models.
 
 
 
@@ -49,7 +49,7 @@ The energy series contains operational metering data from Hohhot, China, sampled
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{energy_rolling_trajectories.png}
-    \caption{Hohhot energy data: rolling coverage and rolling mean width for the four reported forecasting models. All curves within each panel share a common display start; the horizontal dashed line marks the 0.9 coverage target, and PID-Expert is highlighted in red.}
+    \caption{Hohhot energy data: rolling coverage and rolling mean width for the four reported forecasting models. The horizontal dashed line marks the 0.9 coverage target, and PID-Expert is highlighted in red.}
     \label{fig:energy-rolling-trajectories}
 \end{figure}
 
@@ -77,7 +77,7 @@ The Capital Bikeshare series contains hourly trip counts for the Washington, DC 
 \end{table}
 
 
-The results are shown in \Cref{tab:bikeshare-results}. PID-Expert covers between $0.899$ and $0.900$ for the three individual forecasts, while its all-model-average coverage is lower. For last value, daily naive, and EWMA trend, PID-Expert reduces mean width relative to Conformal PID by $3.4\%$, $6.5\%$, and $8.6\%$, respectively, while retaining comparable coverage. PID-Expert has the smallest mean width for the last-value and daily-naive forecasts; DtACI is slightly shorter only for EWMA trend but undercovers in all four cases. AgACI has the lowest MSIS but wider mean intervals than PID-Expert.
+The results are shown in \Cref{tab:bikeshare-results}. PID-Expert covers between $0.899$ and $0.900$ for the three individual forecasts, while its all-model-average coverage is lower. For naive, daily naive, and EWMA trend, PID-Expert reduces mean width relative to Conformal PID by $3.4\%$, $6.5\%$, and $8.6\%$, respectively, while retaining comparable coverage. PID-Expert has the smallest mean width for the naive and daily-naive forecasts; DtACI is slightly shorter only for EWMA trend but undercovers in all four cases. AgACI has the lowest MSIS but wider mean intervals than PID-Expert.
 
 \begin{figure}[!htbp]
     \centering
@@ -86,7 +86,7 @@ The results are shown in \Cref{tab:bikeshare-results}. PID-Expert covers between
     \label{fig:bikeshare-rolling-boxplots}
 \end{figure}
 
-\Cref{fig:bikeshare-rolling-boxplots} reveals differences in local behavior that are not apparent from the aggregate results alone. For the last-value, daily-naive, and EWMA-trend forecasts, the rolling coverage of PID-Expert remains centered close to the nominal level, while its rolling-width distribution is generally shifted to the left of that of Conformal PID. The reductions are particularly visible for the daily-naive and EWMA-trend forecasts and extend to the upper tail of the width distribution, indicating that the efficiency gain is not driven by only a few time points. DtACI produces comparable or occasionally narrower intervals, but its rolling coverage is more frequently below the target, whereas AgACI tends to be more conservative, especially under the daily-naive forecast. 
+\Cref{fig:bikeshare-rolling-boxplots} reveals differences in local behavior that are not apparent from the aggregate results alone. For the naive, daily-naive, and EWMA-trend forecasts, the rolling coverage of PID-Expert remains centered close to the nominal level, while its rolling-width distribution is generally shifted to the left of that of Conformal PID. The reductions are particularly visible for the daily-naive and EWMA-trend forecasts and extend to the upper tail of the width distribution, indicating that the efficiency gain is not driven by only a few time points. DtACI produces comparable or occasionally narrower intervals, but its rolling coverage is more frequently below the target, whereas AgACI tends to be more conservative, especially under the daily-naive forecast. 
 
 
 

@@ -80,11 +80,11 @@ The final conformal interval is then $[\widehat y_{t+1}-q_{t+1},\widehat y_{t+1}
 
 \subsection{Validity-aware meta-update}
 
-After $y_{t+1}$ is observed, the aggregate miss is $err_{t+1}=\ind\{s_{t+1}>q_{t+1}\}$. A nonnegative validity multiplier records sustained undercoverage pressure:
+After $y_{t}$ is observed, the aggregate miss is $err_{t}=\ind\{s_{t}>q_{t}\}$. A nonnegative validity multiplier records sustained undercoverage pressure:
 \begin{equation}
-    \lambda_{t+1}
-    =\left[\lambda_t+\nu(err_{t+1}-\alpha)\right]_+,
-    \qquad \lambda_1=0,\quad \nu>0.
+    \lambda_{t}
+    =\left[\lambda_{t-1}+\nu(err_{t}-\alpha)\right]_+,
+    \qquad \lambda_0=0,\quad \nu>0.
     \label{eq:lambda-update-main}
 \end{equation}
 where $\nu > 0$ is a step size. Thus, the expert weights are not updated using a fixed loss. Instead, the meta-loss itself becomes validity-aware: persistent undercoverage makes the aggregation rule more conservative, while persistent overcoverage shifts emphasis back toward narrower intervals. In the following experiments, we set $\nu=0.02$.

@@ -196,7 +196,7 @@ Apply \Cref{thm:local-fixed-expert-regret} with $m=m_I$ and add
 cancels, yielding \Cref{eq:target-sequence-regret}.
 \end{proof}
 
-\subsection{Rule-based aggregation parameters}
+\subsection{Reference aggregation parameters}
 \label{sec:aggregation-parameter-rules}
 
 The preceding local bound turns the new aggregation parameters into quantities
@@ -283,7 +283,7 @@ We give the long-run coverage guarantee through the scalar multiplier update.
 \label{prop:lambda-certificate}
 For every $T\ge1$,
 \begin{equation}
-    \frac{1}{T}\sum_{t=1}^T e_t
+    \frac{1}{T}\sum_{t=1}^T err_t
     \le
     \alpha+
     \frac{\lambda_{T+1}-\lambda_1}{\nu T}.
@@ -292,7 +292,7 @@ For every $T\ge1$,
 Consequently, if $\lambda_{T+1}=o(T)$, then
 \begin{equation}
     \limsup_{T\to\infty}
-    \frac{1}{T}\sum_{t=1}^T e_t
+    \frac{1}{T}\sum_{t=1}^T err_t
     \le\alpha.
     \label{eq:lambda-asymptotic-upper}
 \end{equation}
@@ -302,10 +302,10 @@ Consequently, if $\lambda_{T+1}=o(T)$, then
 Projection onto the nonnegative half-line implies
 \[
     \lambda_{t+1}
-    \ge\lambda_t+\nu(e_t-\alpha).
+    \ge\lambda_t+\nu(err_t-\alpha).
 \]
 Hence
-$e_t-\alpha\le(\lambda_{t+1}-\lambda_t)/\nu$.
+$err_t-\alpha\le(\lambda_{t+1}-\lambda_t)/\nu$.
 Summing from $t=1$ to $T$ telescopes and gives
 \Cref{eq:lambda-bound}. Dividing the remainder by $T$ proves
 \Cref{eq:lambda-asymptotic-upper} when $\lambda_{T+1}/T\to0$.
@@ -322,8 +322,8 @@ threshold has already been formed. The complete dependence chain is
     \longrightarrow
     \{q_t^{(m)},w_t^{(m)}\}_{m=1}^M
     \longrightarrow q_t
-    \longrightarrow e_t
-    \longrightarrow\lambda_{t+1}
+    \longrightarrow err_t
+    \longrightarrow\lambda_{t}
     \longrightarrow\{\loss_t^{(m)},w_{t+1}^{(m)}\}_{m=1}^M.
     \label{eq:coverage-dependence-chain}
 \end{equation}
