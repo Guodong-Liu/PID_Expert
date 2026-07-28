@@ -1,9 +1,9 @@
 \section{Real-data applications}
 \label{sec:real-data}
 
-In this section, we use two real-world datasets to examine the proposed method. In both applications, PID-Expert aggregates $M=9\times9\times9=729$ experts. Conformal PID uses a single controller constructed from the same reference score scale, while DtACI and AgACI use nine ACI step-size experts. The complete PID and ACI grids are provided in \Cref{app:expert-pools,app:aci-benchmarks}. All methods target coverage $1-\alpha=0.9$, and we report empirical coverage, mean width, median width, and MSIS.
+In this section, we use two real-world datasets to examine the proposed method. In both applications, PID-Expert aggregates $M=9\times9\times9=729$ experts. Conformal PID uses a single controller constructed from the same reference score scale, while DtACI and AgACI use nine ACI step-size experts. The complete PID and ACI grids are provided in \ref{app:expert-pools} and~\ref{app:aci-benchmarks}. All methods target coverage $1-\alpha=0.9$, and we report empirical coverage, mean width, median width, and MSIS.
 
-In order to test the performance under different forecasting models, three representative forecasters and one forecast combination model are reported. The naive forecast uses $\widehat y_t=y_{t-1}$; daily naive uses the observation one daily seasonal period earlier; and EWMA trend combines an exponentially weighted local level and trend with a seasonal anchor. The average model combines 13 common forecasts listed in \Cref{app:forecast-models}.
+In order to test the performance under different forecasting models, three representative forecasters and one forecast combination model are reported. The naive forecast uses $\widehat y_t=y_{t-1}$; daily naive uses the observation one daily seasonal period earlier; EWMA trend combines an exponentially weighted local level and trend with a seasonal anchor. The average model combines 13 common forecasts listed in \ref{app:forecast-models}.
 
 
 \subsection{Energy Consumption of Hohhot}
@@ -58,7 +58,7 @@ The energy series contains operational metering data from Hohhot, China, sampled
 
 
 \subsection{Capital Bikeshare Data}
-The Capital Bikeshare series contains hourly trip counts for the Washington, DC metropolitan area. We use 8784 observations from 31 May 2025 00:00 to 31 May 2026 23:00. The lower panel in \Cref{fig:real-series} displays the bikeshare data and you can see obvious periodic features. The usage counts in weekends, midnight and winter are often lower caused by commuting or the temperature.  Here $L=L_0=168$, while the first 168 available scores are excluded from evaluation to provide a one week assessment warm-up. This gives $\sigma=0.00298$ and $\xi=0.283$. Widths are measured in rides per hour. The data is publicly available from \url{https://capitalbikeshare.com/system-data}.
+The Capital Bikeshare series contains hourly trip counts for the Washington, DC metropolitan area. We use 8784 observations from 31 May 2025 00:00 to 31 May 2026 23:00. The lower panel in \Cref{fig:real-series} shows pronounced intraday, weekly, and seasonal variation, including lower usage during overnight periods, weekends, and winter months. Here $L=L_0=168$, while the first 168 available scores are excluded from evaluation to provide a one week assessment warm-up. This gives $\sigma=0.00298$ and $\xi=0.283$. Widths are measured in rides per hour. The data is publicly available from \url{https://capitalbikeshare.com/system-data}.
 
 
 

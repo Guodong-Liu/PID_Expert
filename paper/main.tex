@@ -77,7 +77,10 @@
 
 \begin{abstract}
 
-We consider the problem of constructing prediction intervals in an online setting where the distribution of the data may change over time. Conformal PID control proposed by \cite{angelopoulos2023pid} tried to solve this by adapting the threshold at each time point, but its performance can be sensitive to the controller configuration. We propose Online PID-Expert Aggregation, which runs a library of conformal PID controllers in parallel and combines their candidate thresholds using online weights. A efficient feedback algorithm is included to update the weights in time which means that unlike PID which holds a permanent parameter, our procedure is able to adapt more quickly when the distribution shifts. Through empirical evaluations, including simulations and applications to data, we demonstrate that our method achieves coverage that closely aligns with the target within local windows, while providing adaptive prediction intervals that effectively respond to varying conditions.
+We consider the problem of constructing prediction intervals in an online setting where the distribution of the data may change over time. Conformal PID control proposed by \cite{angelopoulos2023pid} adapts the score threshold sequentially, but its empirical performance 
+can be sensitive to the controller configuration. We propose Online PID-Expert Aggregation, which maintains a 
+library of conformal PID controllers and combines their candidate thresholds using online weights. The weights are updated from a width-miscoverage loss, with a projected 
+multiplier that increases the penalty on expert misses when the aggregate interval undercovers.  Through empirical evaluations, including simulations and applications to data, we demonstrate that our method achieves coverage that closely aligns with the target while providing adaptive prediction intervals that effectively respond to varying conditions.
 \end{abstract}
 
 \begin{keyword}

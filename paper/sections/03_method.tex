@@ -3,7 +3,7 @@
 
 \subsection{Overview}
 
-PID-Expert extends Conformal PID in the same way that conformal calibration extends a base predictor: it adds an online aggregation layer on top of the original procedure. For each parameter $\theta=(\eta,K_I,C_{\mathrm{sat}})$, we operate a PID algorithm separately. The aggregation part then combines the thresholds given by each PID expert with weights calculated on the performance of each expert and gives a aggregated final threshold.  \Cref{fig:pid-expert-framework} gives a overview of our algorithm.
+PID-Expert adds an online aggregation layer on top of the original procedure. For each configuration $\theta=(\eta,K_I,C_{\mathrm{sat}})$, we operate a PID algorithm separately. The aggregation part then combines these candidates given by each PID expert with weights calculated on the performance of each expert and gives a aggregated final threshold.  \Cref{fig:pid-expert-framework} gives an overview of our algorithm.
 
 \begin{figure}[!htbp]
     \centering
@@ -20,7 +20,7 @@ Expert $m$ is a conformal PID controller indexed by
     \qquad m=1,\ldots,M.
     \label{eq:expert-configuration}
 \end{equation}
-It maintains a proportional state $q_t^{P,(m)}$, a cumulative error $I_t^{(m)}$, and a candidate threshold $q_t^{(m)}$. All experts use the same point forecast, score sequence, predictable score range $R_t$, and scorecaster contribution. They differ only in $\theta_m$ and in the error histories induced by their thresholds.
+It maintains a proportional state $q_t^{P,(m)}$, a cumulative error $I_t^{(m)}$, and a candidate threshold $q_t^{(m)}$. All experts share the same point forecast, score sequence, predictable score range $R_t$, and scorecaster contribution. They differ only in $\theta_m$ and in the miss histories induced by their thresholds.
 
 After observing the expert miss
 \begin{equation}
@@ -45,7 +45,7 @@ the states are updated by
     \right]_+.
     \label{eq:expert-threshold-update}
 \end{align}
-Finite gains, $C_{\mathrm{sat},m}>0$, and numerical clipping of the tangent argument make every candidate update well defined. The candidates remain ordinary PID trajectories; aggregation does not alter their internal equations.
+Finite gains, $C_{\mathrm{sat},m}>0$ and numerical clipping of the tangent argument make every candidate update well defined. The candidates remain ordinary PID trajectories; aggregation does not alter their internal equations.
 
 \subsection{Width-validity meta-loss}
 
@@ -55,7 +55,7 @@ To aggregate experts in a way that targets both validity and efficiency, we prop
     =\frac{2q_t^{(m)}}{B_q}+\lambda_t err_t^{(m)},
     \label{eq:binary-meta-loss}
 \end{equation}
-here $B_q > 0$ is a normalization constant and $\lambda_t > 0$ is a time-varing validity multiplier. The first term measures normalized interval width, while the second penalizes realized miscoverage. 
+here $B_q > 0$ is a normalization constant and $\lambda_t \ge 0$ is a time-varing validity multiplier. The width term favors narrower candidates, whereas the second term becomes more influential when the aggregate interval has recently experienced sustained undercoverage
 
 The values in \Cref{eq:binary-meta-loss} are used directly in the next weight update. Specifically, the exponential step is
 \begin{equation}
@@ -76,7 +76,7 @@ in order to prevent experts from being permanently eliminated. With $\sum_{m=1}^
     q_{t+1}=\sum_{m=1}^M w_{t+1}^{(m)}q_{t+1}^{(m)}.
     \label{eq:mean-aggregation}
 \end{equation}
-The final conformal interval is then $[\widehat y_{t+1}-q_{t+1},\widehat y_{t+1}+q_{t+1}]$. Because the weights and candidates are $\mathcal F_{t}$-measurable, so is $q_{t+1}$.
+The final conformal interval is then $[\widehat y_{t+1}-q_{t+1},\widehat y_{t+1}+q_{t+1}]$. Because both the  updated expert states and weights are $\mathcal F_{t}$-measurable, $q_{t+1}$ is predictable at the next round.
 
 \subsection{Validity-aware meta-update}
 
@@ -87,9 +87,10 @@ After $y_{t}$ is observed, the aggregate miss is $err_{t}=\ind\{s_{t}>q_{t}\}$. 
     \qquad \lambda_0=0,\quad \nu>0.
     \label{eq:lambda-update-main}
 \end{equation}
-where $\nu > 0$ is a step size. Thus, the expert weights are not updated using a fixed loss. Instead, the meta-loss itself becomes validity-aware: persistent undercoverage makes the aggregation rule more conservative, while persistent overcoverage shifts emphasis back toward narrower intervals. In the following experiments, we set $\nu=0.02$.
+where $\nu > 0$ is a step size. Consequently, sustained 
+aggregate undercoverage raises the future penalty attached to expert misses, while sustained overcoverage reduces that penalty and places relatively more emphasis on width. In the following experiments, we set $\nu=0.02$.
 
-The thresholds, configurations, and a batch of weights are not obtained by solving a separate optimization problem. The complete algorithm is shown in \Cref{alg:pid-expert}.
+No offline optimization over future observations is required. The controller configurations are fixed before evaluation, while the expert states, multiplier, and weights are updated sequentially as summarized in \Cref{alg:pid-expert}.
 
 
 \begin{algorithm}[h]
@@ -114,13 +115,12 @@ The thresholds, configurations, and a batch of weights are not obtained by solvi
 
 \subsection{Parameter specification and complexity}
 
-Since there are still some parameters that need to be set, we offer some pre-specified rules to help choose them and we found them less sensitive than the original
-PID parameters.
+PID-Expert still requires choices of a score normalization scale, a local adaptation horizon, and a reference loss scale. We use the following prespecified rules to link these quantities to interpretable scales. 
 
 Let $L_0$ be the initial score-scale window. We set
 \begin{equation}
     B_q
-    =2Q_{0.9}(s_{1:L_0}),
+    =2Q_{1-\alpha}(s_{1:L_0}),
     \label{eq:bq-scale}
 \end{equation}
 so that $B_q$ has the same interval-length scale as $2q_t^{(m)}$. Let $L$ denote a prescribed local time scale and let $V>0$ be a reference second-moment scale for the loss function. The default aggregation settings are
@@ -131,6 +131,7 @@ so that $B_q$ has the same interval-length scale as $2q_t^{(m)}$. Let $L$ denote
     \label{eq:aggregation-rules}
 \end{equation}
 
-Its theoretical motivation and scope are given in \Cref{sec:theory}. All quantities are set before evaluation; $L_0$ and $L$ may differ because score normalization and local weight adaptation serve different purposes.
+Its theoretical motivation and scope are given in \Cref{sec:theory}. In all reported 
+experiments, we set $V=1$. All quantities are set before evaluation; $L_0$ and $L$ may differ because score normalization and local weight adaptation serve different purposes.
 
 Each time step requires $O(M)$ arithmetic operations and $O(M)$ controller states and weights. Candidate generation, expert losses, and state updates are separable across experts and can be computed in parallel. The aggregation and normalization reductions are the only operations coupling all candidates.

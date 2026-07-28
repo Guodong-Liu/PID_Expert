@@ -1,7 +1,7 @@
 \section{Properties and interpretation}
 \label{sec:theory}
 
-PID-Expert has two analytically distinct layers. The first is the fixed-share aggregation layer, which reallocates weight among PID controller trajectories. The second is the validity-multiplier layer, which reacts to the realized miss sequence of the aggregate interval. Following the organization used for DtACI \citep{gibbs2024}, we first establish a local regret bound for the expert-weighting mechanism, then use that bound to motivate the choices of $\xi$ and $\sigma$, and finally state the pathwise coverage property supplied by the multiplier update. 
+The analysis separates the expert-weighting mechanism from the aggregate coverage feedback. First, we derive a local regret bound for the fixed-share update with respect to the expert-level meta-loss. We then use this bound to motivate reference scales for$\xi$ and $\sigma$. Finally, we derive a pathwise upper bound on average aggregate miscoverage from the projected multiplier recursion. The last result is conditional in the sense that convergence to the target requires sublinear growth of the multiplier.
 
 \subsection{Local regret of the fixed-share aggregation layer}
 \label{sec:local-regret}
@@ -152,15 +152,13 @@ $-\log(1-\sigma)\le2\sigma$ for
 $0<\sigma\le1/2$, \Cref{eq:local-regret-simplified} follows.
 \end{proof}
 
-Theorem~\Cref{thm:local-fixed-expert-regret} controls the weighted expert loss
+\Cref{thm:local-fixed-expert-regret} controls the weighted expert loss
 $\bar\loss_t$, not automatically the realized loss of the weighted threshold. 
 
 \subsection{Comparison with a target sequence}
 \label{sec:target-comparison}
 
-The fixed-share argument compares PID-Expert with any member of its finite
-library. To compare with an oracle or a time-varying target, a second approximation
-step is required.
+The fixed-share argument compares PID-Expert with any member of its finite library. To relate this comparator to an external benchmark sequence, we assume that one expert in the library approximates the benchmark in cumulative loss over $I$.
 
 \begin{assumption}[Expert-library approximation]
 \label{ass:grid-approximation}
@@ -199,11 +197,7 @@ cancels, yielding \Cref{eq:target-sequence-regret}.
 \subsection{Reference aggregation parameters}
 \label{sec:aggregation-parameter-rules}
 
-The preceding local bound turns the new aggregation parameters into quantities
-that can be set from a chosen time scale rather than selected on the evaluation
-sample. This is the sense in which PID-Expert replaces difficult PID-controller
-selection with more regular aggregation parameters; the method is not parameter
-free.
+The local bound links the aggregation parameters to a prespecified time scale and loss scale, avoiding direct tuning on the evaluation sample. 
 
 \begin{corollary}[Fixed-share scale]
 \label{cor:share-rule}
@@ -273,11 +267,10 @@ choose a reference second-moment scale $V>0$ in advance and use
     \label{eq:aggregation-rules-theory}
 \end{equation}
 
-\subsection{Pathwise aggregate coverage}
+\subsection{Pathwise miscoverage bound}
 \label{sec:pathwise-coverage}
 
-We give the long-run coverage guarantee through the scalar multiplier update.
-
+The multiplier recursion yields the following conditional pathwise statement for the aggregate miss sequence. 
 
 \begin{proposition}[Pathwise upper bound on aggregate miscoverage]
 \label{prop:lambda-certificate}
@@ -286,10 +279,10 @@ For every $T\ge1$,
     \frac{1}{T}\sum_{t=1}^T err_t
     \le
     \alpha+
-    \frac{\lambda_{T+1}-\lambda_1}{\nu T}.
+    \frac{\lambda_{T}-\lambda_0}{\nu T}.
     \label{eq:lambda-bound}
 \end{equation}
-Consequently, if $\lambda_{T+1}=o(T)$, then
+Consequently, if $\lambda_{T}=o(T)$, then
 \begin{equation}
     \limsup_{T\to\infty}
     \frac{1}{T}\sum_{t=1}^T err_t
@@ -301,14 +294,14 @@ Consequently, if $\lambda_{T+1}=o(T)$, then
 \begin{proof}
 Projection onto the nonnegative half-line implies
 \[
-    \lambda_{t+1}
-    \ge\lambda_t+\nu(err_t-\alpha).
+    \lambda_{t}
+    \ge\lambda_{t-1}+\nu(err_t-\alpha).
 \]
 Hence
-$err_t-\alpha\le(\lambda_{t+1}-\lambda_t)/\nu$.
+$err_t-\alpha\le(\lambda_{t}-\lambda_{t-1})/\nu$.
 Summing from $t=1$ to $T$ telescopes and gives
 \Cref{eq:lambda-bound}. Dividing the remainder by $T$ proves
-\Cref{eq:lambda-asymptotic-upper} when $\lambda_{T+1}/T\to0$.
+\Cref{eq:lambda-asymptotic-upper} when $\lambda_{T}/T\to0$.
 \end{proof}
 
 
@@ -331,6 +324,6 @@ The quantities $\{\theta_m\}$, $B_q$, $\xi$, and $\sigma$ do not appear in
 \Cref{eq:lambda-bound} because its proof begins at the final scalar update. The
 step $\nu$ appears because it directly scales that update. Fixed share, the
 meta-loss, and the expert library remain behaviorally important because they
-change $q_t$, $e_t$, and the growth of $\lambda_t$. Indeed,
+change $q_t$, $err_t$, and the growth of $\lambda_t$. Indeed,
 \Cref{prop:lambda-certificate} would remain algebraically true for any predictable
 rule that generates $q_t$ and then applies the same multiplier update.
