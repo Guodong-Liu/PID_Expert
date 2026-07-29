@@ -3,7 +3,7 @@
 
 \subsection{Overview}
 
-PID-Expert adds an online aggregation layer on top of the original procedure. For each configuration $\theta=(\eta,K_I,C_{\mathrm{sat}})$, we operate a PID algorithm separately. The aggregation part then combines these candidates given by each PID expert with weights calculated on the performance of each expert and gives a aggregated final threshold.  \Cref{fig:pid-expert-framework} gives an overview of our algorithm.
+PID-Expert adds an online aggregation layer on top of the original procedure. For each configuration $\theta=(\eta,K_I,C_{\mathrm{sat}})$, PID-Expert updates a complete PID controller independently and obtains a candidate threshold. The aggregation part then combines these candidates given by each PID expert with weights calculated on the performance of each expert and gives an aggregated final threshold.  \Cref{fig:pid-expert-framework} gives an overview of our algorithm.
 
 \begin{figure}[!htbp]
     \centering
@@ -55,7 +55,7 @@ To aggregate experts in a way that targets both validity and efficiency, we prop
     =\frac{2q_t^{(m)}}{B_q}+\lambda_t err_t^{(m)},
     \label{eq:binary-meta-loss}
 \end{equation}
-here $B_q > 0$ is a normalization constant and $\lambda_t \ge 0$ is a time-varing validity multiplier. The width term favors narrower candidates, whereas the second term becomes more influential when the aggregate interval has recently experienced sustained undercoverage
+here $B_q > 0$ is a normalization constant and $\lambda_t \ge 0$ is a time-varying validity multiplier. The width term favors narrower candidates, whereas the second term becomes more influential when the aggregate interval has recently experienced sustained undercoverage
 
 The values in \Cref{eq:binary-meta-loss} are used directly in the next weight update. Specifically, the exponential step is
 \begin{equation}
@@ -68,7 +68,7 @@ The values in \Cref{eq:binary-meta-loss} are used directly in the next weight up
 and fixed-share mixing gives
 \begin{equation}
     w_{t+1}^{(m)}
-    =(1-\sigma)\widetilde w_{t+1}^{(m)}+\frac{\sigma}{M}.
+    =(1-\sigma)\widetilde w_{t+1}^{(m)}+\frac{\sigma}{M},
     \label{eq:fixed-share-weight-update}
 \end{equation}
 in order to prevent experts from being permanently eliminated. With $\sum_{m=1}^M w_{t+1}^{(m)}=1$, a natural aggregate threshold is the weighted mean
@@ -131,7 +131,7 @@ so that $B_q$ has the same interval-length scale as $2q_t^{(m)}$. Let $L$ denote
     \label{eq:aggregation-rules}
 \end{equation}
 
-Its theoretical motivation and scope are given in \Cref{sec:theory}. In all reported 
-experiments, we set $V=1$. All quantities are set before evaluation; $L_0$ and $L$ may differ because score normalization and local weight adaptation serve different purposes.
+Their theoretical motivation and scope are given in \Cref{sec:theory}.  All quantities are set before evaluation; $L_0$ and $L$ may differ because
+score normalization and local weight adaptation serve different purposes.
 
 Each time step requires $O(M)$ arithmetic operations and $O(M)$ controller states and weights. Candidate generation, expert losses, and state updates are separable across experts and can be computed in parallel. The aggregation and normalization reductions are the only operations coupling all candidates.

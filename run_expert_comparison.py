@@ -193,39 +193,52 @@ def plot_expert_weight_trajectories(
     output_path: Path,
     pid_expert: dict[str, Any],
     expert_indices: tuple[int, ...],
-    evaluation_burn_in: int,
+    display_start: int,
     index_offset: int,
     smooth_window: int = 15,
 ) -> Path:
 
     weights = np.asarray(pid_expert["weights"], dtype=float)
     experts = list(pid_expert["experts"])
-    x = index_offset + np.arange(evaluation_burn_in, weights.shape[0])
+    x = index_offset + np.arange(display_start, weights.shape[0])
     colors = plt.get_cmap("tab10")(np.linspace(0.0, 0.9, len(expert_indices)))
 
-    fig, ax = plt.subplots(figsize=(12.5, 5.6))
-    for color, idx in zip(colors, expert_indices):
-        raw = weights[evaluation_burn_in:, idx]
-        smoothed = trailing_mean(raw, smooth_window)
-        expert = experts[idx]
-        label = (
-            f"E{idx}: "
-            f"$\\eta={expert.eta:g}$, "
-            f"$K_I={expert.KI:g}$, "
-            f"$C_{{sat}}={expert.Csat:.3g}$"
-        )
-        ax.plot(x, smoothed, color=color, linewidth=2.2, label=label)
+    rc = {
+        "font.size": 15,
+        "axes.titlesize": 18,
+        "axes.labelsize": 16,
+        "xtick.labelsize": 13,
+        "ytick.labelsize": 13,
+        "legend.fontsize": 11,
+        "lines.linewidth": 2.8,
+        "figure.dpi": 140,
+        "savefig.dpi": 300,
+    }
+    with plt.rc_context(rc):
+        fig, ax = plt.subplots(figsize=(13.5, 5.6))
+        for color, idx in zip(colors, expert_indices):
+            raw = weights[display_start:, idx]
+            smoothed = trailing_mean(raw, smooth_window)
+            expert = experts[idx]
+            label = (
+                f"E{idx}: "
+                f"$\\eta={expert.eta:g}$, "
+                f"$K_I={expert.KI:g}$, "
+                f"$C_{{sat}}={expert.Csat:.3g}$"
+            )
+            ax.plot(x, smoothed, color=color, label=label)
 
-    ax.set_xlabel("Original time index")
-    ax.set_ylabel("Expert weight")
-    ax.grid(True, color="#dddddd", linewidth=0.7, alpha=0.75)
-    ax.legend(loc="upper right", fontsize=9.5, ncol=2, frameon=True)
-    ax.set_xlim(x[0], x[-1])
-    ax.set_ylim(bottom=0.0)
-    fig.tight_layout()
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output_path, dpi=300, bbox_inches="tight")
-    plt.close(fig)
+        ax.set_title("Nonlinear PID-Expert weight trajectories")
+        ax.set_xlabel("Original time index")
+        ax.set_ylabel("Expert weight")
+        ax.grid(True, alpha=0.22)
+        ax.legend(loc="lower right", ncol=2, frameon=True)
+        ax.set_xlim(x[0], x[-1])
+        ax.set_ylim(bottom=0.0)
+        fig.tight_layout()
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+        fig.savefig(output_path, bbox_inches="tight")
+        plt.close(fig)
     return output_path
 
 
@@ -293,7 +306,7 @@ def run_one(config: TimeSeriesConfig, scorecaster: str) -> dict[str, Any]:
         "L_P": config.proportional_window,
         "Bq_warmup_length": config.bq_warmup_length,
         "share": float(pid_expert["share"]),
-        "xi_reference_v0": 1.0,
+        "xi_reference_v0": float(pid_expert["reference_second_moment"]),
         "xi_reference_value": float(pid_expert["xi"]),
         "loss_type": "binary",
         "aggregation": "mean",
@@ -315,7 +328,7 @@ def run_one(config: TimeSeriesConfig, scorecaster: str) -> dict[str, Any]:
         weight_trajectories_plot,
         pid_expert,
         (27, 23, 13, 136, 128),
-        config.evaluation_burn_in,
+        config.evaluation_burn_in + config.evaluation_window,
         index_offset,
     )
 

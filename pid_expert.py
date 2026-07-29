@@ -7,6 +7,9 @@ from dataclasses import dataclass
 import numpy as np
 
 
+REFERENCE_SECOND_MOMENT = 1.3533
+
+
 @dataclass(frozen=True)
 class PIDExpert:
     """PID expert parameters."""
@@ -55,7 +58,7 @@ def infer_interval_scale_Bq(scores: np.ndarray, bq_warmup_length: int) -> float:
 def reference_xi(
     num_experts: int,
     aggregation_horizon: int,
-    reference_second_moment: float = 1.0,
+    reference_second_moment: float = REFERENCE_SECOND_MOMENT,
 ) -> float:
 
 
@@ -116,7 +119,7 @@ def pid_expert_aggregation(
     scorecasts_arr = np.zeros(T, dtype=float) if scorecasts is None else np.asarray(scorecasts, dtype=float)
 
     share = 1.0 / (2.0 * aggregation_horizon)
-    xi = reference_xi(M, aggregation_horizon, reference_second_moment=1.0)
+    xi = reference_xi(M, aggregation_horizon)
     Bq = infer_interval_scale_Bq(scores, bq_warmup_length)
 
     eta = np.array([expert.eta for expert in expert_list], dtype=float)
@@ -184,6 +187,7 @@ def pid_expert_aggregation(
         "experts": expert_list,
         "share": share,
         "xi": xi,
+        "reference_second_moment": REFERENCE_SECOND_MOMENT,
         "Bq": Bq,
         "nu": nu,
         "aggregation_horizon": aggregation_horizon,

@@ -26,7 +26,7 @@ without making the intervals unnecessarily wide.
 \subsection{Adaptive conformal inference}
 \label{sec:aci-review}
 
-One approach is to track a time varing $\alpha_i$ instead of a pre-defined stable $\alpha$ which is called adaptive conformal inference(ACI)\citep{gibbs2021}. ACI starts with a nested family of prediction sets $\widehat C_t(\alpha)$ indexed by a candidate miscoverage level $\alpha$ . For example, if $s_t(y)$ denotes the nonconformity score that would be assigned to a candidate response y and $\widehat q_{t,1-\alpha}$ is a quantile of past scores, then
+One approach is to track a time-varying $\alpha_i$ instead of a pre-defined stable $\alpha$ which is called adaptive conformal inference(ACI)\citep{gibbs2021}. ACI starts with a nested family of prediction sets $\widehat C_t(\alpha)$ indexed by a candidate miscoverage level $\alpha$ . For example, if $s_t(y)$ denotes the nonconformity score that would be assigned to a candidate response y and $\widehat q_{t,1-\alpha}$ is a quantile of past scores, then
 \begin{equation}
     \widehat C_t(\alpha)
     = \{y: s_t(y) \le \widehat{q}_{t,1-\alpha}\}.
@@ -83,7 +83,7 @@ where $L_P\ge 1 $ denotes the fixed lookback length used to estimate the local s
 \end{align}
 where $\eta>0$ is a learning rate. If the interval misses the true outcome, then $err_t=1$ and the  threshold increases, enlarging the next prediction set. If the interval covers, the threshold decreases and the next set becomes narrower.
 
-Relative to ACI, quantile tracking operates directly on the score threshold rather than on the nominal quantile level. A practical distinction is that direct threshold tracking remains on the score scale, whereas the extended-set implementation of ACI can return a full prediction set when repeated misses drive $α_t$ below zero.
+Relative to ACI, quantile tracking operates directly on the score threshold rather than on the nominal quantile level. A practical distinction is that direct threshold tracking remains on the score scale, whereas the extended-set implementation of ACI can return a full prediction set when repeated misses drive $\alpha_t$ below zero.
 
 \textbf{Error integration (I control)} Another ingredient is the error integration. Rather than reacting only to the latest miscoverage event, the controller accumulates historical coverage errors through \Cref{eq:pid-integral-state}.
 \begin{align}

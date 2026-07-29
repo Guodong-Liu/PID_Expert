@@ -5,7 +5,7 @@
 
 \subsection{Conformal prediction}
 
-Conformal prediction converts the errors of an arbitrary point or probabilistic forecaster into prediction sets with a distribution-free coverage guarantee \citep{vovk2005,shafer2008,angelopoulos2023gentle}. We briefly review split conformal prediction (SCP) here.  Consider observations $Z_i=(X_i,Y_i)\in\mathbb{R}^d\times\mathbb{R},i=1,...,n$ split into a training sample $\mathcal D_{\mathrm{tr}}$ of size $n_{train}$ and a calibration sample $\mathcal D_{\mathrm{cal}}$ of size $n_{\mathrm{cal}}$. A regression model $\widehat\mu$ is fitted on $\mathcal D_{\mathrm{tr}}$. For each calibration observation $i\in\mathcal D_{\mathrm{cal}}$, we can give a nonconformity measure and define the nonconformity score $s_i$ that measures how well the value $Y_i$ conforms with the prediction of our fitted model. A simple type of nonconformity score is the absolute residual
+Conformal prediction converts the errors of an arbitrary point or probabilistic forecaster into prediction sets with a distribution-free coverage guarantee \citep{vovk2005,shafer2008,angelopoulos2023gentle}. We briefly review split conformal prediction (SCP) here.  Consider observations $Z_i=(X_i,Y_i)\in\mathbb{R}^d\times\mathbb{R},i=1,...,n$ split into a training sample $\mathcal D_{\mathrm{tr}}$ of size $n_{train}$ and a calibration sample $\mathcal D_{\mathrm{cal}}$ of size $n_{\mathrm{cal}}$. A regression model $\widehat\mu$ is fitted on $\mathcal D_{\mathrm{tr}}$. For each calibration observation $i\in\mathcal D_{\mathrm{cal}}$, a nonconformity score $s_i$ is assigned that measures how well the value $Y_i$ conforms with the prediction of our fitted model. A simple type of nonconformity score is the absolute residual
 \begin{equation}
     s_i=\left|Y_i-\widehat\mu(X_i)\right|,
     \qquad i\in\mathcal D_{\mathrm{cal}},
@@ -20,7 +20,7 @@ For a probability measure $P$ on $\mathbb R$, let
     Q_\tau(P):=\inf\left\{r\in\mathbb R:F_P(r)\ge\tau\right\},
     \label{eq:quantile-definition}
 \end{equation}
-where $F_P$ is the cumulative distribution function associated with $P$ and $Q_\tau(P)$ is its $\tau$-quantile. Given the calibration scores $s_i,i\in\mathcal D_{\mathrm{cal}}$, the quantile can be calculated by \Cref{eq:split-quantile},
+where $F_P$ is the cumulative distribution function associated with $P$ and $Q_\tau(P)$ is its $\tau$-quantile. Given the calibration scores $s_i,i\in\mathcal D_{\mathrm{cal}}$, the quantile can be calculated by \Cref{eq:split-quantile}, where $\delta_r$ denotes a unit point mass at $r$. The additional point mass at $+\infty$ provides the standard finite-sample correction.
 \begin{equation}
     \widehat q_{1-\alpha}
     =
@@ -29,10 +29,10 @@ where $F_P$ is the cumulative distribution function associated with $P$ and $Q_\
       \sum_{i\in\mathcal D_{\mathrm{cal}}}\delta_{s_i}
       +
       \frac{1}{n_{\mathrm{cal}}+1}\delta_{+\infty}
-    \right),
+    \right)
     \label{eq:split-quantile}
 \end{equation}
-where $\delta_r$ denotes a unit point mass at $r$. The additional point mass at $+\infty$ provides the standard finite-sample correction.
+
 
 The resulting prediction interval for a new covariate $X_{n+1}$ is then given as
 \begin{equation}
