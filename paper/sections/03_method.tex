@@ -131,7 +131,6 @@ so that $B_q$ has the same interval-length scale as $2q_t^{(m)}$. Let $L$ denote
     \label{eq:aggregation-rules}
 \end{equation}
 
-Their theoretical motivation and scope are given in \Cref{sec:theory}.  All quantities are set before evaluation; $L_0$ and $L$ may differ because
-score normalization and local weight adaptation serve different purposes.
+Their theoretical motivation and scope are given in \Cref{sec:theory}.  
 
 Each time step requires $O(M)$ arithmetic operations and $O(M)$ controller states and weights. Candidate generation, expert losses, and state updates are separable across experts and can be computed in parallel. The aggregation and normalization reductions are the only operations coupling all candidates.
