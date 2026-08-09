@@ -176,11 +176,32 @@ def summarize_by_group(rows: list[dict[str, Any]], metrics: list[str]) -> list[d
 # KI-rule calibration helpers for real-data experiments
 # ---------------------------------------------------------------------------
 METHOD_ORDER = (
-    "Original PID",
-    "PID-expert",
     "DtACI",
     "AgACI",
+    "Original PID",
+    "PID-expert",
 )
+
+METHOD_LABELS = {
+    "Original PID": "Conformal PID",
+    "DtACI": "DtACI",
+    "AgACI": "AgACI",
+    "PID-expert": "PID-Expert aggregation",
+}
+
+METHOD_COLORS = {
+    "Original PID": "#111111",
+    "PID-expert": "#d62728",
+    "DtACI": "#5f6368",
+    "AgACI": "#92989f",
+}
+
+METHOD_LINESTYLES = {
+    "Original PID": "-",
+    "PID-expert": "-",
+    "DtACI": "--",
+    "AgACI": "-.",
+}
 
 ETA_GRID_EXPANDED = (0.02, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.2, 0.25)
 KI_MULTIPLIERS_EXPANDED = (0.125, 0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 4.0)

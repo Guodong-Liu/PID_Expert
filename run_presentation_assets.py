@@ -28,6 +28,10 @@ EMPIRICAL_RESULT_DIR = ADVISOR_DIR / "results" / "empirical"
 sys.path.insert(0, str(ADVISOR_DIR))
 
 from experiment_utils import (  # noqa: E402
+    METHOD_COLORS,
+    METHOD_LABELS,
+    METHOD_LINESTYLES,
+    METHOD_ORDER,
     SCENARIOS,
     generate_mu,
     run_empirical_calibration_methods,
@@ -58,7 +62,6 @@ from run_empirical_report import (  # noqa: E402
 )
 from run_gibbs_experiments import (  # noqa: E402
     CONFIG as GIBBS_CONFIG,
-    METHOD_ORDER,
     local_smooth,
     mean_and_se,
     new_interval_moments,
@@ -67,32 +70,6 @@ from run_gibbs_experiments import (  # noqa: E402
 )
 
 
-PRESENTATION_COLORS = {
-    "Original PID": "#111111",
-    "PID-expert": "#d62728",
-    "PID-expert aggregation": "#d62728",
-    "DtACI": "#5f6368",
-    "AgACI": "#aeb4bb",
-}
-PRESENTATION_LABELS = {
-    "Original PID": "Conformal PID",
-    "PID-expert": "PID-Expert",
-    "PID-expert aggregation": "PID-Expert",
-    "DtACI": "DtACI",
-    "AgACI": "AgACI",
-}
-EMPIRICAL_METHOD_COLORS = {
-    "Original PID": "#111111",
-    "PID-expert": "#d62728",
-    "DtACI": "#666666",
-    "AgACI": "#b5b5b5",
-}
-EMPIRICAL_METHOD_LINESTYLES = {
-    "Original PID": "-",
-    "PID-expert": "-",
-    "DtACI": "--",
-    "AgACI": ":",
-}
 EMPIRICAL_DATASET_TITLES = {
     "energy": "Energy consumption",
     "bikeshare": "Capital Bikeshare",
@@ -101,7 +78,7 @@ BOXPLOT_FACET_LABELS = {
     "last_value": "Naive",
     "daily_naive": "Daily naive",
     "ewma_trend": "EWMA",
-    "all_models_average": "All-model avg",
+    "all_models_average": "Average model",
 }
 PRESENTATION_MODEL_LABELS = {
     **MODEL_LABELS,
@@ -183,7 +160,7 @@ def build_nonlinear_scatter() -> None:
     }
     labels = {
         "original_pid": "Conformal PID",
-        "pid_expert_aggregation": "PID-Expert",
+        "pid_expert_aggregation": "PID-Expert aggregation",
         "best_feasible": "Best feasible expert",
         "best_evaluation_winkler": "Best MSIS expert",
         "worst_coverage": "Lowest coverage expert",
@@ -208,7 +185,7 @@ def build_nonlinear_scatter() -> None:
         )
         if role == "pid_expert_aggregation":
             ax.annotate(
-                "PID-Expert",
+                "PID-Expert aggregation",
                 (float(row["mean_width"]), float(row["coverage"])),
                 xytext=(10, -16),
                 textcoords="offset points",
@@ -228,9 +205,30 @@ def build_nonlinear_scatter() -> None:
 
     ax.set_xlabel("Mean width")
     ax.set_ylabel("Coverage")
-    ax.set_title("Nonlinear: expert coverage-width geometry")
     ax.grid(True, alpha=0.22)
-    ax.legend(loc="best", fontsize=11, frameon=True)
+    handles, legend_labels = ax.get_legend_handles_labels()
+    handle_by_label = dict(zip(legend_labels, handles))
+    preferred_order = [
+        METHOD_LABELS["Original PID"],
+        METHOD_LABELS["PID-expert"],
+        "PID controllers",
+        "Best feasible expert",
+        "Best MSIS expert",
+        "Lowest coverage expert",
+        "Target coverage",
+    ]
+    visible_labels = [label for label in preferred_order if label in handle_by_label]
+    y_min, y_max = ax.get_ylim()
+    ax.set_ylim(y_min, y_max + 0.16 * max(y_max - y_min, 1e-6))
+    ax.legend(
+        [handle_by_label[label] for label in visible_labels],
+        visible_labels,
+        loc="upper right",
+        fontsize=10.5,
+        frameon=True,
+        framealpha=1.0,
+        facecolor="white",
+    )
     fig.tight_layout()
     fig.savefig(FIG_DIR / "nonlinear_expert_scatter.png", bbox_inches="tight")
     plt.close(fig)
@@ -285,15 +283,16 @@ def plot_presentation_gibbs_scenario(
     }.get(scenario, scenario)
 
     def method_line(ax: plt.Axes, method: str, mean: np.ndarray, se: np.ndarray, start_idx: int) -> None:
-        color = PRESENTATION_COLORS[method]
+        color = METHOD_COLORS[method]
         width = 3.4 if method == "PID-expert" else 2.4
         zorder = 4 if method == "PID-expert" else 2
         ax.plot(
             x[start_idx:],
             mean[start_idx:],
             color=color,
+            linestyle=METHOD_LINESTYLES[method],
             linewidth=width,
-            label=PRESENTATION_LABELS.get(method, method),
+            label=METHOD_LABELS[method],
             zorder=zorder,
         )
         ax.fill_between(
@@ -316,10 +315,9 @@ def plot_presentation_gibbs_scenario(
         )
         coverage_series.append(mean)
         method_line(ax, method, mean, se, start)
-    ax.axhline(target, color="#333333", linestyle="--", linewidth=1.4)
+    ax.axhline(target, color="#555555", linestyle="--", linewidth=1.4)
     add_gibbs_shift_markers(ax, scenario)
     ax.set_ylim(auto_coverage_ylim(coverage_series, start, target))
-    ax.set_title(f"Gibbs {title_name}: rolling coverage")
     ax.set_xlabel("Time")
     ax.set_ylabel("Rolling coverage")
     ax.grid(True, alpha=0.22)
@@ -338,7 +336,6 @@ def plot_presentation_gibbs_scenario(
         )
         method_line(ax, method, mean, se, start)
     add_gibbs_shift_markers(ax, scenario)
-    ax.set_title(f"Gibbs {title_name}: rolling mean width")
     ax.set_xlabel("Time")
     ax.set_ylabel("Rolling mean width")
     ax.grid(True, alpha=0.22)
@@ -412,7 +409,6 @@ def build_real_data_timeseries() -> None:
 
     fig, ax = plt.subplots(figsize=(12.8, 4.5))
     ax.plot(energy["DATE"], energy_value, color="#111111", linewidth=1.6)
-    ax.set_title("Energy data: full experiment window")
     ax.set_xlabel("Date")
     ax.set_ylabel(r"Energy use ($10^3$ kWh)")
     ax.grid(True, alpha=0.22)
@@ -431,7 +427,6 @@ def build_real_data_timeseries() -> None:
 
     fig, ax = plt.subplots(figsize=(12.8, 4.5))
     ax.plot(bike["time_hour"], bike["usage_count"].astype(float), color="#111111", linewidth=1.25)
-    ax.set_title("Capital Bikeshare: full experiment window")
     ax.set_xlabel("Date")
     ax.set_ylabel("Usage count (rides/hour)")
     ax.grid(True, alpha=0.22)
@@ -539,7 +534,7 @@ def plot_rolling_boxplots(
     """Draw compact Wang-style horizontal boxplots."""
 
     width_scale, width_label = empirical_width_scale(dataset)
-    panel_height = 0.5
+    panel_height = 1.15
     row_spacing = 0.075
     bottom_margin = 0.115
     top_margin = 0.985
@@ -578,8 +573,9 @@ def plot_rolling_boxplots(
             )
             for method_index, (box, method) in enumerate(zip(artists["boxes"], METHOD_ORDER)):
                 is_pid_expert = method == "PID-expert"
-                edge = "#d62728" if is_pid_expert else "#4d4d4d"
-                box.set_facecolor("#fde0dd" if is_pid_expert else "#ffffff")
+                edge = "#d62728" if is_pid_expert else "#111111"
+                face = "#fde0dd" if is_pid_expert else "#ffffff"
+                box.set_facecolor(face)
                 box.set_edgecolor(edge)
                 box.set_linewidth(1.4 if is_pid_expert else 1.0)
                 artists["medians"][method_index].set_color(edge)
@@ -590,7 +586,10 @@ def plot_rolling_boxplots(
                     item.set_color(edge)
 
             ax.set_yticks(positions)
-            ax.set_yticklabels(METHOD_ORDER, fontsize=8.8)
+            if col_index == 0:
+                ax.set_yticklabels([METHOD_LABELS[method] for method in METHOD_ORDER], fontsize=9.2)
+            else:
+                ax.set_yticklabels([])
             y_padding = 0.02
             ax.set_ylim(-y_padding, positions[0] + y_padding)
             ax.set_facecolor("#f8f8f8")
@@ -599,6 +598,8 @@ def plot_rolling_boxplots(
             ax.set_axisbelow(True)
             ax.tick_params(axis="x", labelsize=8.8, pad=2)
             ax.tick_params(axis="y", pad=2, length=2.5)
+            if col_index == 1:
+                ax.tick_params(axis="y", left=False, labelleft=False)
             for spine in ax.spines.values():
                 spine.set_color("#555555")
                 spine.set_linewidth(0.75)
@@ -611,7 +612,7 @@ def plot_rolling_boxplots(
                 ax.axvline(pid_median, color="#2455d6", linestyle="--", linewidth=1.2)
                 strip = Rectangle(
                     (1.001, 0.0),
-                    0.19,
+                    0.07,
                     1.0,
                     transform=ax.transAxes,
                     facecolor="#d9d9d9",
@@ -621,14 +622,14 @@ def plot_rolling_boxplots(
                 )
                 ax.add_patch(strip)
                 ax.text(
-                    1.096,
+                    1.036,
                     0.5,
                     BOXPLOT_FACET_LABELS[model_name],
                     transform=ax.transAxes,
-                    rotation=0,
+                    rotation=90,
                     ha="center",
                     va="center",
-                    fontsize=7.4,
+                    fontsize=8.0,
                     clip_on=False,
                 )
 
@@ -643,7 +644,7 @@ def plot_rolling_boxplots(
         bottom=bottom_margin,
         top=top_margin,
         hspace=row_spacing,
-        wspace=0.27,
+        wspace=0.08,
     )
     output_dir.mkdir(parents=True, exist_ok=True)
     png_path = output_dir / f"{dataset}_rolling_boxplots.png"
@@ -679,23 +680,23 @@ def plot_rolling_trajectories(
             coverage_ax.plot(
                 method_frame["timestamp"],
                 method_frame["rolling_coverage"],
-                color=EMPIRICAL_METHOD_COLORS[method],
-                linestyle=EMPIRICAL_METHOD_LINESTYLES[method],
+                color=METHOD_COLORS[method],
+                linestyle=METHOD_LINESTYLES[method],
                 linewidth=linewidth,
-                label=method,
+                label=METHOD_LABELS[method],
                 zorder=zorder,
             )
             width_ax.plot(
                 method_frame["timestamp"],
                 method_frame["rolling_mean_width"] / width_scale,
-                color=EMPIRICAL_METHOD_COLORS[method],
-                linestyle=EMPIRICAL_METHOD_LINESTYLES[method],
+                color=METHOD_COLORS[method],
+                linestyle=METHOD_LINESTYLES[method],
                 linewidth=linewidth,
-                label=method,
+                label=METHOD_LABELS[method],
                 zorder=zorder,
             )
 
-        coverage_ax.axhline(1.0 - ALPHA, color="#d62728", linestyle="--", linewidth=1.2, alpha=0.9)
+        coverage_ax.axhline(1.0 - ALPHA, color="#555555", linestyle="--", linewidth=1.2, alpha=0.9)
         coverage_ax.set_ylim(*empirical_coverage_limits(model_frame["rolling_coverage"].to_numpy(dtype=float)))
         coverage_ax.set_ylabel("Rolling coverage", fontsize=11.5)
         width_ax.set_ylabel(width_label, fontsize=11.5)

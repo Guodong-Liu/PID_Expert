@@ -41,7 +41,7 @@ MODEL_LABELS = {
     "last_value": "Last value",
     "daily_naive": "Daily naive",
     "ewma_trend": "EWMA trend",
-    "all_models_average": "Average: all models",
+    "all_models_average": "Average model",
 }
 
 BIKE_ONE_YEAR_START = "2025-05-31 00:00:00"

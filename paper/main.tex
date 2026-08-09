@@ -77,10 +77,7 @@
 
 \begin{abstract}
 
-We consider the problem of constructing prediction intervals in an online setting where the distribution of the data may change over time. Conformal PID control proposed by \cite{angelopoulos2023pid} adapts the score threshold sequentially, but its empirical performance 
-can be sensitive to the controller configuration. We propose Online PID-Expert Aggregation, which maintains a 
-library of conformal PID controllers and combines their candidate thresholds using online weights. The weights are updated from a width-miscoverage loss, with a projected 
-multiplier that increases the penalty on expert misses when the aggregate interval undercovers.  Through empirical evaluations, including simulations and applications to data, we demonstrate that our method achieves coverage that closely aligns with the target while providing adaptive prediction intervals that effectively respond to varying conditions.
+We consider the problem of constructing prediction intervals in an online setting where the distribution of the data may change over time. Previous studies of this problem concentrate on constructing intervals that satisfy coverage requirements but may fail to behave efficiently. Here, we propose a method that improves the efficiency of conformal prediction while preserving its coverage guarantee. We achieve this by adaptively aggregating multiple candidate thresholds through an online weighting scheme. The weights are updated from a width-miscoverage loss which balances the coverage goal and the efficiency requirement. Through empirical evaluations, including simulations and applications to data, we demonstrate that our method achieves coverage that closely aligns with the target while providing adaptive prediction intervals that effectively respond to varying conditions.
 \end{abstract}
 
 \begin{keyword}
@@ -93,9 +90,9 @@ Conformal prediction \sep Time series forecasting \sep Online learning \sep Expe
 \input{sections/02_setup_related}
 \input{sections/03_problem_setup}
 \input{sections/03_method}
-\input{sections/04_theory}
-\input{sections/05_simulation}
-\input{sections/06_real_data}
+\input{sections/04_parameter_theory}
+\input{sections/05_coverage}
+\input{sections/06_experiment}
 \input{sections/07_discussion}
 
 

@@ -1,115 +1,121 @@
-\subsection{Sequential forecasting setup}
-
-However, when focusing on time series prediction, there are many real-world applications in which we do not expect the marginal distribution to be stationary. Let $\{y_t\}_{t\ge1}$ be a univariate time series, and let $\mathcal F_{t-1}$ denote the information available before $y_t$ is observed. A one-step point forecast $\widehat y_t$ and its calibration threshold must be $\mathcal F_{t-1}$-measurable. Simply, we still use the absolute forecast error
-\begin{equation}
-    s_t=|y_t-\widehat y_t|
-    \label{eq:absolute-score}
-\end{equation}
-as the nonconformity score. And it forms a symmetric prediction interval with a threshold $q_t\ge0$
-\begin{equation}
-    \widehat C_t=[\widehat y_t-q_t,\widehat y_t+q_t],
-    \qquad \operatorname{width}(\widehat C_t)=2q_t.
-    \label{eq:prediction-interval}
-\end{equation}
-After $y_t$ is observed, the miss indicator is defined by \Cref{eq:aggregate-error-setup}.
-\begin{equation}
-    err_t=\ind\{y_t\notin\widehat C_t\}=\ind\{s_t>q_t\}.
-    \label{eq:aggregate-error-setup}
-\end{equation}
-For a target miscoverage rate $0<\alpha<1$, online calibration seeks
-\begin{equation}
-   lim_{T\xrightarrow{}\infty} \frac{1}{T}\sum_{t=1}^T err_t=\alpha
-    \label{eq:coverage-target}
-\end{equation}
-without making the intervals unnecessarily wide. 
-
 \subsection{Adaptive conformal inference}
 \label{sec:aci-review}
 
-One approach is to track a time-varying $\alpha_i$ instead of a pre-defined stable $\alpha$ which is called adaptive conformal inference(ACI)\citep{gibbs2021}. ACI starts with a nested family of prediction sets $\widehat C_t(\alpha)$ indexed by a candidate miscoverage level $\alpha$ . For example, if $s_t(y)$ denotes the nonconformity score that would be assigned to a candidate response y and $\widehat q_{t,1-\alpha}$ is a quantile of past scores, then
+However, when the distribution of the nonconformity scores changes over time, a fixed calibration rule may no longer provide the desired coverage. Adaptive conformal inference (ACI) addresses this problem by treating the nominal miscoverage level as an online state that is updated using realized coverage feedback\citep{gibbs2021}. In time series setting, we observe an adversarial time series of deterministic covariates $x_t \in \mathcal X$ and response $y_t \in \mathcal Y$ for $t = 1,2,3,\dots$. And as in standard conformal prediction, define conformal score $s_t:\mathcal X\times\mathcal Y\to \mathbb{R}$. Simply, we still use the absolute forecast error
+\begin{equation*}
+    s_t=|y_t-\widehat y_{t|t-1}|
+\end{equation*}
+where $\widehat y_{t|t-1}$ is a forecast trained on data up to but not including data at time t. And it forms a symmetric prediction interval with a threshold $q_{t,1-\alpha}\ge0$
+\begin{equation*}
+    \widehat C_{t,1-\alpha}=[\widehat y_{t|t-1}-q_{t,1-\alpha},\widehat y_{t|t-1}+q_{t,1-\alpha}],
+    \qquad \operatorname{width}(\widehat C_{t,1-\alpha})=2q_{t,1-\alpha}.
+\end{equation*}
+After $y_t$ is observed, the miss indicator is defined by \Cref{eq:aggregate-error-setup}.
 \begin{equation}
-    \widehat C_t(\alpha)
-    = \{y: s_t(y) \le \widehat{q}_{t,1-\alpha}\}.
-    \label{eq:aci-family}
+    err_t=\ind\{y_t\notin\widehat C_{t,1-\alpha}\}=\ind\{s_t>q_{t,1-\alpha}\}.
+    \label{eq:aggregate-error-setup}
 \end{equation}
-The procedure initializes $\alpha_1=\alpha$, then at each time $t$ it reports $\widehat C_t(\alpha_t)$, observes
-$err_t=\ind\{y_t\notin\widehat C_t(\alpha_t)\}$, and updates
+For a target miscoverage rate $0<\alpha<1$, online calibration seeks
+\begin{equation*}
+   lim_{T\xrightarrow{}\infty} \frac{1}{T}\sum_{t=1}^T err_t=\alpha
+\end{equation*}
+without making the intervals unnecessarily wide. 
+
+ACI starts with a nested family of prediction sets $\widehat C_{t,1-\alpha}$ indexed by a candidate miscoverage level $\alpha$. 
+
+The procedure initializes $\alpha_1=\alpha$, then at each time $t$ it reports $\widehat C_{t,1-\alpha_t}$, observes
+$err_t=\ind\{y_t\notin\widehat C_{t,1-\alpha_t}\}$, and updates
 \begin{equation}
     \alpha_{t+1}=\alpha_t+\gamma(\alpha-err_t),
     \qquad \gamma>0.
     \label{eq:aci-update}
 \end{equation}
-A miss has $err_t=1$ and decreases $\alpha_{t+1}$, selecting a higher score quantile and hence a wider next interval. A covered observation increases $\alpha_{t+1}$ and narrows the next interval. Summing \Cref{eq:aci-update} gives the accounting identity
-\begin{equation}
+A miss has $err_t=1$ and decreases $\alpha_{t+1}$, selecting a higher score quantile and hence a wider next interval. A covered observation increases $\alpha_{t+1}$ and narrows the next interval. Summing \Cref{eq:aci-update} gives the identity
+\begin{equation*}
     \frac{1}{T}\sum_{t=1}^T err_t-\alpha
     =\frac{\alpha_1-\alpha_{T+1}}{\gamma T},
-    \label{eq:aci-accounting}
-\end{equation}
+\end{equation*}
 so bounded adaptive levels imply convergence of average miscoverage to $\alpha$. Standard ACI extends the nested family outside $[0,1]$ by empty/full-set conventions, which keeps the feedback process controlled.
 
-The step size $\gamma$ determines the temporal scale of adaptation.  This sensitivity motivates both AgACI and DtACI. AgACI runs ACI over a grid $\{\gamma_i\}_{i=1}^M$ and uses online aggregation to combine the candidate lower and upper bounds separately \citep{zaffran2022}. Its Bernstein online aggregation weights adapt to the observed interval losses, so the user need not select one ACI learning rate in advance. 
+The step size $\gamma$ determines the temporal scale of adaptation.  This sensitivity motivates both AgACI and DtACI. AgACI runs ACI over a grid $\{\gamma_i\}_{i=1}^M$ and uses online aggregation to combine the candidate lower and upper bounds separately \citep{zaffran2022}. Its Bernstein online aggregation weights adapt to the observed interval losses, so the user need not select one ACI learning rate in advance \citep{wintenberger2017}. 
 
 DtACI also maintains ACI experts,
-\begin{equation}
+\begin{equation*}
     \alpha_{t+1}^{(i)}
     =\alpha_t^{(i)}+\gamma_i(\alpha-err_t^{(i)}),
     \qquad i=1,\ldots,M,
-    \label{eq:dtaci-experts}
-\end{equation}
-but aggregates their adaptive miscoverage levels \citep{gibbs2024}. If $w_t^{(i)}$ denotes the normalized weight, its weighted-mean version reports
-\begin{equation}
-    \bar\alpha_t=\sum_{i=1}^Mw_t^{(i)}\alpha_t^{(i)},
-    \qquad \widehat C_t=\widehat C_t(\bar\alpha_t).
-    \label{eq:dtaci-output}
-\end{equation}
-The weights are updated using pinball feedback for the realized score rank. Thus AgACI primarily combines interval bounds, whereas DtACI combines adaptive quantile levels.
+\end{equation*}
+but aggregates their adaptive miscoverage levels \citep{gibbs2024}. If $w_t^{(i)}$ denotes the normalized weight, it reports $\widehat C_{t,1-\bar\alpha_t}$ with
+\begin{equation*}
+    \bar\alpha_t=\sum_{i=1}^Mw_t^{(i)}\alpha_t^{(i)}.
+\end{equation*}
+The weights are updated using pinball feedback for the realized score rank. 
 
 \subsection{Conformal PID control}
 \label{sec:pid-review}
 
-Instead of updating the nominal miscoverage level $\alpha_t$, conformal PID works directly on the score threshold \citep{angelopoulos2023pid}. It includes three modules: quantile tracking, error integration and scorecasting.
+Instead of updating the nominal miscoverage level $\alpha_t$, conformal PID works directly on the score threshold \citep{angelopoulos2023pid}. Conformal PID adaptively adjusting the threshold using the newest coverage feedback, cumulative coverage situation, and the forecast of the conformal score of the next time. Unlike ACI, conformal PID does not return infinite or null prediction sets and it is able to correct past coverage deviations more quickly while improving responsiveness to distribution shifts. In fact, ACI can be seen as a special case of an item of conformal PID. Hereafter, we introduce the conformal PID method and we suppress $\alpha$ from the notations for simplicity.
 
-\textbf{Quantile tracking (P control)} The first module is quantile tracking, which arises from online gradient descent on the quantile loss.  Define the predictable local score range
-\begin{equation}
-    R_t=\max_{r\in\mathcal W_t^P}s_r-\min_{r\in\mathcal W_t^P}s_r,
-    \qquad
-    \mathcal W_t^P=\{\max(1,t-L_P),\ldots,t-1\},
-    \label{eq:pid-score-range}
-\end{equation}
-where $L_P\ge 1 $ denotes the fixed lookback length used to estimate the local score scale. The proportional update is
-\begin{align}
-    q_{t+1}^P&=q_t^P+\eta R_t(err_t-\alpha),
-    \label{eq:pid-proportional}
-\end{align}
-where $\eta>0$ is a learning rate. If the interval misses the true outcome, then $err_t=1$ and the  threshold increases, enlarging the next prediction set. If the interval covers, the threshold decreases and the next set becomes narrower.
-
-Relative to ACI, quantile tracking operates directly on the score threshold rather than on the nominal quantile level. A practical distinction is that direct threshold tracking remains on the score scale, whereas the extended-set implementation of ACI can return a full prediction set when repeated misses drive $\alpha_t$ below zero.
-
-\textbf{Error integration (I control)} Another ingredient is the error integration. Rather than reacting only to the latest miscoverage event, the controller accumulates historical coverage errors through \Cref{eq:pid-integral-state}.
-\begin{align}
-    I_t&=\sum_{r=1}^t(err_r-\alpha)
-    \label{eq:pid-integral-state}
-\end{align}
-This cumulative error is then passed through a nonlinear saturation function like the tangent-based intergrator suggested by \citep{angelopoulos2023pid}
-\begin{align}
-q_{t+1}&=K_I\tan\!\left\{\frac{I_t\log t}{tC_{\mathrm{sat}}}\right\},
-\end{align}
-$K_I$ scales accumulated calibration correction, and $C_{\mathrm{sat}}$ determines when the tangent integrator enters its steep region. In numerical implementation, the tangent argument is clipped inside $(-\pi/2,\pi/2)$ to keep the update finite.
-
-\textbf{Scorecasting (D control)} The third module is scorecasting $\hat{s}_{t+1}$, a forward-looking component that predicts the next nonconformity score. Instead of relying only on past errors, one learns a forecasting model for the score process itself.
-
-Taking all of these together, the full PID update takes the form
+After observing the score at time $t$, the next threshold for Conformal PID is updated as
 \begin{equation}
     q_{t+1}
-    =\left[
-      q_{t+1}^P
-      +K_I\tan\!\left\{\frac{I_t\log t}{tC_{\mathrm{sat}}}\right\}
-      +\widehat s_{t+1}
-    \right]_+.
+    =
+    \left[
+        q_{t+1}^P
+        +
+        K_I
+        \tan\!\left(
+            \frac{I_t\log t}
+                 {tC_{\mathrm{sat}}}
+        \right)
+        +
+        \widehat s_{t+1\mid t}
+    \right]_+ ,
     \label{eq:pid-update}
 \end{equation}
+where $[z]_+=\max\{z,0\}$.
 
+The first term in \Cref{eq:pid-update} form the proportional update.
+Here, $q_{t+1}^P=q_{t-1}^P+
+        \eta R_t(\operatorname{err}_t-\alpha)$ is the current proportional state and
+\[
+    R_t
+    =
+    \max_{r\in\mathcal W_t^P}s_r
+    -
+    \min_{r\in\mathcal W_t^P}s_r,
+    \qquad
+    \mathcal W_t^P
+    =
+    \{\max(1,t-L_P),\ldots,t-1\},
+\]
+is a predictable estimate of the recent score scale, based on a lookback
+window of length $L_P$. The learning rate $\eta$ controls the response to the
+most recent coverage error. 
 
-\subsection{The controller-configuration problem}
+The second term incorporates accumulated coverage feedback through
+\[
+    I_t
+    =
+    \sum_{r=1}^{t}
+    (\operatorname{err}_r-\alpha).
+\]
+The integral gain $K_I$ places this cumulative correction on the scale of the nonconformity scores. The saturation constant $C_{\mathrm{sat}}$ controls how quickly the tangent term enters its steep region: a smaller value produces a stronger correction for a given cumulative error. In implementation, the tangent argument is clipped inside
+$(-\pi/2,\pi/2)$ to keep the update finite.
 
-The PID triple $\theta=(\eta,K_I,C_{\mathrm{sat}})$ determines a complete threshold trajectory, not merely a one-step adjustment. Its useful scale depends on the magnitude, persistence, and temporal variation of the score sequence. A controller that is sufficiently responsive in one regime can be unstable in another, whereas a conservative controller can lag after a shift. Selecting a triple before deployment therefore reintroduces a tuning problem at the calibration stage and we introduce PID-Expert aggregation to address this problem.
+The final term, $\widehat s_{t+1\mid t}$, is a forecast of the next nonconformity score. It allows the controller to anticipate predictable changes in the scale of the forecast errors instead of relying exclusively on past coverage feedback.
+
+Although direct threshold tracking can adapt effectively to changing score distributions which gives a good coverage performance, it can be unnecessarily conservative in interval width and its behavior depends on the controller configuration
+\[
+    \theta=(\eta,K_I,C_{\mathrm{sat}}).
+\]
+An aggressive configuration may react quickly but generate unstable threshold trajectories, whereas a conservative configuration may respond slowly or retain unnecessarily wide intervals after the score distribution changes, see \Cref{fig:pid shortage}.
+Consequently, a single configuration need not provide a satisfactory coverage--efficiency trade-off across all regimes. This motivates maintaining a library of PID controllers and dynamically aggregating their candidate thresholds using both coverage and interval-width feedback \citep{angelopoulos2023pid,wang2024cpts}.
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.5\textwidth]{pid_image.png}
+     \caption{Illustration of the sensitivity of conformal PID to its controller configuration. Different parameter choices can lead to undercoverage intervals, efficient intervals, or unnecessarily wide intervals on the same score sequence.}
+   
+    \label{fig:pid shortage}
+\end{figure}
+\FloatBarrier

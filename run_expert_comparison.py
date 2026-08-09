@@ -216,9 +216,11 @@ def plot_expert_weight_trajectories(
     }
     with plt.rc_context(rc):
         fig, ax = plt.subplots(figsize=(13.5, 5.6))
+        max_smoothed_weight = 0.0
         for color, idx in zip(colors, expert_indices):
             raw = weights[display_start:, idx]
             smoothed = trailing_mean(raw, smooth_window)
+            max_smoothed_weight = max(max_smoothed_weight, float(np.nanmax(smoothed)))
             expert = experts[idx]
             label = (
                 f"E{idx}: "
@@ -228,13 +230,19 @@ def plot_expert_weight_trajectories(
             )
             ax.plot(x, smoothed, color=color, label=label)
 
-        ax.set_title("Nonlinear PID-Expert weight trajectories")
         ax.set_xlabel("Original time index")
         ax.set_ylabel("Expert weight")
         ax.grid(True, alpha=0.22)
-        ax.legend(loc="lower right", ncol=2, frameon=True)
         ax.set_xlim(x[0], x[-1])
-        ax.set_ylim(bottom=0.0)
+        ax.set_ylim(0.0, max(0.01, 1.45 * max_smoothed_weight))
+        ax.legend(
+            loc="upper right",
+            ncol=2,
+            frameon=True,
+            framealpha=1.0,
+            facecolor="white",
+            edgecolor="#cccccc",
+        )
         fig.tight_layout()
         output_path.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(output_path, bbox_inches="tight")
@@ -289,7 +297,7 @@ def run_one(config: TimeSeriesConfig, scorecaster: str) -> dict[str, Any]:
         role="original_pid",
     )
     pid_expert_row = metric_row(
-        "PID-expert aggregation",
+        "PID-Expert aggregation",
         np.asarray(pid_expert["q"], dtype=float),
         _result_errors(pid_expert),
         scores,

@@ -1,0 +1,132 @@
+\section{Parameter specification}
+\label{sec:aggregation-properties}
+
+\Cref{alg:pid-expert} is not completely parameter free. We introduce a width normalization parameter and two weight-update parameters. To overcome this, in this section, we outline a procedure for choosing them without involving any unknown quantities.
+
+Let $L_0$ be the initial score-scale window. We set
+\begin{equation}
+    B_q=2Q_{1-\alpha}(\frac{1}{L_0}\sum_{t=1}^{L_0}\delta_{s_i}),
+    \label{eq:bq-scale}
+\end{equation}
+so that $B_q$ has the same interval-length scale as $2q_t^{(m)}$. 
+
+Fix an interval $\mathcal I=[r,s]$ of length $L=s-r+1$. For the expert losses in \Cref{eq:binary-meta-loss}, define the weight-averaged first and second moments
+\begin{equation*}
+    \bar\loss_t
+    :=\sum_{m=1}^M w_t^{(m)}\loss_t^{(m)},
+    \qquad
+    \bar v_t
+    :=\sum_{m=1}^M w_t^{(m)}\bigl(\loss_t^{(m)}\bigr)^2.
+\end{equation*}
+The local regret relative to a fixed expert $m$ is
+\begin{equation*}
+    \operatorname{Reg}_\mathcal{I}(m)
+    :=\sum_{t=r}^s\bar\loss_t
+      -\sum_{t=r}^s\loss_t^{(m)}.
+\end{equation*}
+
+\begin{assumption}[Well-defined expert feedback]
+\label{ass:finite-meta-loss}
+The library is finite, $M<\infty$, and
+$0\le\loss_t^{(m)}<\infty$ for every $t$ and $m$. The aggregation
+parameters satisfy $\xi>0$ and $0<\sigma\le1/2$. The initial weights are
+uniform, $w_1^{(m)}=1/M$, and subsequent weights follow
+\Cref{eq:exponential-weight-update,eq:fixed-share-weight-update}.
+\end{assumption}
+
+\begin{theorem}[Local fixed-expert regret]
+\label{thm:local-fixed-expert-regret}
+Under \Cref{ass:finite-meta-loss}, for every interval $\mathcal I=[r,s]$ and every
+expert $m$,
+\begin{align}
+    \operatorname{Reg}_\mathcal I(m)
+    &\le
+    \xi\sum_{t=r}^s\bar v_t
+    +\frac{\log(M/\sigma)-L\log(1-\sigma)}{\xi}
+    \label{eq:local-regret-exact}\\
+    &\le
+    \xi\sum_{t=r}^s\bar v_t
+    +\frac{\log(M/\sigma)+2\sigma L}{\xi}.
+    \label{eq:local-regret-simplified}
+\end{align}
+\end{theorem}
+
+The fixed-share argument compares the weighting layer with a member of its finite library \citep{herbster1998tracking,cesabianchi2006prediction}. To relate this comparator to an external benchmark sequence, we use the following approximation condition.
+
+\begin{assumption}[Expert-library approximation]
+\label{ass:grid-approximation}
+For a benchmark sequence with finite losses
+$\{\loss_t^\star\}_{t\in \mathcal I}$, suppose that the library contains an expert
+$m_\mathcal I$ satisfying
+\begin{equation}
+    \sum_{t=r}^s\loss_t^{(m_\mathcal I)}
+    -\sum_{t=r}^s\loss_t^\star
+    \le\Delta_{\mathrm{grid}}(\mathcal I),
+    \qquad \Delta_{\mathrm{grid}}(\mathcal I)\ge0.
+    \label{eq:grid-approximation}
+\end{equation}
+\end{assumption}
+
+\begin{theorem}[Local comparison with a target sequence]
+\label{thm:target-sequence-regret}
+Under \Cref{ass:finite-meta-loss,ass:grid-approximation},
+\begin{equation}
+    \sum_{t=r}^s\bar\loss_t
+    -\sum_{t=r}^s\loss_t^\star
+    \le
+    \xi\sum_{t=r}^s\bar v_t
+    +\frac{\log(M/\sigma)+2\sigma L}{\xi}
+    +\Delta_{\mathrm{grid}}(\mathcal I).
+    \label{eq:target-sequence-regret}
+\end{equation}
+\end{theorem}
+
+
+The complexity term in \Cref{eq:target-sequence-regret} gives direct
+reference scales for the aggregation parameters.
+
+\begin{corollary}[Fixed-share scale]
+\label{cor:share-rule}
+For a prescribed local interval length $L$, the value minimizing the
+$\sigma$-dependent complexity term in
+\Cref{eq:target-sequence-regret} is
+\begin{equation*}
+    \sigma^\star=\frac{1}{2L}.
+\end{equation*}
+\end{corollary}
+
+Let
+\begin{equation*}
+    S_\mathcal I:=\sum_{t=r}^s\bar v_t,
+    \qquad
+    V_\mathcal I:=\frac{S_\mathcal I}{L}.
+\end{equation*}
+
+\begin{corollary}[Aggregation learning-rate scale]
+\label{cor:xi-rule}
+If $S_\mathcal I>0$ and $\sigma=1/(2L)$, the value of $\xi$ minimizing the
+right-hand side of \Cref{eq:target-sequence-regret} is
+\begin{equation}
+    \xi_\mathcal I^\star
+    =\sqrt{\frac{\log(2ML)+1}{S_\mathcal I}}
+    =\sqrt{\frac{\log(2ML)+1}{LV_\mathcal I}}.
+    \label{eq:xi-realized-optimum}
+\end{equation}
+\end{corollary}
+
+The realized scale $V_\mathcal I$ is unavailable before observing $\mathcal I$. We therefore offer a reference second-moment scale $V>0$ in \ref{app:reference-v-derivation} and use
+\begin{equation}
+    \boxed{
+    \sigma=\frac{1}{2L},
+    \qquad
+    \xi=\sqrt{\frac{\log(2ML)+1}{LV}}
+    }
+    \label{eq:aggregation-rules}
+\end{equation}
+throughout the following experiments.
+
+Proofs of
+\Cref{thm:local-fixed-expert-regret,thm:target-sequence-regret,cor:share-rule,cor:xi-rule}
+are given in \ref{app:theory-proofs}.
+
+

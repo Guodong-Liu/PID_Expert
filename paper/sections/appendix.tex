@@ -7,12 +7,11 @@
 \label{app:fixed-share-lemmas}
 
 Define the exponential normalizer
-\begin{equation}
+\begin{equation*}
     Z_t
     :=\sum_{m=1}^M
        w_t^{(m)}\exp\{-\xi\loss_t^{(m)}\}.
-    \label{eq:weight-normalizer}
-\end{equation}
+\end{equation*}
 Then
 \[
     \widetilde w_{t+1}^{(m)}
@@ -45,10 +44,9 @@ Monotonicity of the logarithm and $\log(1+u)\le u$ yield
 \begin{lemma}[Expert recoverability]
 \label{lem:fixed-share-floor}
 Under \Cref{ass:finite-meta-loss}, for every $t\ge1$ and every expert $m$,
-\begin{equation}
+\begin{equation*}
     w_t^{(m)}\ge\frac{\sigma}{M}.
-    \label{eq:fixed-share-floor}
-\end{equation}
+\end{equation*}
 \end{lemma}
 
 \begin{proof}
@@ -60,7 +58,7 @@ $w_{t+1}^{(m)}\ge\sigma/M$.
 
 \begin{lemma}[Local comparison with a fixed expert]
 \label{lem:normalizer-lower}
-For every interval $I=[r,s]$ and every expert $m$,
+For every interval $\mathcal I=[r,s]$ and every expert $m$,
 \begin{equation}
     \sum_{t=r}^s\log Z_t
     \ge
@@ -101,7 +99,7 @@ proves \Cref{eq:normalizer-lower}.
 \label{app:regret-parameter-proofs}
 
 \begin{proof}[Proof of \Cref{thm:local-fixed-expert-regret}]
-Summing \Cref{eq:normalizer-upper} over $I$ and combining it with
+Summing \Cref{eq:normalizer-upper} over $\mathcal I$ and combining it with
 \Cref{eq:normalizer-lower} yields
 \[
     \log\frac{\sigma}{M}+L\log(1-\sigma)
@@ -118,7 +116,7 @@ $-\log(1-\sigma)\le2\sigma$ for $0<\sigma\le1/2$,
 
 \begin{proof}[Proof of \Cref{thm:target-sequence-regret}]
 Apply \Cref{thm:local-fixed-expert-regret} with $m=m_I$ and add
-\Cref{eq:grid-approximation}. The intermediate loss of $m_I$ cancels,
+\Cref{eq:grid-approximation}. The intermediate loss of $m_\mathcal I$ cancels,
 yielding \Cref{eq:target-sequence-regret}.
 \end{proof}
 
@@ -133,10 +131,10 @@ For $L\ge1$, this value satisfies $0<\sigma\le1/2$.
 \begin{proof}[Proof of \Cref{cor:xi-rule}]
 After substituting $\sigma=1/(2L)$, the $\xi$-dependent bound is
 \[
-    \xi S_I+\frac{\log(2ML)+1}{\xi}.
+    \xi S_\mathcal I+\frac{\log(2ML)+1}{\xi}.
 \]
 This strictly convex function has derivative
-$S_I-\{\log(2ML)+1\}/\xi^2$, which vanishes at
+$S_\mathcal I-\{\log(2ML)+1\}/\xi^2$, which vanishes at
 \Cref{eq:xi-realized-optimum}.
 \end{proof}
 
@@ -147,79 +145,57 @@ To obtain a fully prespecified scale for the binary meta-loss, let \(S\) be a
 generic score with continuous distribution function \(F\), density \(f\), and
 \((1-\alpha)\)-quantile \(Q=F^{-1}(1-\alpha)\). Consider the population
 width--validity problem
-\begin{equation}
+\begin{equation*}
     \min_{q\ge0}\frac{2q}{B_q}
     \quad\text{subject to}\quad
     \Pr(S>q)\le\alpha.
-    \label{eq:reference-population-problem}
-\end{equation}
+\end{equation*}
 At the calibrated solution \(q=Q\), with the ideal normalization \(B_q=2Q\),
 the normalized width equals one. The Lagrangian is
-\begin{equation}
+\begin{equation*}
     \mathcal L(q,\lambda)
     =\frac{2q}{B_q}
       +\lambda\{\Pr(S>q)-\alpha\}.
-    \label{eq:reference-lagrangian}
-\end{equation}
+\end{equation*}
 If \(f(Q)>0\), stationarity at \(Q\) gives
-\begin{equation}
+\begin{equation*}
     \lambda^\star
     =\frac{2}{B_q f(Q)}
     =\frac{1}{Qf(Q)}.
-    \label{eq:reference-lambda-general}
-\end{equation}
+\end{equation*}
 We use the standardized reference score \(U=S/Q\) and take
 \(U\sim\operatorname{Unif}(0,1/(1-\alpha))\). This reference law satisfies
 \(\Pr(U\le1)=1-\alpha\) and has \(f_U(1)=1-\alpha\), so
-\begin{equation}
+\begin{equation*}
     \lambda^\star=\frac{1}{f_U(1)}
     =\frac{1}{1-\alpha}.
-    \label{eq:reference-lambda-uniform}
-\end{equation}
+\end{equation*}
 
 The implementation first absorbs the current aggregate error into the
 multiplier and then evaluates the expert loss. Around the calibrated reference
 state, a non-miss therefore has reference loss \(1\), whereas a miss has
 reference loss
-\begin{equation}
+\begin{equation*}
     1+\lambda^\star+\nu(1-\alpha).
-    \label{eq:reference-miss-loss}
-\end{equation}
+\end{equation*}
 Since these events have probabilities \(1-\alpha\) and \(\alpha\),
 respectively, the resulting reference second moment is
-\begin{equation}
+\begin{equation*}
     V_{\mathrm{ref}}
     =(1-\alpha)
      +\alpha\left[
        1+\frac{1}{1-\alpha}+\nu(1-\alpha)
      \right]^2.
-    \label{eq:reference-second-moment-theory}
-\end{equation}
+\end{equation*}
 For the experiments, \(\alpha=0.1\) and \(\nu=0.02\), yielding
 \(V_{\mathrm{ref}}=1.3533\).
-
-\subsection{Proof of the multiplier certificate}
-\label{app:multiplier-proof}
-
-\begin{proof}[Proof of \Cref{prop:lambda-certificate}]
-Projection onto the nonnegative half-line implies
-\[
-    \lambda_t
-    \ge\lambda_{t-1}+\nu(err_t-\alpha).
-\]
-Hence
-$err_t-\alpha\le(\lambda_t-\lambda_{t-1})/\nu$.
-Summing from $t=1$ to $T$ telescopes and gives
-\Cref{eq:lambda-bound}. Dividing the remainder by $T$ proves
-\Cref{eq:lambda-asymptotic-upper} when $\lambda_T/T\to0$.
-\end{proof}
 
 \subsection{Proof of stochastic multiplier sublinearity}
 \label{app:multiplier-stability-proof}
 
 \begin{proof}[Proof of \Cref{prop:multiplier-mean-square}]
 Because $[x]_+^2\le x^2$, the multiplier update satisfies
-\begin{align}
+\begin{align*}
     \lambda_t^2
     &\le
     \left\{\lambda_{t-1}+\nu(err_t-\alpha)\right\}^2
@@ -228,8 +204,7 @@ Because $[x]_+^2\le x^2$, the multiplier update satisfies
     \lambda_{t-1}^2
     +2\nu\lambda_{t-1}(err_t-\alpha)
     +\nu^2(err_t-\alpha)^2.
-    \label{eq:lambda-square-one-step}
-\end{align}
+\end{align*}
 Since $err_t\in\{0,1\}$ and $0<\alpha<1$, we have
 $(err_t-\alpha)^2\le1$. Conditional on $\mathcal F_{t-1}$, consider two
 cases. If $\lambda_{t-1}<\Lambda$, then
@@ -247,11 +222,10 @@ If $\lambda_{t-1}\ge\Lambda$, then
     \le0.
 \]
 Therefore, in both cases,
-\begin{equation}
+\begin{equation*}
     \E[\lambda_t^2\mid\mathcal F_{t-1}]
     \le\lambda_{t-1}^2+C_\lambda.
-    \label{eq:lambda-conditional-second-moment}
-\end{equation}
+\end{equation*}
 Taking expectations and iterating from $t=1$ to $T$ yields
 \[
     \E[\lambda_T^2]
@@ -260,6 +234,22 @@ Taking expectations and iterating from $t=1$ to $T$ yields
 Dividing by $T^2$ proves
 \Cref{eq:lambda-l2-sublinear}. Mean-square convergence implies convergence in
 probability.
+\end{proof}
+
+\subsection{Proof of the multiplier certificate and expected miscoverage}
+\label{app:multiplier-proof}
+
+\begin{proof}[Proof of \Cref{prop:lambda-certificate}]
+Projection onto the nonnegative half-line implies
+\[
+    \lambda_t
+    \ge\lambda_{t-1}+\nu(err_t-\alpha).
+\]
+Hence
+$err_t-\alpha\le(\lambda_t-\lambda_{t-1})/\nu$.
+Summing from $t=1$ to $T$ telescopes and gives
+\Cref{eq:lambda-bound}. Dividing the remainder by $T$ proves
+\Cref{eq:lambda-asymptotic-upper} when $\lambda_T/T\to0$.
 \end{proof}
 
 \begin{proof}[Proof of \Cref{cor:expected-miscoverage}]
@@ -314,7 +304,7 @@ $T_{\mathrm{ref}}=1000$. Therefore,
     =0.5444596\ldots.
 \]
 The experiment uses $M=7^3=343$ experts:
-\begin{align}
+\begin{align*}
     \eta
     &\in
     \{0.025,0.05,0.075,0.1,0.125,0.15,0.2\},
@@ -330,8 +320,7 @@ The experiment uses $M=7^3=343$ experts:
         C_{\mathrm{sat}}^\star(1000),
         0.7,0.85,1.0
     \right\}.
-    \label{eq:nonlinear-expert-grid}
-\end{align}
+\end{align*}
 Thus, the value displayed as $0.544$ in the numerical summaries is the
 rounded value of the reference rule in
 \Cref{eq:csat-reference-rule}.
@@ -345,7 +334,7 @@ $T_{\mathrm{ref}}=6000$, for which
     =0.5634410\ldots.
 \]
 The PID-Expert library again contains $M=343$ candidates:
-\begin{align}
+\begin{align*}
     \eta
     &\in
     \{0.025,0.05,0.075,0.1,0.125,0.15,0.2\},
@@ -357,8 +346,7 @@ The PID-Expert library again contains $M=343$ candidates:
     C_{\mathrm{sat}}
     &\in
     \{0.2,0.3,0.4,0.56,0.7,0.85,1.0\}.
-    \label{eq:gibbs-expert-grid}
-\end{align}
+\end{align*}
 The central grid value $0.56$ is the rounded version of
 $C_{\mathrm{sat}}^\star(6000)$. The single-controller Conformal PID
 comparator uses the unrounded value from
@@ -369,7 +357,7 @@ comparator uses the unrounded value from
 Let $T_s$ denote the number of conformal scores supplied to the
 calibration method, and let $L_0$ denote the initial score-scale window.
 For each score sequence, define
-\begin{equation}
+\begin{equation*}
     B'
     =
     \max_{1\le t\le \min(L_0,T_s)} |s_t|,
@@ -377,13 +365,12 @@ For each score sequence, define
     C_{\mathrm{sat}}^\star
     =
     C_{\mathrm{sat}}^\star(T_s).
-    \label{eq:real-data-reference-scales}
-\end{equation}
+\end{equation*}
 Because the empirical scores are nonnegative absolute forecast errors,
 $B'=\max_{t\le L_0}s_t$ in the reported experiments.
 
 The Energy and Bikeshare experiments use $M=9^3=729$ experts:
-\begin{align}
+\begin{align*}
     \eta
     &\in
     \{0.02,0.025,0.05,0.075,0.1,
@@ -400,34 +387,31 @@ The Energy and Bikeshare experiments use $M=9^3=729$ experts:
     C_{\mathrm{sat}}^\star\times
     \{0.25,0.35,0.5,0.75,1,
       1.25,1.5,2,2.5\}.
-    \label{eq:real-data-expert-grid}
-\end{align}
+\end{align*}
 The single-controller Conformal PID comparator is centered at the same
 reference scales:
-\begin{equation}
+\begin{equation*}
     \eta=0.1,
     \qquad
     K_I=B',
     \qquad
     C_{\mathrm{sat}}=C_{\mathrm{sat}}^\star.
-    \label{eq:real-data-single-pid}
-\end{equation}
+\end{equation*}
 
 \section{DtACI and AgACI implementation}
 \label{app:aci-benchmarks}
 
 DtACI and AgACI use nine ACI step-size experts:
-\begin{equation}
+\begin{equation*}
     \gamma
     \in
     \{0.001,0.002,0.004,0.008,0.016,
       0.032,0.064,0.128,0.256\},
     \qquad M_{\mathrm{ACI}}=9.
-    \label{eq:aci-gamma-grid}
-\end{equation}
+\end{equation*}
 
 For DtACI, the experiment-specific parameters are
-\begin{equation}
+\begin{equation*}
     \sigma_{\mathrm{DtACI}}
     =\frac{1}{2L},
     \qquad
@@ -441,23 +425,21 @@ For DtACI, the experiment-specific parameters are
     V_{\mathrm{pin}}
     =
     \frac{\alpha^2(1-\alpha)^2}{3},
-    \label{eq:dtaci-experiment-parameters}
-\end{equation}
+\end{equation*}
 where $L$ is the local adaptation horizon. AgACI uses its adaptive
 expert-specific learning rates with numerical stabilization constant
 $\varepsilon_{\mathrm{AgACI}}=0.001$.
 
 For the nonlinear and real-data experiments, define the rolling
 calibration window
-\begin{equation}
+\begin{equation*}
     \mathcal W_t
     =
     \{\max(1,t-L),\ldots,t-1\}.
-    \label{eq:aci-rolling-window}
-\end{equation}
+\end{equation*}
 Thus, $\mathcal W_t$ contains at most the most recent $L$ scores
 available before observing $s_t$. The empirical upper-tail probability is
-\begin{equation}
+\begin{equation*}
     \beta_t
     =
     \frac{
@@ -465,24 +447,22 @@ available before observing $s_t$. The empirical upper-tail probability is
     }{
         |\mathcal W_t|+1
     }.
-    \label{eq:aci-rolling-beta}
-\end{equation}
+\end{equation*}
 
 If $\overline\alpha_t$ is the adaptive level returned by DtACI or AgACI,
 it is mapped back to a score threshold by
-\begin{equation}
+\begin{equation*}
     q_t
     =
     \widehat Q_{1-\overline\alpha_t}
     \bigl(\{s_r:r\in\mathcal W_t\}\bigr),
-    \label{eq:aci-level-to-threshold}
-\end{equation}
+\end{equation*}
 where $\widehat Q$ is the higher empirical quantile. We set $q_t=0$ when
 $\mathcal W_t$ is empty.
 
 For the Gaussian distribution-shift simulations, we instead use the
 exact two-sided mapping
-\begin{equation}
+\begin{equation*}
     \beta_t
     =
     2\{1-\Phi(|Y_t|)\},
@@ -491,8 +471,7 @@ exact two-sided mapping
     =
     \Phi^{-1}
     \left(1-\frac{\overline\alpha_t}{2}\right),
-    \label{eq:gibbs-exact-aci-mapping}
-\end{equation}
+\end{equation*}
 where $\Phi$ is the standard normal distribution function.
 
 \section{Point forecasting models}
@@ -500,7 +479,7 @@ where $\Phi$ is the standard normal distribution function.
 
 The real-data forecast combination uses the following 13 models.
 \begin{enumerate}[leftmargin=2.1em]
-    \item \textbf{Last value}: $\widehat y_t=y_{t-1}$.
+    \item \textbf{Naive}: $\widehat y_{t|t-1}=y_{t-1}$.
     \item \textbf{Daily naive}: the observation 96 lags earlier for 15-minute energy data and 24 lags earlier for hourly bikeshare data.
     \item \textbf{Weekly naive}: the observation one weekly period earlier.
     \item \textbf{Daily--weekly blend}: the simple average of daily and weekly naive forecasts.
@@ -514,4 +493,4 @@ The real-data forecast combination uses the following 13 models.
     \item \textbf{EWMA trend}: an exponentially weighted local level and trend combined with a seasonal anchor.
     \item \textbf{MLP calendar}: a multilayer perceptron using lagged values and calendar features.
 \end{enumerate}
-The all-model forecast is their pointwise arithmetic mean after aligning model-specific forecast origins.
+The average model is their pointwise arithmetic mean after aligning model-specific forecast origins.
