@@ -115,7 +115,7 @@ $-\log(1-\sigma)\le2\sigma$ for $0<\sigma\le1/2$,
 \end{proof}
 
 \begin{proof}[Proof of \Cref{thm:target-sequence-regret}]
-Apply \Cref{thm:local-fixed-expert-regret} with $m=m_I$ and add
+Apply \Cref{thm:local-fixed-expert-regret} with $m=m_\mathcal I$ and add
 \Cref{eq:grid-approximation}. The intermediate loss of $m_\mathcal I$ cancels,
 yielding \Cref{eq:target-sequence-regret}.
 \end{proof}
@@ -138,7 +138,7 @@ $S_\mathcal I-\{\log(2ML)+1\}/\xi^2$, which vanishes at
 \Cref{eq:xi-realized-optimum}.
 \end{proof}
 
-\subsection{An idealized Reference-distribution derivation of the second-moment scale}
+\subsection{An idealized reference-distribution derivation of the second-moment scale}
 \label{app:reference-v-derivation}
 
 To obtain a fully prespecified scale for the binary meta-loss, let \(S\) be a
@@ -427,7 +427,7 @@ For DtACI, the experiment-specific parameters are
     \frac{\alpha^2(1-\alpha)^2}{3},
 \end{equation*}
 where $L$ is the local adaptation horizon. AgACI uses its adaptive
-expert-specific learning rates with numerical stabilization constant
+expert-specific learning rates with a numerical stabilization constant
 $\varepsilon_{\mathrm{AgACI}}=0.001$.
 
 For the nonlinear and real-data experiments, define the rolling
@@ -437,7 +437,7 @@ calibration window
     =
     \{\max(1,t-L),\ldots,t-1\}.
 \end{equation*}
-Thus, $\mathcal W_t$ contains at most the most recent $L$ scores
+Thus, $\mathcal W_t$ contains up to the $L$ most recent scores
 available before observing $s_t$. The empirical upper-tail probability is
 \begin{equation*}
     \beta_t
@@ -488,8 +488,8 @@ The real-data forecast combination uses the following 13 models.
     \item \textbf{Lag ridge}: ridge regression on recent, daily, and weekly lags with calendar sine--cosine terms.
     \item \textbf{Short-window log-lag ridge}: lag ridge fitted to $\log(1+y_t)$ on a short rolling window.
     \item \textbf{Long-window log-lag ridge}: the same model using the full rolling window.
-    \item \textbf{ARIMA}: a rolling ARIMA$(2,0,1)$ forecast .
-    \item \textbf{ETS}: exponential smoothing with daily seasonality .
+    \item \textbf{ARIMA}: a rolling ARIMA$(2,0,1)$ forecast.
+    \item \textbf{ETS}: exponential smoothing with daily seasonality.
     \item \textbf{EWMA trend}: an exponentially weighted local level and trend combined with a seasonal anchor.
     \item \textbf{MLP calendar}: a multilayer perceptron using lagged values and calendar features.
 \end{enumerate}

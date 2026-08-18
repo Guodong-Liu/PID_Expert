@@ -6,14 +6,14 @@ We evaluate PID-Expert aggregation in two simulation designs and two real-data a
 \begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=0.2em]
     \item We consider one-step-ahead symmetric intervals and set the target coverage to $1-\alpha=0.9$.
 
-    \item Settings for Conformal PID, DtACI and AgACI follow \cite{angelopoulos2023pid,gibbs2024} and details are listed in \ref{app:expert-pools} and~\ref{app:aci-benchmarks}.
-    
-    \item PID-Expert aggregation uses  $\nu=0.02$, normalize width using the initial score-scale window as in \Cref{eq:bq-scale}, and use $V=1.3533$ in the prespecified rules
+    \item Settings for Conformal PID, DtACI and AgACI follow \cite{angelopoulos2023pid,gibbs2024} and details are listed in \Cref{app:expert-pools} and \Cref{app:aci-benchmarks}.
+
+    \item PID-Expert aggregation uses $\nu=0.02$, normalizes width using the initial score-scale window as in \Cref{eq:bq-scale}, and sets $V=1.3533$ in the prespecified rules
     $\sigma=1/(2L)$ and
     $\xi=\sqrt{\{\log(2ML)+1\}/(LV)}$ from
-    \Cref{eq:aggregation-rules}. The PID-expert parameter grid is constructed around the recommended configuration of the original conformal PID method and is listed in \ref{app:expert-pools}. 
+    \Cref{eq:aggregation-rules}. The PID-Expert parameter grid is constructed around the recommended configuration of the original conformal PID method and is listed in \Cref{app:expert-pools}.
 
-    \item We report empirical and rolling coverage, mean and median interval width and MSIS \citep{hyndman2021} for the experiments.  Consider symmetric interval score \citep{winkler1972}
+    \item We report empirical and rolling coverage, mean and median interval width and MSIS \citep{hyndman2021} for the experiments. Consider symmetric interval score \citep{winkler1972}
 \begin{equation*}
     \operatorname{IS}_t
     =2q_t+\frac{2}{\alpha}(s_t-q_t)_+.
@@ -26,7 +26,7 @@ i.e., yearly series).
 \subsection{Simulations}
 \label{sec:simulations}
 
-In this subsection we evaluate the proposed aggregation method using two simulated settings
+In this subsection, we evaluate the proposed aggregation method using two simulated settings.
 
 \subsubsection{Nonlinear simulation}
 \label{sec:nonlinear-sim}
@@ -41,7 +41,7 @@ The first experiment follows the nonlinear design in \citet{wang2024cpts},
     +0.3x_{2,t}
     +\varepsilon_t,
 \end{equation*}
-where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and $\varepsilon_t$ is Gaussian white noise with standard deviation $0.1$, matching the source simulation code.  One-step forecasts are produced by a one-hidden-layer feed-forward autoregression with lagged responses and the two predictors. The model uses a 500-point rolling fit window and is refitted each step, following the neural autoregression design of \citet{wang2024cpts}. Conformal PID and PID-Expert aggregation use a common ThetaModel scorecaster; DtACI and AgACI operate on rolling empirical tail probabilities. PID-Expert aggregation has $M=343$ candidates, $L_0=500$, and $L=100$, giving $\sigma=0.005$ and $\xi=0.299$.
+where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and $\varepsilon_t$ is Gaussian white noise with standard deviation $0.1$, matching the source simulation code. One-step forecasts are produced by a one-hidden-layer feed-forward autoregression with lagged responses and the two predictors. The model uses a 500-point rolling fit window and is refitted each step, following the neural autoregression design of \citet{wang2024cpts}. Conformal PID and PID-Expert aggregation use a common ThetaModel scorecaster; DtACI and AgACI operate on rolling empirical tail probabilities. PID-Expert aggregation has $M=343$ candidates, $L_0=500$, and $L=100$, giving $\sigma=0.005$ and $\xi=0.299$.
 
 \begin{table}[!htbp]
     \centering
@@ -51,12 +51,12 @@ where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and
     \small
     \input{tables/nonlinear_results.tex}
     \begin{tablenotes}[flushleft]\footnotesize
-        \item MSIS uses the one-step naive MAE scale. Min roll. cov. uses a 100-point window. 
+        \item MSIS uses the one-step naive MAE scale. Min roll. cov. uses a 100-point window.
     \end{tablenotes}
     \end{threeparttable}
 \end{table}
 
-\Cref{tab:nonlinear-four-method} presents the coverage, interval width and MSIS for the four methods. Bold values indicate the coverage and minimum rolling coverage closest to the nominal target and the smallest value for each of the remaining metrics. PID-Expert aggregation attains coverage $0.903$, closest to the nominal level, Conformal PID covers at $0.904$, whereas DtACI and AgACI fall below the target at $0.892$ and $0.894$. PID-Expert aggregation reduces mean width from $0.360$ to $0.352$ and MSIS from $2.513$ to $2.489$ relative to Conformal PID. DtACI and AgACI have narrower intervals, but with a cost of undercoverage.
+\Cref{tab:nonlinear-four-method} presents the coverage, interval width and MSIS for the four methods. Bold values indicate the coverage and minimum rolling coverage closest to the nominal target and the smallest value for each of the remaining metrics. PID-Expert aggregation attains coverage of $0.903$, the closest to the nominal level among the four methods. Conformal PID attains coverage of $0.904$, whereas DtACI and AgACI fall below the target at $0.892$ and $0.894$. PID-Expert aggregation reduces mean width from $0.360$ to $0.352$ and MSIS from $2.513$ to $2.489$ relative to Conformal PID. DtACI and AgACI have narrower intervals, but at the cost of undercoverage.
 
 \begin{figure}[!htbp]
     \centering
@@ -65,8 +65,8 @@ where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and
     \label{fig:nonlinear-rolling}
 \end{figure}
 
-\Cref{fig:nonlinear-rolling} shows the trajectories of the methods. Conformal PID and PID-Expert aggregation show lower rolling-coverage variability than DtACI and AgACI. PID-Expert aggregation also produces narrower intervals than Conformal PID for most of the evaluation period. \Cref{fig:nonlinear-expert-scatter} compares the aggregate with all 343 PID candidates. In this realization, 
-every candidate has empirical coverage at or above 0.9, indicating that the chosen PID grid is conservative enough to contain many feasible controllers.  Define the hindsight best feasible expert as the controller with the smallest mean width among those whose empirical coverage is at least 0.9. PID-Expert aggregation attains mean width 0.352 without access to this post hoc oracle and closes approximately $65\%$ of the mean-width gap between the single Conformal PID baseline and the oracle expert. The horizontal bands arise because empirical coverage takes values on a finite grid.
+\Cref{fig:nonlinear-rolling} shows the trajectories of the methods. Conformal PID and PID-Expert aggregation show lower rolling-coverage variability than DtACI and AgACI. PID-Expert aggregation also produces narrower intervals than Conformal PID for most of the evaluation period. \Cref{fig:nonlinear-expert-scatter} compares the aggregate with all 343 PID candidates. In this realization,
+every candidate has empirical coverage at or above 0.9, indicating that the chosen PID grid is conservative enough to contain many feasible controllers. We define the hindsight best feasible expert as the controller with the smallest mean width among those whose empirical coverage is at least 0.9. PID-Expert aggregation attains mean width 0.352 without access to this post hoc oracle and closes approximately $65\%$ of the mean-width gap between the single Conformal PID baseline and the oracle expert. The horizontal bands arise because empirical coverage takes values on a finite grid.
 
 \begin{figure}[!htbp]
     \centering
@@ -75,7 +75,7 @@ every candidate has empirical coverage at or above 0.9, indicating that the chos
     \label{fig:nonlinear-expert-scatter}
 \end{figure}
 
-The trajectories of experts with five highest peak weights are plotted in \Cref{fig:nonlinear-weights}. The weight moves toward different controller dynamics over time. E23 gains weight during the early period, while E27 becomes dominant in the middle of the sequence. The weight subsequently shifts toward E13 and, in the later period, toward E136 and E128. The experts favored during the early and middle periods use a relatively small learning rate, $\eta=0.025$, whereas the later dominant experts use $\eta=0.075$ and larger values of $K_I$.  These changes show that the aggregation rule reallocates influence among controller dynamics as the local score behavior evolves.
+The trajectories of the five experts with the highest peak weights are plotted in \Cref{fig:nonlinear-weights}. The weight allocation shifts among controller configurations over time. E23 gains weight during the early period, while E27 becomes dominant in the middle of the sequence. The weight subsequently shifts toward E13 and, in the later period, toward E136 and E128. The experts favored during the early and middle periods use a relatively small learning rate, $\eta=0.025$, whereas the later dominant experts use $\eta=0.075$ and larger values of $K_I$. These changes show that the aggregation rule reallocates influence among controller dynamics as the local score behavior evolves.
 
 \begin{figure}[!htbp]
     \centering
@@ -128,10 +128,10 @@ Let $b(t)=\lfloor(t-1)/500\rfloor$. The sign alternates every 500 observations, 
         0.075(-1)^{b(t)+1}, & 4001\le t\le6000.
     \end{cases}
 \end{equation*}
-Thus the first and last 2000-point regimes alternate between $-0.075$ and $0.075$, while the middle regime alternates between $-1.5$ and $1.5$. For comparability across the four calibration methods, we use $s_t=|Y_t|$ and the symmetric interval $[-q_t,q_t]$. 
+Thus the first and last 2000-point regimes alternate between $-0.075$ and $0.075$, while the middle regime alternates between $-1.5$ and $1.5$. For comparability across the four calibration methods, we use $s_t=|Y_t|$ and the symmetric interval $[-q_t,q_t]$.
 
 PID-Expert aggregation has $M=343$ candidates and uses $L_0=L=500$, giving $\sigma=0.001$ and $\xi=0.143$. Each scenario is repeated 100 times. The same mean trajectory is used across trials within a scenario, while observation innovations are independently seeded. \Cref{fig:gibbs-mu} shows the three mean paths.
- 
+
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.92\textwidth]{gibbs_mu_trajectories.png}
@@ -148,12 +148,12 @@ PID-Expert aggregation has $M=343$ candidates and uses $L_0=L=500$, giving $\sig
     \small
     \input{tables/gibbs_results.tex}
     \begin{tablenotes}[flushleft]\footnotesize
-        \item Min roll. cov. is the minimum 500-point rolling coverage, averaged across trials. 
+        \item Min roll. cov. is the minimum 500-point rolling coverage, averaged across trials.
     \end{tablenotes}
     \end{threeparttable}
 \end{table}
 
-\Cref{tab:gibbs-summary} lists the results for the simulation. PID-Expert aggregation reduces mean width relative to Conformal PID in all three scenarios: from $3.414$ to $3.338$ in the stationary case, from $5.084$ to $4.976$ under smooth shifts, and from $4.259$ to $4.172$ under jumps. DtACI and AgACI are slightly shorter when stationary, but become markedly wider under smooth and jump shifts.
+\Cref{tab:gibbs-summary} lists the results for the simulations. PID-Expert aggregation reduces mean width relative to Conformal PID in all three scenarios: from $3.414$ to $3.338$ in the stationary case, from $5.084$ to $4.976$ under smooth shifts, and from $4.259$ to $4.172$ under jumps. DtACI and AgACI are slightly shorter when stationary, but become markedly wider under smooth and jump shifts.
 
 \begin{figure}[!htbp]
     \centering
@@ -168,25 +168,25 @@ PID-Expert aggregation has $M=343$ candidates and uses $L_0=L=500$, giving $\sig
         \includegraphics[width=\textwidth]{gibbs_rolling_mean_width_jump.png}
         \caption{Rolling mean width}
     \end{subfigure}
-    \caption{Jump-shift simulation results showing rolling coverage and rolling mean width averaged over 100 trials. Shaded regions are pointwise 95\% Monte Carlo confidence bands, the horizontal dashed line indicates target coverage 0.9, and vertical dashed lines mark changes in mean magnitude.}
+    \caption{Jump-shift simulation results showing rolling coverage and rolling mean width averaged over 100 trials. Shaded regions are pointwise 95\% Monte Carlo confidence bands. The horizontal dashed line indicates target coverage 0.9, and the vertical dashed lines mark changes in mean magnitude.}
     \label{fig:gibbs-jump}
 \end{figure}
 
-We plot the rolling coverage and mean width of jump simulation in \Cref{fig:gibbs-jump}. Around the changes in mean magnitude, Conformal PID and PID-Expert aggregation exhibit smaller coverage excursions and return toward the nominal level more rapidly than DtACI and AgACI. PID-Expert aggregation also has the smallest rolling mean width through most of the high-magnitude middle regime.
+We plot the rolling coverage and mean width of the jump-shift simulation in \Cref{fig:gibbs-jump}. Around the changes in mean magnitude, Conformal PID and PID-Expert aggregation exhibit smaller coverage excursions and return toward the nominal level more rapidly than DtACI and AgACI. PID-Expert aggregation also has the smallest rolling mean width through most of the high-magnitude middle regime.
 
 \FloatBarrier
 
 \subsection{Real-data applications}
 \label{sec:real-data}
 
-In this subsection, we use two real-world datasets to examine the proposed method. In order to test the performance under different forecasting models, three representative forecasters and one forecast combination model are reported. The naive forecast uses $\widehat y_{t|t-1}=y_{t-1}$; daily naive uses the observation one daily seasonal period earlier; EWMA trend combines an exponentially weighted local level and trend with a seasonal anchor. The average model combines 13 common forecasts listed in \ref{app:forecast-models} with equal weights.
+In this subsection, we use two real-world datasets to examine the proposed method. In order to test the performance under different forecasting models, three representative forecasters and one forecast combination model are reported. The naive forecast uses $\widehat y_{t|t-1}=y_{t-1}$; daily naive uses the observation one daily seasonal period earlier; EWMA trend combines an exponentially weighted local level and trend with a seasonal anchor. The average model combines 13 common forecasts listed in \Cref{app:forecast-models} with equal weights.
 
 
-\subsubsection{Energy Consumption of Hohhot}
+\subsubsection{Energy consumption of Hohhot}
 
 The energy series contains operational metering data from Hohhot, China, sampled every 15 minutes. We use 9600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with energy consumption in kWh as the response. The upper panel in \Cref{fig:real-series} displays the energy consumption over the period. The local and score-scale windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.128$. Widths are reported in $10^3$ kWh.
 
-\Cref{tab:energy-results} shows the results for all four calibration methods. PID-Expert aggregation coverages lie between $0.900$ and $0.905$ across the forecasting models. The comparison methods are also close to the target, with deviations no larger than $0.004$ in the displayed forecasts. PID-Expert aggregation is shorter than Conformal PID for naive, EWMA-trend, and model-average forecasts; daily naive is essentially tied. Its MSIS is lower than Conformal PID in all four comparisons. DtACI and AgACI remain competitive, although their coverage deviations and efficiency rankings vary across forecasting models.
+\Cref{tab:energy-results} shows the results for all four calibration methods. Coverage values for PID-Expert aggregation lie between $0.900$ and $0.905$ across the forecasting models. The comparison methods are also close to the target, with deviations no larger than $0.004$ in the displayed forecasts. PID-Expert aggregation produces shorter intervals than Conformal PID for the naive, EWMA trend, and average model forecasts; the daily naive forecast is essentially tied. Its MSIS is lower than Conformal PID in all four comparisons. DtACI and AgACI remain competitive, although their coverage deviations and efficiency rankings vary across forecasting models.
 
 
 
@@ -195,13 +195,13 @@ The energy series contains operational metering data from Hohhot, China, sampled
     \begin{subfigure}{0.98\textwidth}
         \centering
         \includegraphics[width=\textwidth]{energy_timeseries.png}
-        \caption{Hohhot energy consumption in 24 September 2025- 1 January 2026.}
+        \caption{Hohhot energy consumption from 24 September 2025 to 1 January 2026.}
     \end{subfigure}
     \vspace{0.1cm}
     \begin{subfigure}{0.98\textwidth}
         \centering
         \includegraphics[width=\textwidth]{bikeshare_timeseries.png}
-        \caption{Capital Bikeshare hourly usage in 31 May 2025- 31 May 2026.}
+        \caption{Capital Bikeshare hourly usage from 31 May 2025 to 31 May 2026.}
     \end{subfigure}
     \caption{Observed Hohhot energy consumption and Capital Bikeshare usage.}
     \label{fig:real-series}
@@ -233,8 +233,8 @@ The energy series contains operational metering data from Hohhot, China, sampled
 
 
 
-\subsubsection{Capital Bikeshare Data}
-The Capital Bikeshare series contains hourly trip counts for the Washington, DC metropolitan area. We use 8784 observations from 31 May 2025 00:00 to 31 May 2026 23:00. The lower panel in \Cref{fig:real-series} shows pronounced intraday, weekly, and seasonal variation, including lower usage during overnight periods, weekends, and winter months. Here $L=L_0=168$, which gives $\sigma=0.00298$ and $\xi=0.243$. Widths are measured in rides per hour. The data is publicly available from \url{https://capitalbikeshare.com/system-data}.
+\subsubsection{Capital Bikeshare data}
+The Capital Bikeshare series contains hourly trip counts for the Washington, DC metropolitan area. We use 8784 observations from 31 May 2025 00:00 to 31 May 2026 23:00. The lower panel in \Cref{fig:real-series} shows pronounced intraday, weekly, and seasonal variation, including lower usage during overnight periods, weekends, and winter months. Here $L=L_0=168$, which gives $\sigma=0.00298$ and $\xi=0.243$. Widths are measured in rides per hour. The data are publicly available from \url{https://capitalbikeshare.com/system-data}.
 
 
 
@@ -247,13 +247,13 @@ The Capital Bikeshare series contains hourly trip counts for the Washington, DC 
 
     \input{tables/bikeshare_results.tex}
     \begin{tablenotes}[flushleft]\footnotesize
-        \item MSIS uses the daily seasonal-naive MAE scale. 
+        \item MSIS uses the daily seasonal-naive MAE scale.
     \end{tablenotes}
     \end{threeparttable}
 \end{table}
 
 
-The results are shown in \Cref{tab:bikeshare-results}. PID-Expert aggregation covers between $0.900$ and $0.902$ for the three individual forecasts, while its coverage under the Average model is $0.896$. For naive, daily naive, and EWMA trend, PID-Expert aggregation reduces mean width relative to Conformal PID by $3.0\%$, $5.8\%$, and $8.3\%$, respectively, while retaining comparable coverage. PID-Expert aggregation has the smallest mean width for the daily-naive and Average model forecasts; DtACI is slightly shorter for naive and EWMA trend but undercovers in all four cases. AgACI has the lowest MSIS but wider mean intervals than PID-Expert aggregation.
+The results are shown in \Cref{tab:bikeshare-results}. PID-Expert aggregation covers between $0.900$ and $0.902$ for the three individual forecasts, while its coverage under the average model is $0.896$. For naive, daily naive, and EWMA trend, PID-Expert aggregation reduces mean width relative to Conformal PID by $3.0\%$, $5.8\%$, and $8.3\%$, respectively, while retaining comparable coverage. PID-Expert aggregation has the smallest mean width for the daily naive and average model forecasts; DtACI is slightly shorter for naive and EWMA trend but undercovers in all four cases. AgACI has the lowest MSIS but wider mean intervals than PID-Expert aggregation.
 
 \begin{figure}[!htbp]
     \centering
@@ -262,7 +262,7 @@ The results are shown in \Cref{tab:bikeshare-results}. PID-Expert aggregation co
     \label{fig:bikeshare-rolling-boxplots}
 \end{figure}
 
-\Cref{fig:bikeshare-rolling-boxplots} reveals differences in local behavior that are not apparent from the aggregate results alone. For the naive, daily-naive, and EWMA-trend forecasts, the rolling coverage of PID-Expert aggregation remains centered close to the nominal level, while its rolling-width distribution is generally shifted to the left of that of Conformal PID. The reductions are particularly visible for the daily-naive and EWMA-trend forecasts and extend to the upper tail of the width distribution, indicating that the efficiency gain is not driven by only a few time points. DtACI produces comparable or occasionally narrower intervals, but its rolling coverage is more frequently below the target, whereas AgACI tends to be more conservative, especially under the daily-naive forecast. 
+\Cref{fig:bikeshare-rolling-boxplots} reveals differences in local behavior that are not apparent from the aggregate results alone. For the naive, daily naive, and EWMA trend forecasts, the rolling coverage of PID-Expert aggregation remains centered close to the nominal level, while its rolling-width distribution is generally shifted to the left of that of Conformal PID. The reductions are particularly visible for the daily naive and EWMA trend forecasts and extend to the upper tail of the width distribution, indicating that the efficiency gain is not driven by only a few time points. DtACI produces comparable or occasionally narrower intervals, but its rolling coverage is more frequently below the target, whereas AgACI tends to be more conservative, especially under the daily naive forecast.
 
 
 

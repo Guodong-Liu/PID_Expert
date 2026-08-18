@@ -5,10 +5,10 @@
 
 Let $L_0$ be the initial score-scale window. We set
 \begin{equation}
-    B_q=2Q_{1-\alpha}(\frac{1}{L_0}\sum_{t=1}^{L_0}\delta_{s_i}),
+    B_q=2Q_{1-\alpha}(\frac{1}{L_0}\sum_{t=1}^{L_0}\delta_{s_t}),
     \label{eq:bq-scale}
 \end{equation}
-so that $B_q$ has the same interval-length scale as $2q_t^{(m)}$. 
+so that $B_q$ has the same interval-length scale as $2q_t^{(m)}$.
 
 Fix an interval $\mathcal I=[r,s]$ of length $L=s-r+1$. For the expert losses in \Cref{eq:binary-meta-loss}, define the weight-averaged first and second moments
 \begin{equation*}
@@ -114,7 +114,7 @@ right-hand side of \Cref{eq:target-sequence-regret} is
 \end{equation}
 \end{corollary}
 
-The realized scale $V_\mathcal I$ is unavailable before observing $\mathcal I$. We therefore offer a reference second-moment scale $V>0$ in \ref{app:reference-v-derivation} and use
+The realized scale $V_\mathcal I$ is unavailable before observing $\mathcal I$. We therefore offer a reference second-moment scale $V>0$ in \Cref{app:reference-v-derivation} and use
 \begin{equation}
     \boxed{
     \sigma=\frac{1}{2L},
@@ -127,6 +127,4 @@ throughout the following experiments.
 
 Proofs of
 \Cref{thm:local-fixed-expert-regret,thm:target-sequence-regret,cor:share-rule,cor:xi-rule}
-are given in \ref{app:theory-proofs}.
-
-
+are given in \Cref{app:theory-proofs}.

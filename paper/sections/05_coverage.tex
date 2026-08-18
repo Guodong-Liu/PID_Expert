@@ -1,7 +1,7 @@
 \section{Coverage guarantee}
 \label{sec:coverage-guarantee}
 
-In this section we outline the main coverage guarantees of PID-Expert aggregation. The proof is based on the update program of the multiplier $\lambda_t$. All proofs are deferred to the appendix.
+In this section, we outline the main coverage guarantees of PID-Expert aggregation. The proof is based on the update rule for the multiplier $\lambda_t$. All proofs are deferred to the appendix.
 
 \subsection{Multiplier stability}
 
@@ -20,7 +20,7 @@ Moreover, $\lambda_0<\infty$ and the multiplier follows
 \Cref{eq:lambda-update-main}.
 \end{assumption}
 
-This assumption says that, once the validity penalty is sufficiently large, the weighted expert system produces a conditionally conservative aggregate interval on average. For a library that includes enough experts, larger $\lambda_t$ will put more weight on those covered so this assumption is reasonable.
+This assumption says that, once the validity penalty is sufficiently large, the weighted expert system produces a conditionally conservative aggregate interval on average. For a library that includes enough experts, a larger $\lambda_t$ assigns more weight to experts whose intervals cover the response, making this assumption reasonable.
 
 \begin{proposition}[Mean-square sublinearity of the multiplier]
 \label{prop:multiplier-mean-square}
@@ -100,6 +100,6 @@ threshold has already been formed. The complete dependence chain is
     \longrightarrow\lambda_t
     \longrightarrow\{\loss_t^{(m)},w_{t+1}^{(m)}\}_{m=1}^M.
 \end{equation*}
-The quantities $\{\theta_m\}$, $B_q$, $\xi$, and $\sigma$ do not appear in \Cref{eq:lambda-bound} because its proof begins at the final scalar update. Weight mechanism, the meta-loss, and the expert library remain behaviorally important because they change $q_t$, $err_t$, and the growth of $\lambda_t$.
+The quantities $\{\theta_m\}$, $B_q$, $\xi$, and $\sigma$ do not appear in \Cref{eq:lambda-bound} because its proof begins at the final scalar update. The weight mechanism, the meta-loss, and the expert library remain behaviorally important because they change $q_t$, $err_t$, and the growth of $\lambda_t$.
 Under \Cref{ass:high-multiplier-drift}, this indirect influence is summarized by the stability constants $\Lambda$ and $\delta$.
 \Cref{prop:lambda-certificate} would remain algebraically true for any predictable rule that generates $q_t$ and then applies the same multiplier update.

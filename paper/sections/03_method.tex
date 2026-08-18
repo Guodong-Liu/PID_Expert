@@ -3,15 +3,15 @@
 
 \subsection{Overview}
 
-Our goal is to improve interval efficiency while maintaining the target level of coverage in an online environment. Because the score distribution may evolve over time, the threshold dynamics that provide a favorable coverage--efficiency trade-off can also change across regimes. We therefore maintain a diverse library of candidate PID experts and adaptively combine them through a weighting scheme according to both width and realized coverage feedback.  
+Our goal is to improve interval efficiency while maintaining the target level of coverage in an online environment. Because the score distribution may evolve over time, the threshold dynamics that provide a favorable coverage--efficiency trade-off can also change across regimes. We therefore maintain a diverse library of candidate PID experts and adaptively combine them through a weighting scheme according to both width and realized coverage feedback.
 
-At each time step, the experts generate $M$ candidate thresholds, which are then aggregated using the current weights to form the reported prediction interval. After the response is observed, the aggregate coverage error updates the coverage multiplier and then output new expert-specific losses which are used to update the weights used for the next time step. \Cref{fig:pid-expert-framework} gives an overview of our algorithm.
+At each time step, the experts generate $M$ candidate thresholds, which are then aggregated using the current weights to form the reported prediction interval. After the response is observed, the aggregate coverage error updates the coverage multiplier. The updated multiplier determines new expert-specific losses, which are used to update the weights for the next time step. \Cref{fig:pid-expert-framework} gives an overview of our algorithm.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.9\textwidth]{pid_expert_framework_v4.png}
     \caption{Workflow of PID-Expert aggregation. The expert layer generates candidate thresholds, the aggregation layer forms the reported interval using the current weights, and the online meta-update uses aggregate and expert-level coverage feedback to produce the next-round weights.}
-  
+
     \label{fig:pid-expert-framework}
 \end{figure}
 
@@ -22,7 +22,7 @@ The expert library is designed to provide the aggregation layer with a diverse s
     \theta_m=(\eta_m,K_{I,m},C_{\mathrm{sat},m}),
     \qquad m=1,\ldots,M.
 \end{equation*}
-Each expert maintains a proportional state $q_t^{P,(m)}$, a cumulative error $I_t^{(m)}$, and a candidate threshold $q_t^{(m)}$ and all experts share the same point forecast, score sequence, predictable score range $R_t$, and scorecaster contribution. 
+Each expert maintains a proportional state $q_t^{P,(m)}$, a cumulative error $I_t^{(m)}$, and a candidate threshold $q_t^{(m)}$, and all experts share the same point forecast, score sequence, predictable score range $R_t$, and scorecaster contribution.
 
 After observing the expert miss
 \begin{equation*}
@@ -36,10 +36,10 @@ the states are updated by
       +K_{I,m}\tan\!\left\{
         \frac{I_t^{(m)}\log t}{tC_{\mathrm{sat},m}}
       \right\}
-      +\widehat s_{t+1}
+      +\widehat s_{t+1\mid t}
     \right]_+.
 \end{align*}
- The candidates remain ordinary PID trajectories; aggregation does not alter their internal equations.
+The candidates remain ordinary PID trajectories; aggregation does not alter their internal equations.
 
 \subsection{Coverage-efficiency expert loss}
 
@@ -49,8 +49,8 @@ To aggregate experts in a way that targets both validity and efficiency, we prop
     =\frac{2q_t^{(m)}}{B_q}+\lambda_t err_t^{(m)}.
     \label{eq:binary-meta-loss}
 \end{equation}
-The first term measures efficiency. The constant $B_q>0$ here normalizes interval width to a dimensionless quantity, preventing the width 
-term from dominating the loss solely because of the numerical scale of the nonconformity scores.  We set $B_q$ from an initial score quantile in \Cref{eq:bq-scale}. The second term measures validity. Missing experts receive a larger loss relative to covered experts, shifting weights toward more conservative candidate thresholds. $\lambda_t$ dynamically controls the trade-off between validity and efficiency using the aggregated miss $err_t$. When aggregate undercoverage accumulates, the update in \Cref{eq:lambda-update-main} increases $\lambda_t$ and when aggregate coverage is adequate, $\lambda_t$ decreases and interval width plays a relatively larger role.
+The first term measures efficiency. The constant $B_q>0$ here normalizes interval width to a dimensionless quantity, preventing the width
+term from dominating the loss solely because of the numerical scale of the nonconformity scores. We set $B_q$ from an initial score quantile in \Cref{eq:bq-scale}. The second term measures validity. Missing experts receive a larger loss relative to covered experts, shifting weights toward more conservative candidate thresholds. $\lambda_t$ dynamically controls the trade-off between validity and efficiency using the aggregated miss $err_t$. When aggregate undercoverage accumulates, the update in \Cref{eq:lambda-update-main} increases $\lambda_t$ and when aggregate coverage is adequate, $\lambda_t$ decreases and interval width plays a relatively larger role.
 
 
 \begin{equation}
@@ -61,7 +61,7 @@ term from dominating the loss solely because of the numerical scale of the nonco
 \end{equation}
 Here $\nu > 0$ is a step size. In the following experiments, we set $\nu=0.02$ to allow the coverage multiplier to respond gradually to persistent miscoverage while avoiding excessive fluctuations caused by individual coverage errors.
 
-The loss in \Cref{eq:binary-meta-loss} are used directly in the next weight update. At time $t$, the exponential update is
+The loss in \Cref{eq:binary-meta-loss} is used directly in the next weight update. At time $t$, the exponential update is
 \begin{equation}
     \widetilde w_{t+1}^{(m)}
     =
@@ -77,17 +77,17 @@ A pure exponential update can assign an extremely small weight to an expert afte
     =(1-\sigma)\widetilde w_{t+1}^{(m)}+\frac{\sigma}{M},
     \label{eq:fixed-share-weight-update}
 \end{equation}
-in order to prevent experts from being permanently eliminated. This operation retains a fraction $1-\sigma$ of the loss-based allocation and redistributes the remaining mass uniformly across the library. 
+in order to prevent experts from being permanently eliminated. This operation retains a fraction $1-\sigma$ of the loss-based allocation and redistributes the remaining mass uniformly across the library.
 
 With $\sum_{m=1}^M w_{t+1}^{(m)}=1$, a natural aggregate threshold for time $t+1$ is the weighted mean
 \begin{equation*}
     q_{t+1}=\sum_{m=1}^M w_{t+1}^{(m)}q_{t+1}^{(m)},
 \end{equation*}
-and the corresponding prediction interval is $[\widehat y_{t+1|t}-q_{t+1},\widehat y_{t+1|t}+q_{t+1}]$. 
+and the corresponding prediction interval is $[\widehat y_{t+1|t}-q_{t+1},\widehat y_{t+1|t}+q_{t+1}]$.
 
 
 
-Full algorithm is shown in \Cref{alg:pid-expert}. Each time step requires $O(M)$ arithmetic operations and $O(M)$ controller states and weights. Candidate generation, expert losses, and state updates are separable across experts and can be computed in parallel. 
+The full algorithm is shown in \Cref{alg:pid-expert}. Each time step requires $O(M)$ arithmetic operations and $O(M)$ controller states and weights. Candidate generation, expert losses, and state updates are separable across experts and can be computed in parallel.
 
 \begin{algorithm}[h]
 \caption{PID-Expert aggregation}
@@ -101,9 +101,9 @@ Full algorithm is shown in \Cref{alg:pid-expert}. Each time step requires $O(M)$
     \State Set $q_t\gets\sum_m w_t^{(m)}q_t^{(m)}$ and output $[\widehat y_{t|t-1}-q_t,\widehat y_{t|t-1}+q_t]$.
     \State Observe $y_t$ and compute $err_t$ and $\{err_t^{(m)}\}_{m=1}^M$.
     \State Compute $\lambda_{t} =\left[\lambda_{t-1}+\nu(err_{t} -\alpha)\right]_+$.
-    \State Compute $\loss_t^{(m)}=2q_t^{(m)}/B_q+\lambda_{t}err_t^{(m)}, m = 1,\dots,M$.
-    \State Compute $\widetilde w_{t+1}^{(m)} = \frac{w_t^{(m)}\exp\{-\xi\loss_t^{(m)}\}}{\sum_{j=1}^M w_t^{(j)}\exp\{-\xi\loss_t^{(j)}\}}, m = 1,\dots,M$.
-    \State  Compute $w_{t+1}^{(m)} =(1-\sigma)\widetilde w_{t+1}^{(m)}+\frac{\sigma}{M}, m = 1,\dots,M$.
+    \State Compute $\loss_t^{(m)}=2q_t^{(m)}/B_q+\lambda_{t}err_t^{(m)},\quad m=1,\ldots,M$.
+    \State Compute $\widetilde w_{t+1}^{(m)} = \frac{w_t^{(m)}\exp\{-\xi\loss_t^{(m)}\}}{\sum_{j=1}^M w_t^{(j)}\exp\{-\xi\loss_t^{(j)}\}},\quad m=1,\ldots,M$.
+    \State Compute $w_{t+1}^{(m)} =(1-\sigma)\widetilde w_{t+1}^{(m)}+\frac{\sigma}{M},\quad m=1,\ldots,M$.
 \EndFor
 \end{algorithmic}
 \end{algorithm}
