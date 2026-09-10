@@ -182,9 +182,9 @@ We plot the rolling coverage and mean width of the jump-shift simulation in \Cre
 In this subsection, we use two real-world datasets to examine the proposed method. In order to test the performance under different forecasting models, three representative forecasters and one forecast combination model are reported. The naive forecast uses $\widehat y_{t|t-1}=y_{t-1}$; daily naive uses the observation one daily seasonal period earlier; EWMA trend combines an exponentially weighted local level and trend with a seasonal anchor. The average model combines 13 common forecasts listed in \Cref{app:forecast-models} with equal weights.
 
 
-\subsubsection{Energy consumption of Hohhot}
+\subsubsection{Energy consumption of Ordos}
 
-The energy series contains operational metering data from Hohhot, China, sampled every 15 minutes. We use 9600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with energy consumption in kWh as the response. The upper panel in \Cref{fig:real-series} displays the energy consumption over the period. The local and score-scale windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.128$. Widths are reported in $10^3$ kWh.
+The energy series contains operational metering data from Ordos, China, sampled every 15 minutes. We use 9600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with energy consumption in kWh as the response. The upper panel in \Cref{fig:real-series} displays the energy consumption over the period. The local and score-scale windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.128$. Widths are reported in $10^3$ kWh.
 
 \Cref{tab:energy-results} shows the results for all four calibration methods. Coverage values for PID-Expert aggregation lie between $0.900$ and $0.905$ across the forecasting models. The comparison methods are also close to the target, with deviations no larger than $0.004$ in the displayed forecasts. PID-Expert aggregation produces shorter intervals than Conformal PID for the naive, EWMA trend, and average model forecasts; the daily naive forecast is essentially tied. Its MSIS is lower than Conformal PID in all four comparisons. DtACI and AgACI remain competitive, although their coverage deviations and efficiency rankings vary across forecasting models.
 
@@ -195,7 +195,7 @@ The energy series contains operational metering data from Hohhot, China, sampled
     \begin{subfigure}{0.98\textwidth}
         \centering
         \includegraphics[width=\textwidth]{energy_timeseries.png}
-        \caption{Hohhot energy consumption from 24 September 2025 to 1 January 2026.}
+        \caption{Ordos energy consumption from 24 September 2025 to 1 January 2026.}
     \end{subfigure}
     \vspace{0.1cm}
     \begin{subfigure}{0.98\textwidth}
@@ -203,7 +203,7 @@ The energy series contains operational metering data from Hohhot, China, sampled
         \includegraphics[width=\textwidth]{bikeshare_timeseries.png}
         \caption{Capital Bikeshare hourly usage from 31 May 2025 to 31 May 2026.}
     \end{subfigure}
-    \caption{Observed Hohhot energy consumption and Capital Bikeshare usage.}
+    \caption{Observed Ordos energy consumption and Capital Bikeshare usage.}
     \label{fig:real-series}
 \end{figure}
 
@@ -212,7 +212,7 @@ The energy series contains operational metering data from Hohhot, China, sampled
 \begin{table}[!htbp]
     \centering
     \begin{threeparttable}
-    \caption{Results for the Hohhot energy application, reporting empirical coverage, mean and median interval width, and MSIS. Widths are measured in $10^3$ kWh.}
+    \caption{Results for the Ordos energy application, reporting empirical coverage, mean and median interval width, and MSIS. Widths are measured in $10^3$ kWh.}
     \label{tab:energy-results}
     \scriptsize
     \input{tables/energy_results.tex}
@@ -225,7 +225,7 @@ The energy series contains operational metering data from Hohhot, China, sampled
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{energy_rolling_trajectories.png}
-    \caption{Hohhot energy results showing rolling coverage and rolling mean width under the four forecasting models. The horizontal dashed line indicates target coverage 0.9, and PID-Expert aggregation is highlighted in red.}
+    \caption{Ordos energy results showing rolling coverage and rolling mean width under the four forecasting models. The horizontal dashed line indicates target coverage 0.9, and PID-Expert aggregation is highlighted in red.}
     \label{fig:energy-rolling-trajectories}
 \end{figure}
 
