@@ -24,12 +24,10 @@ i.e., yearly series).
 
 
 \subsection{Simulations}
-\label{sec:simulations}
 
 In this subsection, we evaluate the proposed aggregation method using two simulated settings.
 
 \subsubsection{Nonlinear simulation}
-\label{sec:nonlinear-sim}
 
 
 The first experiment follows the nonlinear design in \citet{wang2024cpts},
@@ -85,7 +83,6 @@ The trajectories of the five experts with the highest peak weights are plotted i
 \end{figure}
 
 \subsubsection{Distribution-shift simulations}
-\label{sec:gibbs-sim}
 
 The second simulation uses the three data-generating mechanisms of \citet{gibbs2024} but evaluates symmetric intervals. Conditional on the mean path, the observations are independent with
 \begin{equation*}
@@ -177,12 +174,11 @@ We plot the rolling coverage and mean width of the jump-shift simulation in \Cre
 \FloatBarrier
 
 \subsection{Real-data applications}
-\label{sec:real-data}
 
 In this subsection, we use two real-world datasets to examine the proposed method. In order to test the performance under different forecasting models, three representative forecasters and one forecast combination model are reported. The naive forecast uses $\widehat y_{t|t-1}=y_{t-1}$; daily naive uses the observation one daily seasonal period earlier; EWMA trend combines an exponentially weighted local level and trend with a seasonal anchor. The average model combines 13 common forecasts listed in \Cref{app:forecast-models} with equal weights.
 
 
-\subsubsection{Energy consumption of Ordos}
+\subsubsection{Energy consumption in Ordos}
 
 The energy series contains operational metering data from Ordos, China, sampled every 15 minutes. We use 9600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with energy consumption in kWh as the response. The upper panel in \Cref{fig:real-series} displays the energy consumption over the period. The local and score-scale windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.128$. Widths are reported in $10^3$ kWh.
 
