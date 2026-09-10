@@ -77,7 +77,8 @@
 
 \begin{abstract}
 
-We consider the problem of constructing prediction intervals in an online setting where the distribution of the data may change over time. Previous studies of this problem concentrate on constructing intervals that satisfy coverage requirements but may fail to behave efficiently. Here, we propose a method that improves the efficiency of conformal prediction while preserving its coverage guarantee. We achieve this by adaptively aggregating multiple candidate thresholds through an online weighting scheme. The weights are updated from a width-miscoverage loss which balances the coverage goal and the efficiency requirement. Through empirical evaluations, including simulations and applications to data, we demonstrate that our method achieves coverage that closely aligns with the target while providing adaptive prediction intervals that effectively respond to varying conditions.
+We introduce PID-Expert aggregation, an online method that combines candidate thresholds from a fixed library of conformal proportional--integral--derivative controllers. Selecting one controller in advance is restrictive because the controller that provides the best coverage--width trade-off may change as the score distribution evolves. PID-Expert updates the aggregation weights using a coverage--efficiency loss and adjusts the penalty on miscoverage from realised aggregate errors. Theoretical analysis gives a deterministic bound on time-averaged aggregate miscoverage and, under a stability condition, a finite-horizon bound in expectation; empirical evaluation covers four simulation settings and eight real-data forecasting configurations. Relative to a single conformal PID controller, PID-Expert produces narrower mean intervals in all simulations and seven of the eight real-data configurations while keeping empirical coverage close to the nominal level, reducing reliance on a single controller specification.
+
 \end{abstract}
 
 \begin{keyword}
