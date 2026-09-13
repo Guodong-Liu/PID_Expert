@@ -19,7 +19,7 @@ For a probability measure $P$ on $\mathbb R\cup\{+\infty\}$, define
     Q_\tau(P):=\inf\left\{r\in\mathbb R:F_P(r)\ge\tau\right\},
 \end{equation*}
 where $F_P$ is the cumulative distribution function and $Q_\tau(P)$ is the $\tau$-quantile, with $\inf\varnothing=+\infty$. For a target miscoverage level $0<\alpha<1$, the conformal threshold is
-\begin{equation}
+\begin{equation*}
     q_{1-\alpha}
     =
     Q_{1-\alpha}\!\left(
@@ -28,8 +28,7 @@ where $F_P$ is the cumulative distribution function and $Q_\tau(P)$ is the $\tau
       +
       \frac{1}{n_{\mathrm{cal}}+1}\delta_{+\infty}
     \right),
-    \label{eq:split-quantile}
-\end{equation}
+\end{equation*}
 where $\delta_r$ denotes a unit point mass at $r$. The additional mass at $+\infty$ accounts for the unobserved test score and provides the finite-sample correction.
 
 For a new covariate vector $X_{n+1}$ with an unobserved response $Y_{n+1}$, the prediction interval at target coverage level $1-\alpha$ is
@@ -66,14 +65,13 @@ A nonnegative threshold $q_{t,1-\alpha}$, chosen before observing $y_t$, defines
      \widehat y_{t|t-1}+q_{t,1-\alpha}].
 \end{equation*}
 After observing $y_t$, we record the miscoverage indicator
-\begin{equation}
+\begin{equation*}
     err_t
     =
     \ind\{y_t\notin\widehat C_{t,1-\alpha}\}
     =
     \ind\{s_t>q_{t,1-\alpha}\}.
-    \label{eq:aggregate-error-setup}
-\end{equation}
+\end{equation*}
 
 For a fixed target miscoverage rate $0<\alpha<1$, the long-run calibration objective is
 \begin{equation*}
