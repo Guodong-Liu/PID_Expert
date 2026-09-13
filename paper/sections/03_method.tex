@@ -48,7 +48,12 @@ We assess each expert through a composite loss that makes the coverage--efficien
     =\frac{2q_t^{(m)}}{B_q}+\lambda_t err_t^{(m)}.
     \label{eq:binary-meta-loss}
 \end{equation}
-The width term favors narrower intervals. The fixed scale $B_q>0$ makes this term dimensionless, so its magnitude reflects interval width relative to the score scale. We set $B_q$ from an initial score quantile as specified in \Cref{eq:bq-scale}. The miscoverage term adds a penalty $\lambda_t$ whenever the expert's interval fails to cover the response. Thus, expert comparisons account for both interval width and realized miscoverage, so a covered expert may still have a larger total loss if its interval is sufficiently wide.
+The width term favors narrower intervals, while the miscoverage term penalizes miscoverage according to the current multiplier $\lambda_t$. The normalization scale $B_q>0$ is determined from an initial window of $L_0$ nonconformity scores,
+\begin{equation}
+    B_q=2Q_{1-\alpha}\!\left(\frac{1}{L_0}\sum_{t=1}^{L_0}\delta_{s_t}\right),
+    \label{eq:bq-scale}
+\end{equation}
+and is held fixed throughout the subsequent online evaluation. Thus, expert comparisons account for both interval width and realized miscoverage, so a covered expert may still have a larger total loss if its interval is sufficiently wide.
 
 The coverage multiplier $\lambda_t$ determines the strength of this penalty and is updated using the aggregate miscoverage indicator $err_t$:
 \begin{equation}
