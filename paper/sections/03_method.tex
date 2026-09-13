@@ -3,17 +3,16 @@
 
 \subsection{Overview}
 
-Our goal is to improve interval efficiency while maintaining the target level of coverage in an online environment. Because the score distribution may evolve over time, the threshold dynamics that provide a favorable coverage--efficiency trade-off can also change across regimes. We therefore maintain a diverse library of candidate PID experts and adaptively combine them through a weighting scheme according to both width and realized coverage feedback.
-
-At each time step, the experts generate $M$ candidate thresholds, which are then aggregated using the current weights to form the reported prediction interval. After the response is observed, the aggregate coverage error updates the coverage multiplier. The updated multiplier determines new expert-specific losses, which are used to update the weights for the next time step. \Cref{fig:pid-expert-framework} gives an overview of our algorithm.
+Our objective is to achieve a favorable coverage--efficiency trade-off under evolving data distributions by constructing narrow prediction intervals while maintaining coverage close to the target level. To this end, we propose \emph{PID-Expert aggregation}, an online method that adaptively combines candidate thresholds from a fixed library of PID controllers with heterogeneous parameter configurations. All experts share the same point forecasts and nonconformity-score sequence, but each evolves according to its own coverage-feedback history. The aggregation mechanism is designed to account jointly for coverage performance and interval efficiency when adapting the relative influence of the experts.
 
 \begin{figure}[!htbp]
     \centering
-    \includegraphics[width=0.9\textwidth]{pid_expert_framework_v4.png}
-    \caption{Workflow of PID-Expert aggregation. The expert layer generates candidate thresholds, the aggregation layer forms the reported interval using the current weights, and the online meta-update uses aggregate and expert-level coverage feedback to produce the next-round weights.}
-
-    \label{fig:pid-expert-framework}
+    \includegraphics[width=\textwidth]{pid_expert_framework_v5.pdf}
+    \caption{PID-Expert aggregation for sequential forecasting. Candidate thresholds form the prediction interval (left); aggregate and expert-level coverage feedback updates the penalty, weights, and PID states for the next round (right).}
+    \label{fig:framework}
 \end{figure}
+
+As illustrated in \Cref{fig:framework}, the method proceeds recursively through prediction and feedback-based updating. At each round, the candidate PID thresholds are combined using the current expert weights to form the reported prediction interval. Once the response is observed, aggregate coverage feedback adjusts the emphasis placed on miscoverage, while each expert's realized coverage and interval width inform the subsequent weight update. In parallel, each expert updates its own PID state using its individual coverage feedback. The resulting states and weights are then carried forward to the next round, allowing the ensemble to adapt its coverage--efficiency balance over time while preserving the distinct calibration dynamics of the individual experts.
 
 \subsection{Expert library}
 
