@@ -51,6 +51,16 @@
 \newtheorem{lemma}{Lemma}
 \newtheorem{remark}{Remark}
 \crefname{assumption}{Assumption}{Assumptions}
+\crefname{corollary}{Corollary}{Corollaries}
+\Crefname{corollary}{Corollary}{Corollaries}
+\crefformat{appendixref}{#2#1#3}
+\Crefformat{appendixref}{#2#1#3}
+\crefrangeformat{appendixref}{#3#1#4--#5#2#6}
+\Crefrangeformat{appendixref}{#3#1#4--#5#2#6}
+\crefmultiformat{appendixref}
+  {#2#1#3}{ and #2#1#3}{, #2#1#3}{, and #2#1#3}
+\Crefmultiformat{appendixref}
+  {#2#1#3}{ and #2#1#3}{, #2#1#3}{, and #2#1#3}
 
 \DeclareMathOperator{\logit}{logit}
 \newcommand{\ind}{\mathbf{1}}
@@ -101,9 +111,9 @@ Conformal prediction \sep Time series forecasting \sep Online learning \sep Expe
 \bibliographystyle{agsm}
 \bibliography{references}
 
+\clearpage
 \appendix
+\crefalias{section}{appendixref}
+\crefalias{subsection}{appendixref}
 \input{sections/appendix}
 \end{document}
-
-
-
