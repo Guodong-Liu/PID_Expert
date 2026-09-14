@@ -1,8 +1,6 @@
 \section{Proofs for the theoretical results}
 \label{app:theory-proofs}
 
-
-
 \subsection{Fixed-share auxiliary results}
 \label{app:fixed-share-lemmas}
 
@@ -13,11 +11,11 @@ Define the exponential normalizer
        w_t^{(m)}\exp\{-\xi\loss_t^{(m)}\}.
 \end{equation*}
 Then
-\[
+\begin{equation*}
     \widetilde w_{t+1}^{(m)}
     =
     \frac{w_t^{(m)}\exp\{-\xi\loss_t^{(m)}\}}{Z_t}.
-\]
+\end{equation*}
 
 \begin{lemma}[One-step exponential-weights inequality]
 \label{lem:normalizer-upper}
@@ -33,9 +31,9 @@ Under \Cref{ass:finite-meta-loss},
 For $x\ge0$, $\exp(-x)\le1-x+x^2$. Applying this inequality with
 $x=\xi\loss_t^{(m)}$, multiplying by $w_t^{(m)}$, and summing over
 $m$ gives
-\[
+\begin{equation*}
     Z_t\le1-\xi\bar\loss_t+\xi^2\bar v_t.
-\]
+\end{equation*}
 The right-hand side is positive because it is at least $Z_t>0$.
 Monotonicity of the logarithm and $\log(1+u)\le u$ yield
 \Cref{eq:normalizer-upper}.
@@ -58,7 +56,8 @@ $w_{t+1}^{(m)}\ge\sigma/M$.
 
 \begin{lemma}[Local comparison with a fixed expert]
 \label{lem:normalizer-lower}
-For every interval $\mathcal I=[r,s]$ and every expert $m$,
+% For every interval $\mathcal I=[r,s]$ and every expert $m$,
+Under \Cref{ass:finite-meta-loss}, for every interval $\mathcal I=[r,s]$ and every expert $m$,
 \begin{equation}
     \sum_{t=r}^s\log Z_t
     \ge
@@ -78,18 +77,18 @@ The fixed-share update satisfies
       \frac{w_t^{(m)}\exp\{-\xi\loss_t^{(m)}\}}{Z_t}.
 \end{align*}
 Consequently,
-\[
+\begin{equation*}
     Z_t\ge(1-\sigma)
     \frac{w_t^{(m)}}{w_{t+1}^{(m)}}
     \exp\{-\xi\loss_t^{(m)}\}.
-\]
+\end{equation*}
 Multiplying from $t=r$ to $s$ telescopes the weight ratios and gives
-\[
+\begin{equation*}
     \prod_{t=r}^s Z_t
     \ge(1-\sigma)^L
        \frac{w_r^{(m)}}{w_{s+1}^{(m)}}
        \exp\!\left\{-\xi\sum_{t=r}^s\loss_t^{(m)}\right\}.
-\]
+\end{equation*}
 Because $w_{s+1}^{(m)}\le1$ and, by
 \Cref{lem:fixed-share-floor}, $w_r^{(m)}\ge\sigma/M$, taking logarithms
 proves \Cref{eq:normalizer-lower}.
@@ -101,13 +100,13 @@ proves \Cref{eq:normalizer-lower}.
 \begin{proof}[Proof of \Cref{thm:local-fixed-expert-regret}]
 Summing \Cref{eq:normalizer-upper} over $\mathcal I$ and combining it with
 \Cref{eq:normalizer-lower} yields
-\[
+\begin{equation*}
     \log\frac{\sigma}{M}+L\log(1-\sigma)
     -\xi\sum_{t=r}^s\loss_t^{(m)}
     \le
     -\xi\sum_{t=r}^s\bar\loss_t
     +\xi^2\sum_{t=r}^s\bar v_t.
-\]
+\end{equation*}
 Rearranging and dividing by $\xi$ proves
 \Cref{eq:local-regret-exact}. Since
 $-\log(1-\sigma)\le2\sigma$ for $0<\sigma\le1/2$,
@@ -128,57 +127,56 @@ $g'(\sigma)=-1/\sigma+2L$ vanishes at $\sigma=1/(2L)$.
 For $L\ge1$, this value satisfies $0<\sigma\le1/2$.
 \end{proof}
 
-\begin{proof}[Proof of \Cref{cor:xi-rule}]
-After substituting $\sigma=1/(2L)$, the $\xi$-dependent bound is
-\[
+\paragraph{Reference learning-rate calculation.}
+After substituting $\sigma=1/(2L)$ into \Cref{eq:local-regret-simplified}, hold $S_\mathcal I>0$ fixed and consider the sum
+\begin{equation*}
     \xi S_\mathcal I+\frac{\log(2ML)+1}{\xi}.
-\]
-This strictly convex function has derivative
-$S_\mathcal I-\{\log(2ML)+1\}/\xi^2$, which vanishes at
-\Cref{eq:xi-realized-optimum}.
-\end{proof}
+\end{equation*}
+As a function of $\xi>0$ with $S_\mathcal I$ fixed, its first and second derivatives are
+\begin{equation*}
+    S_\mathcal I-\frac{\log(2ML)+1}{\xi^2},
+    \qquad
+    \frac{2\{\log(2ML)+1\}}{\xi^3}>0,
+\end{equation*}
+respectively. Its unique minimum occurs at \Cref{eq:xi-realized-optimum}. This calculation does not account for the dependence of $S_\mathcal I$ on the learning rate in an actual run and therefore establishes only the stated reference scale.
 
 \subsection{An idealized reference-distribution derivation of the second-moment scale}
 \label{app:reference-v-derivation}
 
-To obtain a fully prespecified scale for the binary meta-loss, let \(S\) be a
-generic score with continuous distribution function \(F\), density \(f\), and
-\((1-\alpha)\)-quantile \(Q=F^{-1}(1-\alpha)\). Consider the population
-width--validity problem
+To motivate a prespecified second-moment scale for the coverage--efficiency loss, we consider an idealized population reference problem. Let $S\ge0$ have a continuous distribution function $F$ and density $f$, with $(1-\alpha)$-quantile $0<Q=F^{-1}(1-\alpha)<\infty$. Assume that $F$ is differentiable at $Q$, with derivative $f(Q)>0$. Consider the population width minimization problem
 \begin{equation*}
     \min_{q\ge0}\frac{2q}{B_q}
     \quad\text{subject to}\quad
     \Pr(S>q)\le\alpha.
 \end{equation*}
-At the calibrated solution \(q=Q\), with the ideal normalization \(B_q=2Q\),
+At the calibrated solution $q=Q$, with the ideal normalization $B_q=2Q$,
 the normalized width equals one. The Lagrangian is
 \begin{equation*}
     \mathcal L(q,\lambda)
     =\frac{2q}{B_q}
       +\lambda\{\Pr(S>q)-\alpha\}.
 \end{equation*}
-If \(f(Q)>0\), stationarity at \(Q\) gives
+Since $Q>0$, stationarity with respect to $q$ at $Q$ gives
 \begin{equation*}
     \lambda^\star
     =\frac{2}{B_q f(Q)}
     =\frac{1}{Qf(Q)}.
 \end{equation*}
-We use the standardized reference score \(U=S/Q\) and take
-\(U\sim\operatorname{Unif}(0,1/(1-\alpha))\). This reference law satisfies
-\(\Pr(U\le1)=1-\alpha\) and has \(f_U(1)=1-\alpha\), so
+We use the standardized reference score $U=S/Q$ and take
+$U\sim\operatorname{Unif}(0,1/(1-\alpha))$. This reference law satisfies
+$\Pr(U\le1)=1-\alpha$ and has $f_U(1)=1-\alpha$, so
 \begin{equation*}
     \lambda^\star=\frac{1}{f_U(1)}
     =\frac{1}{1-\alpha}.
 \end{equation*}
 
-The implementation first absorbs the current aggregate error into the
-multiplier and then evaluates the expert loss. Around the calibrated reference
-state, a non-miss therefore has reference loss \(1\), whereas a miss has
-reference loss
+The multiplier $\lambda^\star$ belongs to this population reference problem; it is not asserted to be a limit of the online multiplier. For a one-step reference calculation, set every expert threshold, and hence the aggregate threshold, equal to $Q$, and set the multiplier before the update equal to $\lambda^\star$. All expert miscoverage indicators then coincide with the aggregate indicator, with miscoverage probability $\alpha$.
+
+As in \Cref{eq:lambda-update-main,eq:binary-meta-loss}, the current aggregate error updates the multiplier before the expert loss is evaluated. With $B_q=2Q$, a covered observation therefore has loss $1$, while a miscovered observation has loss
 \begin{equation*}
     1+\lambda^\star+\nu(1-\alpha).
 \end{equation*}
-Since these events have probabilities \(1-\alpha\) and \(\alpha\),
+Since these events have probabilities $1-\alpha$ and $\alpha$,
 respectively, the resulting reference second moment is
 \begin{equation*}
     V_{\mathrm{ref}}
@@ -187,8 +185,7 @@ respectively, the resulting reference second moment is
        1+\frac{1}{1-\alpha}+\nu(1-\alpha)
      \right]^2.
 \end{equation*}
-For the experiments, \(\alpha=0.1\) and \(\nu=0.02\), yielding
-\(V_{\mathrm{ref}}=1.3533\).
+For the experiments, $\alpha=0.1$ and $\nu=0.02$, yielding $V_{\mathrm{ref}}\approx1.3533$; we use the rounded value as $V$ in \Cref{eq:aggregation-rules}. This is the second moment at the specified reference state, not a stationary second moment of the online algorithm. The calculation supplies a tuning scale without asserting that it estimates or bounds the realized $V_\mathcal I$.
 
 \subsection{Proof of stochastic multiplier sublinearity}
 \label{app:multiplier-stability-proof}
@@ -208,29 +205,29 @@ Because $[x]_+^2\le x^2$, the multiplier update satisfies
 Since $err_t\in\{0,1\}$ and $0<\alpha<1$, we have
 $(err_t-\alpha)^2\le1$. Conditional on $\mathcal F_{t-1}$, consider two
 cases. If $\lambda_{t-1}<\Lambda$, then
-\[
+\begin{equation*}
     2\nu\lambda_{t-1}
     \E[err_t-\alpha\mid\mathcal F_{t-1}]
     \le 2\nu\Lambda(1-\alpha).
-\]
+\end{equation*}
 If $\lambda_{t-1}\ge\Lambda$, then
 \Cref{eq:high-multiplier-drift} gives
-\[
+\begin{equation*}
     2\nu\lambda_{t-1}
     \E[err_t-\alpha\mid\mathcal F_{t-1}]
     \le -2\nu\delta\lambda_{t-1}
     \le0.
-\]
+\end{equation*}
 Therefore, in both cases,
 \begin{equation*}
     \E[\lambda_t^2\mid\mathcal F_{t-1}]
     \le\lambda_{t-1}^2+C_\lambda.
 \end{equation*}
 Taking expectations and iterating from $t=1$ to $T$ yields
-\[
+\begin{equation*}
     \E[\lambda_T^2]
     \le\lambda_0^2+C_\lambda T.
-\]
+\end{equation*}
 Dividing by $T^2$ proves
 \Cref{eq:lambda-l2-sublinear}. Mean-square convergence implies convergence in
 probability.
@@ -241,10 +238,10 @@ probability.
 
 \begin{proof}[Proof of \Cref{prop:lambda-certificate}]
 Projection onto the nonnegative half-line implies
-\[
+\begin{equation*}
     \lambda_t
     \ge\lambda_{t-1}+\nu(err_t-\alpha).
-\]
+\end{equation*}
 Hence
 $err_t-\alpha\le(\lambda_t-\lambda_{t-1})/\nu$.
 Summing from $t=1$ to $T$ telescopes and gives
@@ -299,10 +296,10 @@ numerical saturation constant.
 
 For the nonlinear experiment, the reference evaluation horizon is
 $T_{\mathrm{ref}}=1000$. Therefore,
-\[
+\begin{equation*}
     C_{\mathrm{sat}}^\star(1000)
     =0.5444596\ldots.
-\]
+\end{equation*}
 The experiment uses $M=7^3=343$ experts:
 \begin{align*}
     \eta
@@ -329,10 +326,10 @@ rounded value of the reference rule in
 
 The stationary, smooth-shift, and jump-shift simulations use
 $T_{\mathrm{ref}}=6000$, for which
-\[
+\begin{equation*}
     C_{\mathrm{sat}}^\star(6000)
     =0.5634410\ldots.
-\]
+\end{equation*}
 The PID-Expert library again contains $M=343$ candidates:
 \begin{align*}
     \eta

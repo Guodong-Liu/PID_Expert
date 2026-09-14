@@ -48,12 +48,12 @@ We assess each expert through a composite loss that makes the coverage--efficien
     =\frac{2q_t^{(m)}}{B_q}+\lambda_t err_t^{(m)}.
     \label{eq:binary-meta-loss}
 \end{equation}
-The width term favors narrower intervals, while the miscoverage term penalizes miscoverage according to the current multiplier $\lambda_t$. The normalization scale $B_q>0$ is determined from an initial window of $L_0$ nonconformity scores,
+The width term favors narrower intervals, while the miscoverage term penalizes miscoverage according to the current multiplier $\lambda_t$. We use an initial window of $L_0$ nonconformity scores for warm-up before online evaluation and set the nominal normalization scale to
 \begin{equation}
     B_q=2Q_{1-\alpha}\!\left(\frac{1}{L_0}\sum_{t=1}^{L_0}\delta_{s_t}\right),
     \label{eq:bq-scale}
 \end{equation}
-and is held fixed throughout the subsequent online evaluation. Thus, expert comparisons account for both interval width and realized miscoverage, so a covered expert may still have a larger total loss if its interval is sufficiently wide.
+with a positive lower bound applied in the implementation. The resulting $B_q>0$ is held fixed throughout online evaluation. Thus, expert comparisons account for both interval width and realized miscoverage, so a covered expert may still have a larger total loss if its interval is sufficiently wide.
 
 The coverage multiplier $\lambda_t$ determines the strength of this penalty and is updated using the aggregate miscoverage indicator $err_t$:
 \begin{equation}
@@ -80,7 +80,7 @@ A pure exponential update may drive an expert's weight close to zero after a pro
     =(1-\sigma)\widetilde w_{t+1}^{(m)}+\frac{\sigma}{M},
     \label{eq:fixed-share-weight-update}
 \end{equation}
-where $0 \leq\sigma\leq 1$\todo{Should this range match the assumption in \Cref{sec:parameter}?} is the share parameter. This update retains a fraction $1-\sigma$ of the loss-based allocation while redistributing the remaining mass uniformly across the expert library.
+where $0\le\sigma\le1$\todo{Should this range match the assumption in \Cref{sec:parameter}?} is the share parameter. This update retains a fraction $1-\sigma$ of the loss-based allocation while redistributing the remaining mass uniformly across the expert library.
 
 The resulting weights are then used to aggregate the experts' candidate thresholds at the next time step,
 \begin{equation*}
