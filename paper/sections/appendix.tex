@@ -202,9 +202,14 @@ Because $[x]_+^2\le x^2$, the multiplier update satisfies
     +2\nu\lambda_{t-1}(err_t-\alpha)
     +\nu^2(err_t-\alpha)^2.
 \end{align*}
-Since $err_t\in\{0,1\}$ and $0<\alpha<1$, we have
-$(err_t-\alpha)^2\le1$. Conditional on $\mathcal F_{t-1}$, consider two
-cases. If $\lambda_{t-1}<\Lambda$, then
+Since $err_t\in\{0,1\}$ and $0<\alpha<1$, we have $(err_t-\alpha)^2\le1$. Using the $\mathcal F_{t-1}$-measurability of $\lambda_{t-1}$ gives
+\begin{equation*}
+    \E[\lambda_t^2\mid\mathcal F_{t-1}]
+    \le \lambda_{t-1}^2
+    +2\nu\lambda_{t-1}\E[err_t-\alpha\mid\mathcal F_{t-1}]
+    +\nu^2.
+\end{equation*}
+We bound the conditional drift term in two cases. If $\lambda_{t-1}<\Lambda$, then
 \begin{equation*}
     2\nu\lambda_{t-1}
     \E[err_t-\alpha\mid\mathcal F_{t-1}]
@@ -231,6 +236,24 @@ Taking expectations and iterating from $t=1$ to $T$ yields
 Dividing by $T^2$ proves
 \Cref{eq:lambda-l2-sublinear}. Mean-square convergence implies convergence in
 probability.
+
+To establish almost-sure sublinearity, apply Markov's inequality along the subsequence $T=k^2$. For every $\varepsilon>0$,
+\begin{equation*}
+    \sum_{k=1}^{\infty}
+    \Pr\!\left(\frac{\lambda_{k^2}}{k^2}>\varepsilon\right)
+    \le \frac{1}{\varepsilon^2}
+    \sum_{k=1}^{\infty}
+    \left(\frac{\lambda_0^2}{k^4}+\frac{C_\lambda}{k^2}\right)
+    <\infty.
+\end{equation*}
+The first Borel--Cantelli lemma, applied to $\varepsilon=1/j$ for positive integers $j$, yields $\lambda_{k^2}/k^2\to0$ almost surely. The multiplier update also gives $|\lambda_t-\lambda_{t-1}|\le\nu$. Hence, for $k^2\le T<(k+1)^2$,
+\begin{equation*}
+    0\le\frac{\lambda_T}{T}
+    \le\frac{\lambda_{k^2}+\nu(2k+1)}{k^2}
+    \longrightarrow0
+    \qquad\text{almost surely}.
+\end{equation*}
+This proves the almost-sure conclusion stated after the proposition.
 \end{proof}
 
 \subsection{Proof of the multiplier certificate and expected miscoverage}
@@ -244,9 +267,7 @@ Projection onto the nonnegative half-line implies
 \end{equation*}
 Hence
 $err_t-\alpha\le(\lambda_t-\lambda_{t-1})/\nu$.
-Summing from $t=1$ to $T$ telescopes and gives
-\Cref{eq:lambda-bound}. Dividing the remainder by $T$ proves
-\Cref{eq:lambda-asymptotic-upper} when $\lambda_T/T\to0$.
+Summing from $t=1$ to $T$ telescopes and gives \Cref{eq:lambda-bound}. Taking the upper limit along any realized path for which $\lambda_T/T\to0$ proves \Cref{eq:lambda-asymptotic-upper}.
 \end{proof}
 
 \begin{proof}[Proof of \Cref{cor:expected-miscoverage}]

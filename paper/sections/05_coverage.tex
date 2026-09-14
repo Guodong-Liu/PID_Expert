@@ -1,26 +1,25 @@
 \section{Coverage guarantee}
 \label{sec:coverage}
 
-In this section, we outline the main coverage guarantees of PID-Expert aggregation. The proof is based on the update rule for the multiplier $\lambda_t$. All proofs are deferred to the appendix.
+In this section, we establish the main coverage guarantees for PID-Expert aggregation. The analysis is driven by the update rule for the coverage multiplier $\lambda_t$. All proofs are provided in the appendix.
 
 \subsection{Multiplier stability}
 
-Let $\mathcal F_{t-1}$ denote the information available before the response at time $t$ is observed. The following condition ensures that a sufficiently large validity penalty induces negative drift in the multiplier.
+Let $\mathcal F_{t-1}$ denote the information available before the response at time $t$ is observed, so that $q_t$ and $\lambda_{t-1}$ are $\mathcal F_{t-1}$-measurable. We impose the following condition to ensure negative drift when the coverage multiplier becomes sufficiently large.
 
 \begin{assumption}[High-multiplier negative drift]
 \label{ass:high-multiplier-drift}
-There exist constants $\Lambda<\infty$ and $\delta>0$ such that
+There exist constants $\nu\alpha\le\Lambda<\infty$ and $0<\delta\le\alpha$ such that, almost surely for every $t\ge1$,
 \begin{equation}
     \E\!\left[err_t-\alpha\mid\mathcal F_{t-1}\right]
     \le -\delta
     \qquad\text{whenever }\lambda_{t-1}\ge\Lambda.
     \label{eq:high-multiplier-drift}
 \end{equation}
-Moreover, $\lambda_0<\infty$ and the multiplier follows
-\Cref{eq:lambda-update-main}.
+Moreover, the multiplier evolves according to the recursion in \Cref{eq:lambda-update-main} from a fixed finite initial value $\lambda_0\ge0$. The algorithm uses $\lambda_0=0$.
 \end{assumption}
 
-This assumption says that, once the validity penalty is sufficiently large, the weighted expert system produces a conditionally conservative aggregate interval on average. For a library that includes enough experts, a larger $\lambda_t$ assigns more weight to experts whose intervals cover the response, making this assumption reasonable.
+This assumption requires the conditional aggregate miscoverage probability to be at most $\alpha-\delta$ whenever $\lambda_{t-1}\ge\Lambda$. Since $\Lambda\ge\nu\alpha$, the projection is inactive in this region, which implies $\E[\lambda_t-\lambda_{t-1}\mid\mathcal F_{t-1}]\le-\nu\delta$. The restriction on $\Lambda$ entails no loss of generality, since any finite threshold above which the condition holds can be increased to at least $\nu\alpha$. A larger multiplier places greater emphasis on miscoverage in the expert losses and thereby influences subsequent weights. This feedback provides intuition for the assumption but does not guarantee it, as its validity depends on the expert library, controller dynamics, and underlying data-generating process.
 
 \begin{proposition}[Mean-square sublinearity of the multiplier]
 \label{prop:multiplier-mean-square}
@@ -44,8 +43,12 @@ Consequently,
 \end{equation}
 \end{proposition}
 
+Thus, $\lambda_T/T\to0$ in $L^2$ and hence in probability. Together with the bounded increments of the multiplier recursion, the second-moment bound also yields $\lambda_T/T\to0$ almost surely; see \Cref{app:multiplier-stability-proof}.
+
+
 \subsection{Pathwise aggregate miscoverage}
-The multiplier update process yields a deterministic inequality for the aggregate errors actually produced by the method.
+
+The multiplier update process also yields a deterministic inequality for the aggregate errors actually produced by the method. This inequality does not require \Cref{ass:high-multiplier-drift}.
 
 \begin{proposition}[Pathwise upper bound on aggregate miscoverage]
 \label{prop:lambda-certificate}
@@ -57,7 +60,7 @@ For every $T\ge1$,
     \frac{\lambda_T-\lambda_0}{\nu T}.
     \label{eq:lambda-bound}
 \end{equation}
-Consequently, if $\lambda_T=o(T)$, then
+Consequently, along any realized path for which $\lambda_T=o(T)$,
 \begin{equation}
     \limsup_{T\to\infty}
     \frac{1}{T}\sum_{t=1}^T err_t
@@ -66,8 +69,7 @@ Consequently, if $\lambda_T=o(T)$, then
 \end{equation}
 \end{proposition}
 
-Combining the pathwise certificate with the preceding second-moment bound gives
-the following finite-horizon guarantee in expectation.
+Combining the pathwise certificate with the preceding second-moment bound yields the following nonasymptotic guarantee for expected average miscoverage.
 
 \begin{corollary}[Expected aggregate miscoverage]
 \label{cor:expected-miscoverage}
@@ -85,10 +87,12 @@ Under \Cref{ass:high-multiplier-drift},
 \end{align}
 \end{corollary}
 
+Under the same assumption, the almost-sure sublinearity of the multiplier further implies that \Cref{eq:lambda-asymptotic-upper} holds almost surely. These results control time-averaged miscoverage and do not imply coverage at each individual prediction round or convergence exactly to the nominal level.
+
+
 \subsection{Role of the aggregation components}
 
-The coverage proposition starts from the realized aggregate error after the
-threshold has already been formed. The complete dependence chain is
+The pathwise coverage result is obtained from the realized aggregate error after the reported threshold has been formed. The corresponding feedback pathway can be summarized as
 \begin{equation*}
     (\{\theta_m\},B_q,\xi,\sigma,\nu)
     \longrightarrow
@@ -98,6 +102,7 @@ threshold has already been formed. The complete dependence chain is
     \longrightarrow\lambda_t
     \longrightarrow\{\loss_t^{(m)},w_{t+1}^{(m)}\}_{m=1}^M.
 \end{equation*}
-The quantities $\{\theta_m\}$, $B_q$, $\xi$, and $\sigma$ do not appear in \Cref{eq:lambda-bound} because its proof begins at the final scalar update. The weight mechanism, the meta-loss, and the expert library remain behaviorally important because they change $q_t$, $err_t$, and the growth of $\lambda_t$.
-Under \Cref{ass:high-multiplier-drift}, this indirect influence is summarized by the stability constants $\Lambda$ and $\delta$.
-\Cref{prop:lambda-certificate} would remain algebraically true for any predictable rule that generates $q_t$ and then applies the same multiplier update.
+The quantities $\{\theta_m\}$, $B_q$, $\xi$, and $\sigma$ do not appear explicitly in \Cref{eq:lambda-bound} because the pathwise bound follows directly from the scalar multiplier update. They nevertheless remain behaviorally important because, through the expert thresholds and weights, they affect $q_t$, the realized miscoverage sequence, and the evolution of $\lambda_t$. These components therefore influence whether \Cref{ass:high-multiplier-drift} holds and, when it does, the admissible values of the stability constants $\Lambda$ and $\delta$.
+
+More generally, \Cref{prop:lambda-certificate} remains algebraically valid for any predictable rule that generates $q_t$ and subsequently applies the same multiplier update. The expected and almost-sure asymptotic guarantees additionally rely on the high-multiplier negative-drift condition in \Cref{ass:high-multiplier-drift}.
+
