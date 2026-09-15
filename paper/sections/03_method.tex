@@ -3,7 +3,7 @@
 
 \subsection{Overview}
 
-Our objective is to achieve a favorable coverage--efficiency trade-off under evolving data distributions by constructing narrow prediction intervals while maintaining coverage close to the target level. To this end, we propose \emph{PID-Expert aggregation}, an online method that adaptively combines candidate thresholds from a fixed library of PID controllers with heterogeneous parameter configurations. All experts share the same point forecasts and nonconformity-score sequence, but each evolves according to its own coverage-feedback history. The aggregation mechanism is designed to account jointly for coverage performance and interval efficiency when adapting the relative influence of the experts.
+Our objective is to achieve a favorable coverage--efficiency trade-off under evolving data distributions by constructing narrow prediction intervals while maintaining coverage close to the target level. To this end, we propose \emph{PID-Expert aggregation}, an online method that adaptively combines candidate thresholds from a fixed library of PID controllers with heterogeneous parameter configurations. All experts share the same point forecasts and sequence of nonconformity scores, but each evolves according to its own history of coverage feedback. The aggregation mechanism is designed to account jointly for coverage performance and interval efficiency when adapting the relative influence of the experts.
 
 \begin{figure}[!htbp]
     \centering
@@ -12,7 +12,7 @@ Our objective is to achieve a favorable coverage--efficiency trade-off under evo
     \label{fig:framework}
 \end{figure}
 
-As illustrated in \Cref{fig:framework}, the method proceeds recursively through prediction and feedback-based updating. At each round, the candidate PID thresholds are combined using the current expert weights to form the reported prediction interval. Once the response is observed, aggregate coverage feedback adjusts the emphasis placed on miscoverage, while each expert's realized coverage and interval width inform the subsequent weight update. In parallel, each expert updates its own PID state using its individual coverage feedback. The resulting states and weights are then carried forward to the next round, allowing the ensemble to adapt its coverage--efficiency balance over time while preserving the distinct calibration dynamics of the individual experts.
+As illustrated in \Cref{fig:framework}, the method proceeds recursively through prediction and updating based on feedback. At each round, the candidate PID thresholds are combined using the current expert weights to form the reported prediction interval. Once the response is observed, aggregate coverage feedback adjusts the emphasis placed on miscoverage, while each expert's realized coverage and interval width inform the subsequent weight update. In parallel, each expert updates its own PID state using its individual coverage feedback. The resulting states and weights are then carried forward to the next round, allowing the ensemble to adapt its coverage--efficiency balance over time while preserving the distinct calibration dynamics of the individual experts.
 
 \subsection{Expert library}
 
@@ -21,7 +21,7 @@ We construct a fixed library of PID controllers with heterogeneous configuration
     \theta_m=(\eta_m,K_{I,m},C_{\mathrm{sat},m}),
     \qquad m=1,\ldots,M.
 \end{equation*}
-All experts share the same point forecast, nonconformity-score sequence, predictable score range $R_t$, and scorecaster contribution. Each expert maintains its own proportional state $q_t^{P,(m)}$, cumulative coverage error $I_t^{(m)}$, and candidate threshold $q_t^{(m)}$.
+All experts share the same point forecast, sequence of nonconformity scores, predictable score range $R_t$, and scorecaster contribution. Each expert maintains its own proportional state $q_t^{P,(m)}$, cumulative coverage error $I_t^{(m)}$, and candidate threshold $q_t^{(m)}$.
 
 After observing the response, we compute each expert's miscoverage indicator
 \begin{equation*}
@@ -48,7 +48,7 @@ We assess each expert through a composite loss that makes the coverage--efficien
     =\frac{2q_t^{(m)}}{B_q}+\lambda_t err_t^{(m)}.
     \label{eq:binary-meta-loss}
 \end{equation}
-The width term favors narrower intervals, while the miscoverage term penalizes miscoverage according to the current multiplier $\lambda_t$. We use an initial window of $L_0$ nonconformity scores for warm-up before online evaluation and set the nominal normalization scale to
+The width term favors narrower intervals, while the miscoverage term penalizes miscoverage according to the current multiplier $\lambda_t$. We use an initial window of $L_0$ nonconformity scores during an initial period before online evaluation and set the nominal normalization scale to
 \begin{equation}
     B_q=2Q_{1-\alpha}\!\left(\frac{1}{L_0}\sum_{t=1}^{L_0}\delta_{s_t}\right),
     \label{eq:bq-scale}
@@ -80,7 +80,7 @@ A pure exponential update may drive an expert's weight close to zero after a pro
     =(1-\sigma)\widetilde w_{t+1}^{(m)}+\frac{\sigma}{M},
     \label{eq:fixed-share-weight-update}
 \end{equation}
-where $0\le\sigma\le1$\todo{Should this range match the assumption in \Cref{sec:parameter}?} is the share parameter. This update retains a fraction $1-\sigma$ of the loss-based allocation while redistributing the remaining mass uniformly across the expert library.
+where $0\le\sigma\le1$\todo{Should this range match the assumption in \Cref{sec:parameter}?} is the share parameter. This update retains a fraction $1-\sigma$ of the allocation determined by the losses while redistributing the remaining mass uniformly across the expert library.
 
 The resulting weights are then used to aggregate the experts' candidate thresholds at the next time step,
 \begin{equation*}
@@ -88,7 +88,7 @@ The resulting weights are then used to aggregate the experts' candidate threshol
 \end{equation*}
 yielding the prediction interval, $[\widehat y_{t+1|t}-q_{t+1},\widehat y_{t+1|t}+q_{t+1}]$.
 
-\Cref{alg:pid-expert} summarizes the procedure. Conditional on the point forecast and shared score information, the per-round computational and storage costs are both $O(M)$, assuming fixed-dimensional controller states. Expert-specific loss and PID updates can be performed in parallel.
+\Cref{alg:pid-expert} summarizes the procedure. Conditional on the point forecast and shared score information, the computational and storage costs at each round are both $O(M)$, assuming that the controller states have fixed dimension. The loss and PID updates for individual experts can be performed in parallel.
 
 \begin{algorithm}[h]
 \caption{PID-Expert aggregation}

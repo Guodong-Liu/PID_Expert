@@ -115,14 +115,14 @@ In the deterministic variant used here, the aggregated adaptive level is
     =
     \sum_{i=1}^M w_t^{(i)}\alpha_t^{(i)},
 \end{equation*}
-and the reported prediction set is $\widehat C_{t,1-\bar\alpha_t}$, where $w_t^{(i)}$ denotes the normalized weight of expert $i$. The weights are updated using pinball-loss feedback based on the realized critical miscoverage level, allowing the relative influence of different step sizes to adapt over time.
+and the reported prediction set is $\widehat C_{t,1-\bar\alpha_t}$, where $w_t^{(i)}$ denotes the normalized weight of expert $i$. The weights are updated using feedback from the pinball loss based on the realized critical miscoverage level, allowing the relative influence of different step sizes to adapt over time.
 
 
 \subsection{Conformal PID control}
 
-Instead of updating the adaptive miscoverage level $\alpha_t$ as in ACI, Conformal PID operates directly on the score threshold \citep{angelopoulos2023pid,wang2024cpts}. It casts online calibration as a feedback-control problem that combines threshold tracking, accumulated coverage errors, and prospective information about future nonconformity scores. This score-scale formulation avoids the full or empty prediction sets that can arise in ACI when the adaptive level moves outside $[0,1]$, while allowing accumulated coverage deviations and predictable changes in the score process to enter the threshold update directly. ACI can also be viewed as a special case within the broader feedback-control perspective underlying Conformal PID. In what follows, we introduce the Conformal PID formulation and suppress $\alpha$ from the threshold notation for simplicity.
+Instead of updating the adaptive miscoverage level $\alpha_t$ as in ACI, Conformal PID operates directly on the score threshold \citep{angelopoulos2023pid,wang2024cpts}. It casts online calibration as a feedback control problem that combines threshold tracking, accumulated coverage errors, and prospective information about future nonconformity scores. This score-scale formulation avoids the full or empty prediction sets that can arise in ACI when the adaptive level moves outside $[0,1]$, while allowing accumulated coverage deviations and predictable changes in the score process to enter the threshold update directly. ACI can also be viewed as a special case within the broader feedback-control perspective underlying Conformal PID. In what follows, we introduce the Conformal PID formulation and suppress $\alpha$ from the threshold notation for simplicity.
 
-For the symmetric prediction intervals considered here, we adopt a nonnegative-threshold formulation and write $q_t=q_{t,1-\alpha}$ for the threshold at the fixed target miscoverage level $\alpha$. After observing the score at time $t$, the controller updates
+For the symmetric prediction intervals considered here, we adopt a formulation with nonnegative thresholds and write $q_t=q_{t,1-\alpha}$ for the threshold at the fixed target miscoverage level $\alpha$. After observing the score at time $t$, the controller updates
 \begin{equation}
     q_{t+1}
     =
@@ -180,7 +180,7 @@ Different controller configurations can generate markedly different adjustment d
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.7\textwidth]{schematic_plot.pdf}
-\caption{Schematic illustration of coverage and interval-width dynamics under different PID controller configurations following a regime change. The top panel shows rolling coverage relative to the target level, while the bottom panel shows the corresponding interval widths. The trajectories are illustrative rather than empirical results.}
+\caption{Schematic illustration of coverage and interval width dynamics under different PID controller configurations following a regime change. The top panel shows rolling coverage relative to the target level, while the bottom panel shows the corresponding interval widths. The trajectories are illustrative rather than empirical results.}
 \label{schematic}
 \end{figure}
 \FloatBarrier
