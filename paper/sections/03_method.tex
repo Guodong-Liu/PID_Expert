@@ -3,7 +3,7 @@
 
 \subsection{Overview}
 
-Our objective is to achieve a favorable coverage--efficiency trade-off under evolving data distributions by constructing narrow prediction intervals while maintaining coverage close to the target level. To this end, we propose \emph{PID-Expert aggregation}, an online method that adaptively combines candidate thresholds from a fixed library of PID controllers with heterogeneous parameter configurations. All experts share the same point forecasts and sequence of nonconformity scores, but each evolves according to its own history of coverage feedback. The aggregation mechanism is designed to account jointly for coverage performance and interval efficiency when adapting the relative influence of the experts.
+Our objective is to achieve a favorable coverage--efficiency tradeoff under evolving data distributions by constructing narrow prediction intervals while maintaining coverage close to the target level. To this end, we propose \emph{PID-Expert aggregation}, an online method that adaptively combines candidate thresholds from a fixed library of PID controllers with heterogeneous parameter configurations. All experts share the same point forecasts and sequence of nonconformity scores, but each evolves according to its own history of coverage feedback. The aggregation mechanism is designed to account jointly for coverage performance and interval efficiency when adapting the relative influence of the experts.
 
 \begin{figure}[!htbp]
     \centering
@@ -42,7 +42,7 @@ Thus, the experts retain distinct threshold trajectories driven by their own cov
 
 \subsection{Coverage--efficiency loss and online aggregation}
 
-We assess each expert through a composite loss that makes the coverage--efficiency trade-off explicit. After observing the response at round $t$, expert $m$ receives the loss
+We assess each expert through a composite loss that makes the coverage--efficiency tradeoff explicit. After observing the response at round $t$, expert $m$ receives the loss
 \begin{equation}
     \loss_t^{(m)}
     =\frac{2q_t^{(m)}}{B_q}+\lambda_t err_t^{(m)}.
