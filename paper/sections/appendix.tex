@@ -56,7 +56,6 @@ $w_{t+1}^{(m)}\ge\sigma/M$.
 
 \begin{lemma}[Local comparison with a fixed expert]
 \label{lem:normalizer-lower}
-% For every interval $\mathcal I=[r,s]$ and every expert $m$,
 Under \Cref{ass:finite-meta-loss}, for every interval $\mathcal I=[r,s]$ and every expert $m$,
 \begin{equation}
     \sum_{t=r}^s\log Z_t
@@ -291,8 +290,7 @@ Substituting \Cref{eq:lambda-second-moment-bound} proves
 
 \subsection{Reference saturation constant}
 
-Following the finite-horizon logarithmic saturation rule used for
-Conformal PID, define
+We construct the PID expert libraries around the reference Conformal PID configuration. The reference saturation constant is determined by the logarithmic rule
 \begin{equation}
     C_{\mathrm{sat}}^\star(T_{\mathrm{ref}})
     =
@@ -315,13 +313,12 @@ numerical saturation constant.
 
 \subsection{Nonlinear simulation library}
 
-For the nonlinear experiment, the reference evaluation horizon is
-$T_{\mathrm{ref}}=1000$. Therefore,
+For the nonlinear simulation, we set $T_{\mathrm{ref}}=1000$, giving
 \begin{equation*}
     C_{\mathrm{sat}}^\star(1000)
     =0.5444596\ldots.
 \end{equation*}
-The experiment uses $M=7^3=343$ experts:
+The library comprises all $M=7^3=343$ combinations of the following parameter values:
 \begin{align*}
     \eta
     &\in
@@ -339,9 +336,7 @@ The experiment uses $M=7^3=343$ experts:
         0.7,0.85,1.0
     \right\}.
 \end{align*}
-Thus, the value displayed as $0.544$ in the numerical summaries is the
-rounded value of the reference rule in
-\Cref{eq:csat-reference-rule}.
+The reference saturation constant is reported as $0.544$ when rounded.
 
 \subsection{Distribution-shift simulation library}
 
@@ -351,7 +346,7 @@ $T_{\mathrm{ref}}=6000$, for which
     C_{\mathrm{sat}}^\star(6000)
     =0.5634410\ldots.
 \end{equation*}
-The PID-Expert library again contains $M=343$ candidates:
+The library contains all $M=343$ combinations from the following grid:
 \begin{align*}
     \eta
     &\in
@@ -365,16 +360,11 @@ The PID-Expert library again contains $M=343$ candidates:
     &\in
     \{0.2,0.3,0.4,0.56,0.7,0.85,1.0\}.
 \end{align*}
-The central grid value $0.56$ is the rounded version of
-$C_{\mathrm{sat}}^\star(6000)$. The single-controller Conformal PID
-comparator uses the unrounded value from
-\Cref{eq:csat-reference-rule}, together with $\eta=0.1$ and $K_I=2$.
+The grid uses the rounded reference value $0.56$, whereas the Conformal PID benchmark uses $C_{\mathrm{sat}}^\star(6000)$ without rounding, together with $\eta=0.1$ and $K_I=2$.
 
 \subsection{Real-data expert libraries}
 
-Let $T_s$ denote the number of conformal scores supplied to the
-calibration method, and let $L_0$ denote the initial score-scale window.
-For each score sequence, define
+For each forecasting model, let $T_s$ be the number of nonconformity scores available for calibration and $L_0$ the length of the initial score window. We define the reference scales
 \begin{equation*}
     B'
     =
@@ -384,10 +374,9 @@ For each score sequence, define
     =
     C_{\mathrm{sat}}^\star(T_s).
 \end{equation*}
-Because the empirical scores are nonnegative absolute forecast errors,
-$B'=\max_{t\le L_0}s_t$ in the reported experiments.
+In both applications, $T_s\ge L_0$ and the scores are absolute forecast errors, so $B'=\max_{1\le t\le L_0}s_t$.
 
-The Energy and Bikeshare experiments use $M=9^3=729$ experts:
+The Ordos energy consumption and Capital Bikeshare applications each use all $M=9^3=729$ parameter combinations below:
 \begin{align*}
     \eta
     &\in
@@ -406,8 +395,7 @@ The Energy and Bikeshare experiments use $M=9^3=729$ experts:
     \{0.25,0.35,0.5,0.75,1,
       1.25,1.5,2,2.5\}.
 \end{align*}
-The single-controller Conformal PID comparator is centered at the same
-reference scales:
+The Conformal PID benchmark uses the same reference scales:
 \begin{equation*}
     \eta=0.1,
     \qquad
@@ -416,10 +404,10 @@ reference scales:
     C_{\mathrm{sat}}=C_{\mathrm{sat}}^\star.
 \end{equation*}
 
-\section{DtACI and AgACI implementation}
+\section{DtACI and AgACI configurations}
 \label{app:aci-benchmarks}
 
-DtACI and AgACI use nine ACI step-size experts:
+DtACI and AgACI share a library of nine ACI experts, distinguished by their step sizes:
 \begin{equation*}
     \gamma
     \in
@@ -428,7 +416,7 @@ DtACI and AgACI use nine ACI step-size experts:
     \qquad M_{\mathrm{ACI}}=9.
 \end{equation*}
 
-For DtACI, the experiment-specific parameters are
+For DtACI, the share parameter and learning rate are set to
 \begin{equation*}
     \sigma_{\mathrm{DtACI}}
     =\frac{1}{2L},
@@ -444,19 +432,15 @@ For DtACI, the experiment-specific parameters are
     =
     \frac{\alpha^2(1-\alpha)^2}{3},
 \end{equation*}
-where $L$ is the local adaptation horizon. AgACI uses its adaptive
-expert-specific learning rates with a numerical stabilization constant
-$\varepsilon_{\mathrm{AgACI}}=0.001$.
+where $L$ is the local adaptation window length. AgACI uses adaptive learning rates for individual experts, with stabilization constant $\varepsilon_{\mathrm{AgACI}}=0.001$.
 
-For the nonlinear and real-data experiments, define the rolling
-calibration window
+For the nonlinear simulation and real-data applications, both methods use the rolling calibration window
 \begin{equation*}
     \mathcal W_t
     =
     \{\max(1,t-L),\ldots,t-1\}.
 \end{equation*}
-Thus, $\mathcal W_t$ contains up to the $L$ most recent scores
-available before observing $s_t$. The empirical upper-tail probability is
+This window contains up to $L$ scores preceding time $t$. After observing $s_t$, we compute the empirical upper-tail probability used for calibration updates as
 \begin{equation*}
     \beta_t
     =
@@ -467,19 +451,16 @@ available before observing $s_t$. The empirical upper-tail probability is
     }.
 \end{equation*}
 
-If $\overline\alpha_t$ is the adaptive level returned by DtACI or AgACI,
-it is mapped back to a score threshold by
+The adaptive miscoverage level $\overline\alpha_t$ produced before observing $s_t$ is converted to the reported threshold using the same historical window:
 \begin{equation*}
     q_t
     =
     \widehat Q_{1-\overline\alpha_t}
     \bigl(\{s_r:r\in\mathcal W_t\}\bigr),
 \end{equation*}
-where $\widehat Q$ is the higher empirical quantile. We set $q_t=0$ when
-$\mathcal W_t$ is empty.
+where $\widehat Q$ is the higher empirical quantile. We set $q_t=0$ when $\mathcal W_t$ is empty.
 
-For the Gaussian distribution-shift simulations, we instead use the
-exact two-sided mapping
+For the Gaussian distribution-shift simulations, calibration instead uses the two-sided standard normal reference mapping
 \begin{equation*}
     \beta_t
     =

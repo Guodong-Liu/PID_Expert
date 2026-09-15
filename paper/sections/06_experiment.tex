@@ -1,25 +1,27 @@
 \section{Experiments}
 \label{sec:experiments}
 
-We evaluate PID-Expert aggregation in two simulation designs and two real-data applications. The following choices are used throughout.
+We evaluate PID-Expert aggregation through simulations featuring nonlinear
+dynamics and distributional shifts, together with empirical applications to
+energy consumption in Ordos and hourly trip counts from Capital Bikeshare.
+The common experimental design and evaluation criteria are summarized below.
 
 \begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=0.2em]
-    \item We consider one-step-ahead symmetric intervals and set the target coverage to $1-\alpha=0.9$.
 
-    \item Settings for Conformal PID, DtACI and AgACI follow \cite{angelopoulos2023pid,gibbs2024} and details are listed in \Cref{app:expert-pools} and \Cref{app:aci-benchmarks}.
-
-    \item PID-Expert aggregation uses $\nu=0.02$, normalizes width using the initial score-scale window as in \Cref{eq:bq-scale}, and sets $V=1.3533$ in the prespecified rules
-    $\sigma=1/(2L)$ and
-    $\xi=\sqrt{\{\log(2ML)+1\}/(LV)}$ from
-    \Cref{eq:aggregation-rules}. The PID-Expert parameter grid is constructed around the recommended configuration of the original conformal PID method and is listed in \Cref{app:expert-pools}.
-
-    \item We report empirical and rolling coverage, mean and median interval width and MSIS \citep{hyndman2021} for the experiments. Consider symmetric interval score \citep{winkler1972}
+    \item All experiments use one-step-ahead forecasting with symmetric
+    prediction intervals at the nominal coverage level $1-\alpha=0.9$.
+    
+    \item The benchmark methods are configured following \citet{angelopoulos2023pid} for Conformal PID and \citet{gibbs2024} for DtACI and AgACI. Further implementation details are provided in \Cref{app:expert-pools,app:aci-benchmarks}.
+    
+    \item For PID-Expert aggregation, we set the multiplier step size to $\nu=0.02$ and fix the width normalization scale using the initial score window, as defined in \Cref{eq:bq-scale}. We use the prespecified reference value $V=1.3533$ in the parameter rule $\sigma=1/(2L)$ and $\xi=\sqrt{\left(\log(2ML)+1\right)/(LV)}$ from \Cref{eq:aggregation-rules}. The expert library is constructed from a parameter grid around the recommended Conformal PID configuration; the grid is specified in \Cref{app:expert-pools}.
+    
+    \item We assess coverage using empirical and rolling coverage, and interval efficiency using mean and median width. We also report the mean scaled interval score \citep[MSIS,][]{gneiting2007-st}, which accounts jointly for interval width and the magnitude of coverage failures. For a symmetric interval with half-width $q_t$ and absolute forecast error $s_t$, the interval score \citep{winkler1972} is
 \begin{equation*}
     \operatorname{IS}_t
     =2q_t+\frac{2}{\alpha}(s_t-q_t)_+.
 \end{equation*}
-    MSIS divides its evaluation average by a seasonal-naive MAE scale (for seasonal series) or a one-step-naive MAE scale (for non-seasonal series,
-i.e., yearly series).
+MSIS is the average interval score over the evaluation period divided by the mean absolute error of a seasonal naive forecast for seasonal series, or a one-step naive forecast for nonseasonal series. Lower MSIS values indicate better interval forecasts under this scoring criterion.
+    
 \end{enumerate}
 
 
