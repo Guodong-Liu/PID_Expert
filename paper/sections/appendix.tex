@@ -126,7 +126,7 @@ $g'(\sigma)=-1/\sigma+2L$ vanishes at $\sigma=1/(2L)$.
 For $L\ge1$, this value satisfies $0<\sigma\le1/2$.
 \end{proof}
 
-\paragraph{Reference learning-rate calculation.}
+\paragraph{Reference calculation of the learning rate.}
 After substituting $\sigma=1/(2L)$ into \Cref{eq:local-regret-simplified}, hold $S_\mathcal I>0$ fixed and consider the sum
 \begin{equation*}
     \xi S_\mathcal I+\frac{\log(2ML)+1}{\xi}.
@@ -169,7 +169,7 @@ $\Pr(U\le1)=1-\alpha$ and has $f_U(1)=1-\alpha$, so
     =\frac{1}{1-\alpha}.
 \end{equation*}
 
-The multiplier $\lambda^\star$ belongs to this population reference problem; it is not asserted to be a limit of the online multiplier. For a one-step reference calculation, set every expert threshold, and hence the aggregate threshold, equal to $Q$, and set the multiplier before the update equal to $\lambda^\star$. All expert miscoverage indicators then coincide with the aggregate indicator, with miscoverage probability $\alpha$.
+The multiplier $\lambda^\star$ belongs to this population reference problem; it is not asserted to be a limit of the online multiplier. For a reference calculation over a single update, set every expert threshold, and hence the aggregate threshold, equal to $Q$, and set the multiplier before the update equal to $\lambda^\star$. All expert miscoverage indicators then coincide with the aggregate indicator, with miscoverage probability $\alpha$.
 
 As in \Cref{eq:lambda-update-main,eq:binary-meta-loss}, the current aggregate error updates the multiplier before the expert loss is evaluated. With $B_q=2Q$, a covered observation therefore has loss $1$, while a miscovered observation has loss
 \begin{equation*}
@@ -340,13 +340,12 @@ The reference saturation constant is reported as $0.544$ when rounded.
 
 \subsection{Distribution-shift simulation library}
 
-The stationary, smooth-shift, and jump-shift simulations use
-$T_{\mathrm{ref}}=6000$, for which
+All three distribution-shift scenarios use the same PID expert library, constructed with reference sequence length $T_{\mathrm{ref}}=6000$. The resulting reference saturation constant is
 \begin{equation*}
     C_{\mathrm{sat}}^\star(6000)
     =0.5634410\ldots.
 \end{equation*}
-The library contains all $M=343$ combinations from the following grid:
+The library consists of all $M=7^3=343$ combinations of the following parameter values:
 \begin{align*}
     \eta
     &\in
@@ -361,6 +360,7 @@ The library contains all $M=343$ combinations from the following grid:
     \{0.2,0.3,0.4,0.56,0.7,0.85,1.0\}.
 \end{align*}
 The grid uses the rounded reference value $0.56$, whereas the Conformal PID benchmark uses $C_{\mathrm{sat}}^\star(6000)$ without rounding, together with $\eta=0.1$ and $K_I=2$.
+
 
 \subsection{Real-data expert libraries}
 
@@ -460,7 +460,7 @@ The adaptive miscoverage level $\overline\alpha_t$ produced before observing $s_
 \end{equation*}
 where $\widehat Q$ is the higher empirical quantile. We set $q_t=0$ when $\mathcal W_t$ is empty.
 
-For the Gaussian distribution-shift simulations, calibration instead uses the two-sided standard normal reference mapping
+For the Gaussian distribution-shift simulations, DtACI and AgACI use a fixed standard normal reference to relate the observed nonconformity score to a tail probability and the adaptive miscoverage level to an interval threshold:
 \begin{equation*}
     \beta_t
     =
@@ -471,15 +471,15 @@ For the Gaussian distribution-shift simulations, calibration instead uses the tw
     \Phi^{-1}
     \left(1-\frac{\overline\alpha_t}{2}\right),
 \end{equation*}
-where $\Phi$ is the standard normal distribution function.
+where $\Phi$ is the standard normal distribution function and $\overline\alpha_t$ is determined before observing $Y_t$. The reference distribution remains fixed across scenarios; adaptation operates through $\overline\alpha_t$, without using the time-varying mean $\mu_t$.
 
 \section{Point forecasting models}
 \label{app:forecast-models}
 
-The real-data forecast combination uses the following 13 models.
+The forecast combination in the empirical applications uses the following 13 models.
 \begin{enumerate}[leftmargin=2.1em]
     \item \textbf{Naive}: $\widehat y_{t|t-1}=y_{t-1}$.
-    \item \textbf{Daily naive}: the observation 96 lags earlier for 15-minute energy data and 24 lags earlier for hourly bikeshare data.
+    \item \textbf{Daily naive}: the observation 96 lags earlier for energy data sampled every 15 minutes and 24 lags earlier for hourly bikeshare data.
     \item \textbf{Weekly naive}: the observation one weekly period earlier.
     \item \textbf{Daily--weekly blend}: the simple average of daily and weekly naive forecasts.
     \item \textbf{Four-week weekly mean}: the mean of the same seasonal position over the previous four weeks.
@@ -492,4 +492,4 @@ The real-data forecast combination uses the following 13 models.
     \item \textbf{EWMA trend}: an exponentially weighted local level and trend combined with a seasonal anchor.
     \item \textbf{MLP calendar}: a multilayer perceptron using lagged values and calendar features.
 \end{enumerate}
-The average model is their pointwise arithmetic mean after aligning model-specific forecast origins.
+The average model is their pointwise arithmetic mean after aligning forecast origins across models.
