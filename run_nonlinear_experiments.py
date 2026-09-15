@@ -13,7 +13,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from baselines import original_pid, precompute_theta_scorecasts
-from experiment_utils import run_dtaci_like_method, trailing_mean, trailing_median, write_csv
+from experiment_utils import (
+    METHOD_COLORS,
+    METHOD_LABELS,
+    METHOD_LINESTYLES,
+    METHOD_ORDER,
+    run_dtaci_like_method,
+    trailing_mean,
+    trailing_median,
+    write_csv,
+)
 from pid_expert import nonlinear_local_expert_grid, pid_expert_aggregation
 
 
@@ -24,21 +33,6 @@ RESULT_DIR = CODE_DIR / "results" / "simulations"
 PRESENTATION_ASSET_DIR = CODE_DIR / "results" / "presentation_assets"
 PRESENTATION_DATA_DIR = PRESENTATION_ASSET_DIR / "data"
 PRESENTATION_FIG_DIR = PRESENTATION_ASSET_DIR / "figures"
-
-FOUR_METHOD_ORDER = ("Original PID", "PID-expert", "DtACI", "AgACI")
-FOUR_METHOD_COLORS = {
-    "Original PID": "#111111",
-    "PID-expert": "#d62728",
-    "DtACI": "#5f6368",
-    "AgACI": "#aeb4bb",
-}
-FOUR_METHOD_LABELS = {
-    "Original PID": "Conformal PID",
-    "PID-expert": "PID-Expert",
-    "DtACI": "DtACI",
-    "AgACI": "AgACI",
-}
-
 
 @dataclass(frozen=True)
 class TimeSeriesConfig:
@@ -252,7 +246,7 @@ def run_nonlinear_four_method_comparison() -> tuple[
     }
     rows = [
         method_metrics("Nonlinear", name, methods[name], scores, config, msis_scale)
-        for name in FOUR_METHOD_ORDER
+        for name in METHOD_ORDER
     ]
     return rows, methods, config, first_valid_score_index
 
@@ -292,23 +286,47 @@ def plot_nonlinear_four_method_rolling(
         }
 
         fig, axes = plt.subplots(3, 1, figsize=(13.5, 9.2) if slide_style else (12.0, 8.5), sharex=True)
-        for name in FOUR_METHOD_ORDER:
-            color = FOUR_METHOD_COLORS[name]
+        for name in METHOD_ORDER:
+            color = METHOD_COLORS[name]
+            linestyle = METHOD_LINESTYLES[name]
             width = 3.4 if name == "PID-expert" else (2.4 if slide_style else 1.5)
             zorder = 4 if name == "PID-expert" else 2
             coverage, mean_width, median_width = metric_data[name]
-            label = FOUR_METHOD_LABELS[name]
-            axes[0].plot(x, coverage[start:], color=color, linewidth=width, label=label, zorder=zorder)
-            axes[1].plot(x, mean_width[start:], color=color, linewidth=width, label=label, zorder=zorder)
-            axes[2].plot(x, median_width[start:], color=color, linewidth=width, label=label, zorder=zorder)
+            label = METHOD_LABELS[name]
+            axes[0].plot(
+                x,
+                coverage[start:],
+                color=color,
+                linestyle=linestyle,
+                linewidth=width,
+                label=label,
+                zorder=zorder,
+            )
+            axes[1].plot(
+                x,
+                mean_width[start:],
+                color=color,
+                linestyle=linestyle,
+                linewidth=width,
+                label=label,
+                zorder=zorder,
+            )
+            axes[2].plot(
+                x,
+                median_width[start:],
+                color=color,
+                linestyle=linestyle,
+                linewidth=width,
+                label=label,
+                zorder=zorder,
+            )
 
-        axes[0].axhline(1.0 - config.alpha, color="#333333", linestyle="--", linewidth=1.4)
-        axes[0].set_ylim(auto_coverage_ylim([metric_data[name][0] for name in FOUR_METHOD_ORDER], start, 1.0 - config.alpha))
+        axes[0].axhline(1.0 - config.alpha, color="#555555", linestyle="--", linewidth=1.4)
+        axes[0].set_ylim(auto_coverage_ylim([metric_data[name][0] for name in METHOD_ORDER], start, 1.0 - config.alpha))
         axes[0].set_ylabel("Rolling coverage")
         axes[1].set_ylabel("Rolling mean width")
         axes[2].set_ylabel("Rolling median width")
         axes[2].set_xlabel("Original time index")
-        axes[0].set_title("Nonlinear one-step simulation")
         for ax in axes:
             ax.grid(True, alpha=0.22)
         axes[0].legend(loc="best", ncol=4, frameon=True)

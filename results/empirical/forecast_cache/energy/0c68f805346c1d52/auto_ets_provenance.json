@@ -1,0 +1,10 @@
+{
+  "source": "previous_verified_forecast_paths",
+  "source_csv_sha256": [
+    "66b5b663a7418a28bed1d5e2e54c3d70afde08026a1dc8eb40b5c21137867803",
+    "322e41bba41c61bb36cc642d7b7dfa14588ec53dac72ab877f8874bf42beda83"
+  ],
+  "checked_new_source_origins": 3,
+  "full_path_refitted": false,
+  "seed_offsets_preserved": true
+}

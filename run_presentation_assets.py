@@ -34,32 +34,10 @@ from experiment_utils import (  # noqa: E402
     METHOD_ORDER,
     SCENARIOS,
     generate_mu,
-    run_empirical_calibration_methods,
     summarize_by_group,
-    trailing_mean,
     write_csv,
 )
-from forecast_models import (  # noqa: E402
-    BIKESHARE_CONFIG,
-    ENERGY_CONFIG,
-    DatasetConfig,
-    SeriesData,
-    finite_start,
-    load_energy_series,
-)
-from run_empirical_report import (  # noqa: E402
-    ALPHA,
-    BIKE_ONE_YEAR_END,
-    BIKE_ONE_YEAR_EVAL_BURN_IN,
-    BIKE_ONE_YEAR_START,
-    DATA_DIR as EMPIRICAL_RAW_DATA_DIR,
-    DEFAULT_FORECASTS,
-    MODEL_LABELS,
-    build_forecast_cache,
-    default_forecast_choices,
-    load_bikeshare_period_series,
-    result_errors,
-)
+from run_empirical_report import ALPHA, DEFAULT_FORECASTS, MODEL_LABELS  # noqa: E402
 from run_gibbs_experiments import (  # noqa: E402
     CONFIG as GIBBS_CONFIG,
     local_smooth,
@@ -74,16 +52,8 @@ EMPIRICAL_DATASET_TITLES = {
     "energy": "Energy consumption",
     "bikeshare": "Capital Bikeshare",
 }
-BOXPLOT_FACET_LABELS = {
-    "last_value": "Naive",
-    "daily_naive": "Daily naive",
-    "ewma_trend": "EWMA",
-    "all_models_average": "Average model",
-}
-PRESENTATION_MODEL_LABELS = {
-    **MODEL_LABELS,
-    "last_value": "Naive",
-}
+BOXPLOT_FACET_LABELS = MODEL_LABELS
+PRESENTATION_MODEL_LABELS = MODEL_LABELS
 
 
 def set_presentation_style() -> None:
@@ -438,74 +408,6 @@ def build_real_data_timeseries() -> None:
     plt.close(fig)
 
 
-def rolling_metric_frame(
-    dataset: str,
-    series: SeriesData,
-    config: DatasetConfig,
-) -> pd.DataFrame:
-    """Recompute the reported methods and retain their rolling trajectories."""
-
-    forecast_cache = build_forecast_cache(series, config)
-    forecast_choices = default_forecast_choices(forecast_cache)
-    frames: list[pd.DataFrame] = []
-
-    for model_name in DEFAULT_FORECASTS:
-        forecast, _ = forecast_choices[model_name]
-        print(f"[{dataset}] rolling metrics: {model_name}")
-        start = finite_start(forecast)
-        y_aligned = np.asarray(series.y[start:], dtype=float)
-        forecast_aligned = np.asarray(forecast[start:], dtype=float)
-        timestamps = np.asarray(series.timestamps[start:])
-
-        finite = np.isfinite(forecast_aligned)
-        if not np.all(finite):
-            first_bad = int(np.argmax(~finite))
-            y_aligned = y_aligned[:first_bad]
-            forecast_aligned = forecast_aligned[:first_bad]
-            timestamps = timestamps[:first_bad]
-
-        scores = np.abs(y_aligned - forecast_aligned)
-        methods, _ = run_empirical_calibration_methods(
-            scores,
-            alpha=ALPHA,
-            proportional_window=config.proportional_window,
-            aggregation_horizon=config.aggregation_horizon,
-            bq_warmup_length=config.bq_warmup_length,
-            adaptive_calibration_window=config.adaptive_calibration_window,
-            q0=0.0,
-            clip_q_min=0.0,
-        )
-        display_start = min(
-            config.evaluation_burn_in + config.evaluation_window,
-            scores.size - 1,
-        )
-
-        for method in METHOD_ORDER:
-            result: dict[str, Any] = methods[method]
-            errors = result_errors(result)
-            q = np.maximum(np.asarray(result["q"], dtype=float), 0.0)
-            rolling_coverage = trailing_mean(1.0 - errors, config.evaluation_window)
-            rolling_mean_width = trailing_mean(2.0 * q, config.evaluation_window)
-            selected = slice(display_start, scores.size)
-            frames.append(
-                pd.DataFrame(
-                    {
-                        "dataset": dataset,
-                        "forecast_model": model_name,
-                        "forecast_label": MODEL_LABELS[model_name],
-                        "method": method,
-                        "timestamp": pd.to_datetime(timestamps[selected]),
-                        "rolling_coverage": rolling_coverage[selected],
-                        "rolling_mean_width": rolling_mean_width[selected],
-                        "rolling_window": int(config.evaluation_window),
-                        "eval_burn_in": int(config.evaluation_burn_in),
-                    }
-                )
-            )
-
-    return pd.concat(frames, ignore_index=True)
-
-
 def empirical_width_scale(dataset: str) -> tuple[float, str]:
     """Return a readable scale and label for interval width."""
 
@@ -530,22 +432,26 @@ def plot_rolling_boxplots(
     frame: pd.DataFrame,
     dataset: str,
     output_dir: Path,
+    models: tuple[str, ...] | None = None,
+    model_labels: dict[str, str] | None = None,
 ) -> Path:
     """Draw compact Wang-style horizontal boxplots."""
 
     width_scale, width_label = empirical_width_scale(dataset)
+    models = DEFAULT_FORECASTS if models is None else models
+    facet_labels = BOXPLOT_FACET_LABELS if model_labels is None else model_labels
     panel_height = 1.15
     row_spacing = 0.075
     bottom_margin = 0.115
     top_margin = 0.985
-    figure_height = panel_height * (4 + 3 * row_spacing) / (top_margin - bottom_margin)
-    fig, axes = plt.subplots(4, 2, figsize=(14.4, figure_height), sharex="col")
+    figure_height = panel_height * (len(models) + (len(models) - 1) * row_spacing) / (top_margin - bottom_margin)
+    fig, axes = plt.subplots(len(models), 2, figsize=(14.4, figure_height), sharex="col", squeeze=False)
     method_spacing = 0.04
     box_height = 0.03
     positions = np.arange(len(METHOD_ORDER) - 1, -1, -1) * method_spacing
     coverage_limits = empirical_coverage_limits(frame["rolling_coverage"].to_numpy(dtype=float))
 
-    for row_index, model_name in enumerate(DEFAULT_FORECASTS):
+    for row_index, model_name in enumerate(models):
         model_frame = frame.loc[frame["forecast_model"] == model_name]
         coverage_data = [
             model_frame.loc[model_frame["method"] == method, "rolling_coverage"].to_numpy(dtype=float)
@@ -624,7 +530,7 @@ def plot_rolling_boxplots(
                 ax.text(
                     1.036,
                     0.5,
-                    BOXPLOT_FACET_LABELS[model_name],
+                    facet_labels[model_name].replace("Random walk with drift", "RW with drift"),
                     transform=ax.transAxes,
                     rotation=90,
                     ha="center",
@@ -633,7 +539,7 @@ def plot_rolling_boxplots(
                     clip_on=False,
                 )
 
-            if row_index < len(DEFAULT_FORECASTS) - 1:
+            if row_index < len(models) - 1:
                 ax.tick_params(axis="x", labelbottom=False)
 
     axes[-1, 0].set_xlabel("Rolling coverage", fontsize=10.5)
@@ -657,18 +563,22 @@ def plot_rolling_trajectories(
     frame: pd.DataFrame,
     dataset: str,
     output_dir: Path,
+    models: tuple[str, ...] | None = None,
+    model_labels: dict[str, str] | None = None,
 ) -> Path:
     """Draw trajectories after the common forecast-model start time."""
 
     width_scale, width_label = empirical_width_scale(dataset)
+    models = DEFAULT_FORECASTS if models is None else models
+    labels_by_model = PRESENTATION_MODEL_LABELS if model_labels is None else model_labels
     model_starts = frame.groupby("forecast_model", observed=True)["timestamp"].min()
     common_start = pd.Timestamp(model_starts.max())
     common_frame = frame.loc[pd.to_datetime(frame["timestamp"]) >= common_start].copy()
     common_end = pd.Timestamp(common_frame["timestamp"].max())
 
-    fig, axes = plt.subplots(4, 2, figsize=(16.5, 14.0), sharex="col")
+    fig, axes = plt.subplots(len(models), 2, figsize=(16.5, 3.5 * len(models)), sharex="col", squeeze=False)
 
-    for row_index, model_name in enumerate(DEFAULT_FORECASTS):
+    for row_index, model_name in enumerate(models):
         model_frame = common_frame.loc[common_frame["forecast_model"] == model_name]
         coverage_ax = axes[row_index, 0]
         width_ax = axes[row_index, 1]
@@ -700,8 +610,8 @@ def plot_rolling_trajectories(
         coverage_ax.set_ylim(*empirical_coverage_limits(model_frame["rolling_coverage"].to_numpy(dtype=float)))
         coverage_ax.set_ylabel("Rolling coverage", fontsize=11.5)
         width_ax.set_ylabel(width_label, fontsize=11.5)
-        coverage_ax.set_title(PRESENTATION_MODEL_LABELS[model_name], fontsize=14, fontweight="bold")
-        width_ax.set_title(PRESENTATION_MODEL_LABELS[model_name], fontsize=14, fontweight="bold")
+        coverage_ax.set_title(labels_by_model[model_name], fontsize=14, fontweight="bold")
+        width_ax.set_title(labels_by_model[model_name], fontsize=14, fontweight="bold")
 
         for ax in (coverage_ax, width_ax):
             ax.set_xlim(common_start, common_end)
@@ -737,44 +647,15 @@ def plot_rolling_trajectories(
     return png_path
 
 
-def build_empirical_rolling_frame(dataset: str) -> pd.DataFrame:
-    """Recompute rolling metrics from the raw series and refresh the cache."""
-
-    cache_path = EMPIRICAL_RESULT_DIR / f"{dataset}_rolling_metrics.csv"
-    EMPIRICAL_RESULT_DIR.mkdir(parents=True, exist_ok=True)
-    if dataset == "energy":
-        series = load_energy_series(EMPIRICAL_RAW_DATA_DIR / "energy_data_sum_by_date.csv")
-        frame = rolling_metric_frame(dataset, series, ENERGY_CONFIG)
-    else:
-        series = load_bikeshare_period_series(
-            EMPIRICAL_RAW_DATA_DIR / "capital_bikeshare_hourly_usage.csv",
-            BIKE_ONE_YEAR_START,
-            BIKE_ONE_YEAR_END,
-        )
-        config = replace(
-            BIKESHARE_CONFIG,
-            display_name=f"Bikeshare {BIKE_ONE_YEAR_START} to {BIKE_ONE_YEAR_END}",
-            evaluation_burn_in=BIKE_ONE_YEAR_EVAL_BURN_IN,
-        )
-        frame = rolling_metric_frame(dataset, series, config)
-
-    frame.to_csv(cache_path, index=False)
-    return frame
-
-
 def build_empirical_metric_figures() -> None:
-    """Build the Energy line figure and Bikeshare boxplot used in the paper."""
+    """Read current empirical results; never refit obsolete forecasters."""
+    build_r_empirical_figures(EMPIRICAL_RESULT_DIR)
+    for dataset in ("energy", "bikeshare"):
+        frame = pd.read_csv(EMPIRICAL_RESULT_DIR / f"{dataset}_rolling_metrics.csv.gz")
+        frame.to_csv(DATA_DIR / f"{dataset}_rolling_metrics.csv", index=False)
+    for name in ("energy_rolling_trajectories.png", "bikeshare_rolling_boxplots.png"):
+        shutil.copy2(EMPIRICAL_RESULT_DIR / "figures" / name, FIG_DIR / name)
 
-    energy_frame = build_empirical_rolling_frame("energy")
-    bike_frame = build_empirical_rolling_frame("bikeshare")
-
-    energy_path = plot_rolling_trajectories(energy_frame, "energy", FIG_DIR)
-    bike_path = plot_rolling_boxplots(bike_frame, "bikeshare", FIG_DIR)
-
-    energy_frame.to_csv(DATA_DIR / "energy_rolling_metrics.csv", index=False)
-    bike_frame.to_csv(DATA_DIR / "bikeshare_rolling_metrics.csv", index=False)
-    print(f"built Energy rolling trajectories: {energy_path}")
-    print(f"built Bikeshare rolling boxplots: {bike_path}")
 
 def copy_empirical_table() -> None:
 
@@ -783,7 +664,24 @@ def copy_empirical_table() -> None:
     shutil.copy2(src, dst)
 
 
+def build_r_empirical_figures(result_dir: Path) -> None:
+    """Draw the two empirical figures from saved rolling metrics."""
+    set_presentation_style()
+    output = result_dir / "figures"
+    energy = pd.read_csv(result_dir / "energy_rolling_metrics.csv.gz", parse_dates=["timestamp"])
+    bike = pd.read_csv(result_dir / "bikeshare_rolling_metrics.csv.gz", parse_dates=["timestamp"])
+    plot_rolling_trajectories(energy, "energy", output)
+    plot_rolling_boxplots(bike, "bikeshare", output)
+
+
 def main() -> None:
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--r-empirical-dir", type=Path, default=None)
+    args = parser.parse_args()
+    if args.r_empirical_dir is not None:
+        build_r_empirical_figures(args.r_empirical_dir)
+        return
     set_presentation_style()
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     DATA_DIR.mkdir(parents=True, exist_ok=True)

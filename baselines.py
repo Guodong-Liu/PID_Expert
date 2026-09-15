@@ -121,7 +121,7 @@ def precompute_theta_scorecasts(
         if t_pred > scorecaster_warmup_length and t + ahead < scores.size:
             fallback = scorecasts[t + ahead - 1] if t + ahead - 1 >= 0 else scores[t_pred]
             scorecasts[t + ahead] = theta_scorecast(
-                scores[:t_pred+1],
+                scores[: t_pred + 1],
                 ahead=ahead,
                 seasonal_period=seasonal_period,
                 fallback_value=float(fallback),

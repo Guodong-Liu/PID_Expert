@@ -1,0 +1,29 @@
+{
+  "data_sha256": "3404d86cc5e2298618e581e7a25b7ffc2e8fec5dc183111b68c43a6cd19d9bfd",
+  "config": {
+    "name": "bikeshare",
+    "display_name": "Bikeshare 2025-2026",
+    "daily_period": 24,
+    "weekly_period": 168,
+    "fit_window": 672,
+    "refit_every": 24,
+    "proportional_window": 168,
+    "aggregation_horizon": 168,
+    "bq_warmup_length": 168,
+    "adaptive_calibration_window": 168,
+    "evaluation_window": 168,
+    "evaluation_burn_in": 168
+  },
+  "versions": {
+    "R": "R version 4.3.2 (2023-10-31 ucrt) ",
+    "forecast": "8.24.0 ",
+    "nnet": "7.3.19"
+  },
+  "script_sha256": "ba8b824ba35b0f824fa067069a7ce46549e30fec87c13ee78a73025fae7dd23b",
+  "seed": 20260911,
+  "refit_days": 7,
+  "count": 8112,
+  "initial_training_length": 672,
+  "protocol": "expanding_initial_history_causal_prefix_refilter_v2",
+  "nnar_point_update_sha256": "33f322727a16493700ac11049cf3b6626e3449f1ca91bded8fdaee9ce2af71dd"
+}
