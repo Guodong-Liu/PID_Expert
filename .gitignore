@@ -20,3 +20,7 @@ venv/
 
 # macOS
 .DS_Store
+
+# Local R dependencies and temporary files
+.r-library/
+.r-tmp/

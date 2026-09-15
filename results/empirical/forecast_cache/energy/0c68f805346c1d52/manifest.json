@@ -1,0 +1,28 @@
+{
+  "data_sha256": "3855101250c3221537c3546b0e25bd4a1ead3ec6aa1014cbb2f947311dce8edd",
+  "config": {
+    "name": "energy",
+    "display_name": "Energy last 100 days",
+    "daily_period": 96,
+    "weekly_period": 672,
+    "fit_window": 2688,
+    "refit_every": 96,
+    "proportional_window": 672,
+    "aggregation_horizon": 672,
+    "bq_warmup_length": 672,
+    "adaptive_calibration_window": 672,
+    "evaluation_window": 672,
+    "evaluation_burn_in": 672
+  },
+  "versions": {
+    "R": "R version 4.3.2 (2023-10-31 ucrt) ",
+    "forecast": "8.24.0 ",
+    "nnet": "7.3.19"
+  },
+  "script_sha256": "ba8b824ba35b0f824fa067069a7ce46549e30fec87c13ee78a73025fae7dd23b",
+  "seed": 20260911,
+  "refit_days": 1,
+  "count": 8256,
+  "initial_training_length": 1344,
+  "protocol": "expanding_initial_history_causal_prefix_refilter_v2"
+}

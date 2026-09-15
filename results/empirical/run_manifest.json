@@ -1,0 +1,113 @@
+{
+  "datasets": {
+    "energy": {
+      "data_sha256": "3855101250c3221537c3546b0e25bd4a1ead3ec6aa1014cbb2f947311dce8edd",
+      "config": {
+        "name": "energy",
+        "display_name": "Energy last 100 days",
+        "daily_period": 96,
+        "weekly_period": 672,
+        "fit_window": 2688,
+        "refit_every": 96,
+        "proportional_window": 672,
+        "aggregation_horizon": 672,
+        "bq_warmup_length": 672,
+        "adaptive_calibration_window": 672,
+        "evaluation_window": 672,
+        "evaluation_burn_in": 672
+      },
+      "versions": {
+        "R": "R version 4.3.2 (2023-10-31 ucrt) ",
+        "forecast": "8.24.0 ",
+        "nnet": "7.3.19"
+      },
+      "script_sha256": "ba8b824ba35b0f824fa067069a7ce46549e30fec87c13ee78a73025fae7dd23b",
+      "seed": 20260911,
+      "refit_days": 1,
+      "count": 8256,
+      "initial_training_length": 1344,
+      "protocol": "expanding_initial_history_causal_prefix_refilter_v2",
+      "model_refit_days": {
+        "rw_drift": 1,
+        "theta": 1,
+        "auto_ets": 1,
+        "tbats": 7,
+        "stlm_ar": 1,
+        "nnar": 7
+      }
+    },
+    "bikeshare": {
+      "data_sha256": "3404d86cc5e2298618e581e7a25b7ffc2e8fec5dc183111b68c43a6cd19d9bfd",
+      "config": {
+        "name": "bikeshare",
+        "display_name": "Bikeshare 2025-2026",
+        "daily_period": 24,
+        "weekly_period": 168,
+        "fit_window": 672,
+        "refit_every": 24,
+        "proportional_window": 168,
+        "aggregation_horizon": 168,
+        "bq_warmup_length": 168,
+        "adaptive_calibration_window": 168,
+        "evaluation_window": 168,
+        "evaluation_burn_in": 168
+      },
+      "versions": {
+        "R": "R version 4.3.2 (2023-10-31 ucrt) ",
+        "forecast": "8.24.0 ",
+        "nnet": "7.3.19"
+      },
+      "script_sha256": "ba8b824ba35b0f824fa067069a7ce46549e30fec87c13ee78a73025fae7dd23b",
+      "seed": 20260911,
+      "refit_days": 1,
+      "count": 8112,
+      "initial_training_length": 672,
+      "protocol": "expanding_initial_history_causal_prefix_refilter_v2",
+      "model_refit_days": {
+        "rw_drift": 1,
+        "theta": 1,
+        "auto_ets": 1,
+        "tbats": 7,
+        "stlm_ar": 1,
+        "nnar": 7
+      }
+    }
+  },
+  "initial_training_days": {
+    "energy": 14,
+    "bikeshare": 28
+  },
+  "display_models": [
+    "rw_drift",
+    "auto_ets",
+    "nnar",
+    "all_models_average"
+  ],
+  "average_models": [
+    "rw_drift",
+    "theta",
+    "auto_ets",
+    "tbats",
+    "stlm_ar",
+    "nnar"
+  ],
+  "seed": 20260911,
+  "python": "3.11.7",
+  "arguments": {
+    "recompute": true,
+    "rscript": null,
+    "workers": 3,
+    "force_refit": false,
+    "skip_plots": false,
+    "output_dir": "F:\\PythonProject\\Conformal_PID\\PID_Expert_immediate\\results\\empirical"
+  },
+  "source_hashes": {
+    "baselines.py": "1effb1ae10819694948b2e9bdb8d40dcf79f87692bced74d2444859cda125208",
+    "pid_expert.py": "3f88029564c4c58f1e6f3b1c684546f7ea8f5bec8d439e1d8c722db67db8d5b4",
+    "experiment_utils.py": "60bcb0929778e9876f15f0dc613d46706aac126dfeec642ef4356df7e1fd0c57",
+    "forecast_models.py": "5eca6308fcc304ca87ded8767c52e062f64bb4c26df41696da24664c62043e49",
+    "run_empirical_report.py": "9a26ef58c3925b82561dcbd7017678246af61935694a021b5a101a4dfe214144",
+    "r_empirical_experiment.py": "55f988aba5eb6a66701c8813763d01434b617c958c54834f9b16ebeed0a30214",
+    "r_forecast_bridge.py": "2bd4bdb061e405d092d6fabba81b0dbe050785bc695aaa1cbb6b3862f4b642e5"
+  }
+}

@@ -151,8 +151,10 @@ def pid_expert_aggregation(
         aggregate_errors[t] = aggregate_miss
         lambda_values[t] = lambda_t
 
+        # Absorb the current aggregate miss before updating the next weights.
         lambda_next = max(0.0, lambda_t + nu * (aggregate_errors[t] - alpha))
 
+        # Binary meta-loss with the post-feedback validity multiplier.
         losses = 2.0 * expert_q[t] / Bq + lambda_next * expert_errors[t]
         current_weights = fixed_share_update(current_weights, losses, xi=xi, share=share)
 
@@ -161,6 +163,7 @@ def pid_expert_aggregation(
         if t == T - 1:
             continue
 
+        # Update each PID expert with the current feedback.
         centered_error = expert_errors[t] - alpha
         integral_error += centered_error
         integrator = safe_tangent_integrator(integral_error, t, expert_list)

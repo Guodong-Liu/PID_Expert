@@ -1,102 +1,44 @@
-"""Generate real-data empirical CSV results for PID-expert."""
+"""Run the fixed Energy and Bikeshare empirical experiment."""
 
 from __future__ import annotations
 
 import argparse
-import csv
-from dataclasses import replace
+import hashlib
+import json
+import platform
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
-from experiment_utils import METHOD_ORDER, run_empirical_calibration_methods, trailing_mean, write_csv
+from experiment_utils import METHOD_ORDER, run_empirical_calibration_methods, trailing_mean
 from forecast_models import (
     BIKESHARE_CONFIG,
     ENERGY_CONFIG,
+    DISPLAY_MODELS,
+    INITIAL_TRAINING_DAYS,
+    R_MODELS,
+    R_MODEL_LABELS,
+    SEED,
     DatasetConfig,
-    SeriesData,
-    finite_start,
-    forecast_models,
+    build_r_forecast_cache,
+    load_bikeshare_series,
     load_energy_series,
-    parse_datetime_column,
 )
 
 ALPHA = 0.1
 CODE_DIR = Path(__file__).resolve().parent
 DATA_DIR = CODE_DIR / "data_raw"
-RESULT_DIR = CODE_DIR / "results"
-DEFAULT_OUTPUT_DIR = RESULT_DIR / "empirical"
-DEFAULT_RESULT_FILE = "empirical_all_methods.csv"
-
-DEFAULT_SINGLE_FORECASTS = ("last_value", "daily_naive", "ewma_trend")
-DEFAULT_FORECASTS = (
-    "last_value",
-    "daily_naive",
-    "ewma_trend",
-    "all_models_average",
-)
-MODEL_LABELS = {
-    "last_value": "Last value",
-    "daily_naive": "Daily naive",
-    "ewma_trend": "EWMA trend",
-    "all_models_average": "Average model",
-}
-
-BIKE_ONE_YEAR_START = "2025-05-31 00:00:00"
-BIKE_ONE_YEAR_END = "2026-05-31 23:00:00"
-BIKE_ONE_YEAR_EVAL_BURN_IN = 168
-
-NUMERIC_COLUMNS = {
-    "coverage",
-    "mean_width",
-    "median_width",
-    "min_rolling_coverage",
-    "max_rolling_coverage",
-    "winkler",
-    "msis",
-    "msis_scale",
-    "eval_n",
-    "score_n",
-    "rolling_window",
-    "eval_burn_in",
-    "KI_rule",
-    "pid_expert_M",
-    "dtaci_agaci_gamma_count",
-    "dtaci_eta",
-    "dtaci_sigma",
-    "dtaci_V_pin",
-    "selected_rows",
-    "raw_rows",
-    "first_forecast_index",
-}
-
+DEFAULT_OUTPUT_DIR = CODE_DIR / "results" / "empirical"
+DEFAULT_FORECASTS = DISPLAY_MODELS
+MODEL_LABELS = R_MODEL_LABELS
 
 def result_errors(result: dict[str, Any]) -> np.ndarray:
 
     if "aggregate_errors" in result:
         return np.asarray(result["aggregate_errors"], dtype=float)
     return np.asarray(result["errors"], dtype=float)
-
-
-def load_bikeshare_period_series(path: Path, start: str, end: str) -> SeriesData:
-
-    df = pd.read_csv(path)
-    raw_rows = len(df)
-    df = df.copy()
-    df["time_hour"] = parse_datetime_column(df["time_hour"])
-    df["usage_count"] = pd.to_numeric(df["usage_count"], errors="coerce")
-    mask = (df["time_hour"] >= pd.Timestamp(start)) & (df["time_hour"] <= pd.Timestamp(end))
-    sub = df.loc[mask, ["time_hour", "usage_count"]].dropna().sort_values("time_hour")
-    return SeriesData(
-        name="bikeshare",
-        timestamps=sub["time_hour"].to_numpy(dtype="datetime64[ns]"),
-        y=sub["usage_count"].to_numpy(dtype=float),
-        source_path=path,
-        raw_rows=raw_rows,
-        selected_rows=len(sub),
-    )
 
 
 def seasonal_naive_mae_scale(y: np.ndarray, seasonal_period: int) -> float:
@@ -122,30 +64,6 @@ def average_forecasts(forecasts: list[np.ndarray]) -> np.ndarray:
     out = np.full(stack.shape[1], np.nan, dtype=float)
     out[finite] = np.mean(stack[:, finite], axis=0)
     return out
-
-
-def build_forecast_cache(series: SeriesData, config: DatasetConfig) -> dict[str, np.ndarray]:
-
-    available = forecast_models(config)
-    cache: dict[str, np.ndarray] = {}
-    for model_name, fn in available.items():
-        print(f"[{series.name}] creating base forecast: {model_name}")
-        forecast = np.asarray(fn(series.y, series.timestamps), dtype=float)
-        cache[model_name] = forecast
-    return cache
-
-
-def default_forecast_choices(cache: dict[str, np.ndarray]) -> dict[str, tuple[np.ndarray, str]]:
-
-    outputs: dict[str, tuple[np.ndarray, str]] = {
-        name: (cache[name], name) for name in DEFAULT_SINGLE_FORECASTS
-    }
-    all_names = sorted(cache)
-    outputs["all_models_average"] = (
-        average_forecasts([cache[name] for name in all_names]),
-        "+".join(all_names),
-    )
-    return outputs
 
 
 def calibration_method_metrics(
@@ -175,7 +93,7 @@ def calibration_method_metrics(
     return {
         "dataset": dataset,
         "forecast_model": model_name,
-        "family": MODEL_LABELS[model_name],
+        "family": MODEL_LABELS.get(model_name, model_name),
         "method": method,
         "coverage": float(np.mean(cover[eval_start:])),
         "mean_width": float(np.mean(widths[eval_start:])),
@@ -192,168 +110,138 @@ def calibration_method_metrics(
     }
 
 
-def run_dataset_experiment(dataset: str, series: SeriesData, config: DatasetConfig) -> list[dict[str, Any]]:
 
-    msis_scale = seasonal_naive_mae_scale(series.y, config.daily_period)
-    cache = build_forecast_cache(series, config)
-    forecasts = default_forecast_choices(cache)
-    rows: list[dict[str, Any]] = []
-
-    for model_name in DEFAULT_FORECASTS:
-        forecast, underlying = forecasts[model_name]
-        print(f"[{dataset}] calibrating forecast choice: {model_name}")
-        start = finite_start(forecast)
-        y_aligned = series.y[start:]
-        forecast_aligned = forecast[start:]
-        mask = np.isfinite(forecast_aligned)
-        if not np.all(mask):
-            first_bad = int(np.argmax(~mask))
-            y_aligned = y_aligned[:first_bad]
-            forecast_aligned = forecast_aligned[:first_bad]
-        scores = np.abs(y_aligned - forecast_aligned)
-
+def evaluate_forecasts(series, config, predictions, output_dir, initial_training_length=None):
+    start = config.fit_window if initial_training_length is None else initial_training_length
+    y = series.y[start:]
+    timestamps = series.timestamps[start:]
+    scale = seasonal_naive_mae_scale(series.y, config.daily_period)
+    choices = {name: predictions[name] for name in DISPLAY_MODELS if name != "all_models_average"}
+    choices["all_models_average"] = average_forecasts([predictions[m] for m in R_MODELS])
+    all_rows, forecast_rows, rolling_parts = [], [], []
+    trace_dir = output_dir / "trajectories" / series.name
+    trace_dir.mkdir(parents=True, exist_ok=True)
+    for model, prediction in choices.items():
+        prediction = prediction[start:]
+        scores = np.abs(y - prediction)
+        print(f"[{series.name}] calibrating {model}", flush=True)
         methods, diag = run_empirical_calibration_methods(
-            scores,
-            alpha=ALPHA,
-            proportional_window=config.proportional_window,
-            aggregation_horizon=config.aggregation_horizon,
-            bq_warmup_length=config.bq_warmup_length,
-            adaptive_calibration_window=config.adaptive_calibration_window,
-            q0=0.0,
-            clip_q_min=0.0,
-        )
-        for method, result in methods.items():
-            row = calibration_method_metrics(dataset, model_name, method, result, scores, config, msis_scale)
-            row.update(
-                {
-                    "underlying_models": underlying,
-                    "selected_rows": int(series.selected_rows),
-                    "raw_rows": int(series.raw_rows),
-                    "first_forecast_index": int(start),
-                    "KI_rule": float(diag["KI_rule"]),
-                    "pid_expert_M": int(diag["M_ki_rule"]),
-                    "dtaci_agaci_gamma_count": 9,
-                    "dtaci_agaci_gamma_grid": "0.001,0.002,0.004,0.008,0.016,0.032,0.064,0.128,0.256",
-                    "dtaci_eta": diag.get("dtaci_eta"),
-                    "dtaci_sigma": diag.get("dtaci_sigma"),
-                    "dtaci_V_pin": diag.get("dtaci_V_pin"),
-                    "forecast_selection_rule": "coverage_priority_common_names",
-                }
-            )
-            rows.append(row)
-        pid = next(row for row in rows if row["forecast_model"] == model_name and row["method"] == "PID-expert")
-        print(f"  PID-expert {model_name}: coverage={pid['coverage']:.4f}, mean_width={pid['mean_width']:.3f}, MSIS={pid['msis']:.3f}")
-    return rows
+            scores, alpha=ALPHA, proportional_window=config.proportional_window,
+            aggregation_horizon=config.aggregation_horizon, bq_warmup_length=config.bq_warmup_length,
+            adaptive_calibration_window=config.adaptive_calibration_window, q0=0.0, clip_q_min=0.0)
+        trace_parts = []
+        for method in METHOD_ORDER:
+            result = methods[method]
+            q = np.asarray(result["q"])
+            errors = result_errors(result)
+            row = calibration_method_metrics(series.name, model, method, result, scores, config, scale)
+            row.update(diag)
+            row.update(family=R_MODEL_LABELS[model], first_forecast_index=start,
+                       initial_training_days=start // config.daily_period,
+                       forecast_start=str(pd.Timestamp(timestamps[0])),
+                       evaluation_start=str(pd.Timestamp(timestamps[config.evaluation_burn_in])),
+                       evaluation_end=str(pd.Timestamp(timestamps[-1])),
+                       pid_expert_M=diag["M_ki_rule"], dtaci_agaci_gamma_count=9,
+                       underlying_models="+".join(R_MODELS) if model == "all_models_average" else model)
+            all_rows.append(row)
+            roll_start = config.evaluation_burn_in + config.evaluation_window
+            trace = pd.DataFrame({"timestamp": timestamps, "y": y, "prediction": prediction,
+                                  "score": scores, "q": q, "error": errors,
+                                  "lower": prediction - q, "upper": prediction + q,
+                                  "method": method, "forecast_model": model,
+                                  "dataset": series.name,
+                                  "evaluated": np.arange(len(y)) >= config.evaluation_burn_in})
+            trace_parts.append(trace)
+            rolling_parts.append(pd.DataFrame({
+                "dataset": series.name, "forecast_model": model, "method": method,
+                "timestamp": timestamps[roll_start:],
+                "rolling_coverage": trailing_mean(1 - errors, config.evaluation_window)[roll_start:],
+                "rolling_mean_width": trailing_mean(2 * q, config.evaluation_window)[roll_start:]}))
+        pd.concat(trace_parts, ignore_index=True).to_csv(trace_dir / f"{model}.csv.gz", index=False)
+        burn = config.evaluation_burn_in
+        forecast_rows.append({"dataset": series.name, "forecast_model": model,
+                              "mae": float(scores[burn:].mean()),
+                              "rmse": float(np.sqrt(np.mean((y[burn:] - prediction[burn:]) ** 2))),
+                              "warmup_score_max": float(scores[:burn].max()),
+                              "warmup_score_q90": float(np.quantile(scores[:burn], .9)),
+                              "eval_n": len(y) - burn})
+        pd.DataFrame(all_rows).to_csv(output_dir / f"{series.name}_method_summary.csv", index=False)
+        pid = all_rows[-1]
+        print(f"  PID-Expert: coverage={pid['coverage']:.4f}, width={pid['mean_width']:.3f}, "
+              f"MSIS={pid['msis']:.3f}", flush=True)
+    rolling = pd.concat(rolling_parts, ignore_index=True)
+    rolling.to_csv(output_dir / f"{series.name}_rolling_metrics.csv.gz", index=False)
+    return all_rows, forecast_rows
 
 
-def ordered_result_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
-    model_idx = {name: i for i, name in enumerate(DEFAULT_FORECASTS)}
-    return sorted(
-        rows,
-        key=lambda r: (
-            str(r["dataset"]),
-            model_idx.get(str(r["forecast_model"]), 999),
-            METHOD_ORDER.index(str(r["method"])),
-        ),
+def run_experiment(args) -> None:
+    output_dir = Path(args.output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    if not args.recompute:
+        if not args.skip_plots:
+            from run_presentation_assets import build_r_empirical_figures
+            build_r_empirical_figures(output_dir)
+        return
+
+    all_rows, forecast_rows, diagnostics, manifests = [], [], [], {}
+    datasets = (
+        (load_energy_series(DATA_DIR / "energy_data_sum_by_date.csv"), ENERGY_CONFIG),
+        (load_bikeshare_series(DATA_DIR / "capital_bikeshare_hourly_usage.csv"), BIKESHARE_CONFIG),
     )
+    for series, config in datasets:
+        start = INITIAL_TRAINING_DAYS[series.name] * config.daily_period
+        predictions, info, settings = build_r_forecast_cache(
+            series, config, output_dir / "forecast_cache", rscript=args.rscript,
+            workers=args.workers, seed=SEED, refit_days=1, slow_refit_days=7,
+            force=args.force_refit, initial_training_length=start)
+        rows, forecast_info = evaluate_forecasts(series, config, predictions, output_dir, start)
+        all_rows.extend(rows)
+        forecast_rows.extend(forecast_info)
+        for item in info:
+            item["cache_file"] = Path(item["cache_file"]).resolve().relative_to(output_dir.resolve()).as_posix()
+        diagnostics.extend(info)
+        manifests[series.name] = settings
 
-
-def write_results_csv(rows: list[dict[str, Any]], path: Path) -> Path:
-
-    fields = [
-        "dataset", "forecast_model", "family", "method", "coverage", "mean_width", "median_width",
-        "min_rolling_coverage", "max_rolling_coverage", "winkler", "msis", "msis_scale", "eval_n",
-        "score_n", "rolling_window", "eval_burn_in", "KI_rule", "pid_expert_M", "dtaci_agaci_gamma_count",
-        "dtaci_agaci_gamma_grid", "dtaci_eta", "dtaci_sigma", "dtaci_V_pin", "forecast_selection_rule",
-        "underlying_models", "selected_rows", "raw_rows", "first_forecast_index",
-    ]
-    clean = [{field: row.get(field, "") for field in fields} for row in ordered_result_rows(rows)]
-    return write_csv(clean, path)
-
-
-def read_cached_results(path: Path, dataset: str) -> list[dict[str, Any]]:
-
-    rows: list[dict[str, Any]] = []
-    with path.open("r", encoding="utf-8-sig", newline="") as handle:
-        for raw in csv.DictReader(handle):
-            if dataset != "all" and raw.get("dataset") != dataset:
-                continue
-            if raw.get("forecast_model") not in DEFAULT_FORECASTS:
-                continue
-            row: dict[str, Any] = dict(raw)
-            for col in NUMERIC_COLUMNS:
-                if row.get(col, "") != "":
-                    row[col] = float(row[col])
-            rows.append(row)
-    return rows
-
-
-def run_default_experiment(args: argparse.Namespace) -> list[dict[str, Any]]:
-
-
-    all_rows: list[dict[str, Any]] = []
-    if args.dataset in {"all", "energy"}:
-        energy_series = load_energy_series(DATA_DIR / "energy_data_sum_by_date.csv")
-        all_rows.extend(run_dataset_experiment("energy", energy_series, ENERGY_CONFIG))
-
-    if args.dataset in {"all", "bikeshare"}:
-        bike_series = load_bikeshare_period_series(
-            DATA_DIR / "capital_bikeshare_hourly_usage.csv",
-            args.bike_start,
-            args.bike_end,
-        )
-        bike_config = replace(
-            BIKESHARE_CONFIG,
-            display_name=f"Bikeshare {args.bike_start} to {args.bike_end}",
-            evaluation_burn_in=int(args.bike_eval_burn_in),
-        )
-        all_rows.extend(run_dataset_experiment("bikeshare", bike_series, bike_config))
-    return all_rows
+    pd.DataFrame(all_rows).to_csv(output_dir / "empirical_all_methods.csv", index=False)
+    pd.DataFrame(forecast_rows).to_csv(output_dir / "forecast_summary.csv", index=False)
+    pd.DataFrame(diagnostics).to_csv(output_dir / "forecast_diagnostics.csv", index=False)
+    manifest = {
+        "datasets": manifests, "initial_training_days": INITIAL_TRAINING_DAYS,
+        "display_models": DISPLAY_MODELS, "average_models": list(R_MODELS),
+        "seed": SEED, "python": platform.python_version(),
+        "arguments": {key: str(value) if isinstance(value, Path) else value
+                      for key, value in vars(args).items()},
+        "source_hashes": {name: hashlib.sha256((CODE_DIR / name).read_bytes()).hexdigest()
+                          for name in ("baselines.py", "pid_expert.py", "experiment_utils.py",
+                                       "forecast_models.py", "run_empirical_report.py")},
+    }
+    (output_dir / "run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+    if not args.skip_plots:
+        from run_presentation_assets import build_r_empirical_figures
+        build_r_empirical_figures(output_dir)
+    print(f"Empirical results: {output_dir}", flush=True)
 
 
 def parse_args() -> argparse.Namespace:
-
-
-    parser = argparse.ArgumentParser(description="Recompute Energy/Bikeshare empirical CSV results.")
+    parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument(
-        "--recompute",
-        dest="recompute",
-        action="store_true",
-        help="rerun forecasts and calibration from data_raw (default)",
-    )
-    mode.add_argument(
-        "--from-cache",
-        dest="recompute",
-        action="store_false",
-        help="reuse the existing empirical result CSV instead of recomputing",
-    )
+    mode.add_argument("--recompute", dest="recompute", action="store_true",
+                      help="recompute calibration; reuse matching point forecasts (default)")
+    mode.add_argument("--from-cache", dest="recompute", action="store_false",
+                      help="rebuild figures from saved empirical results")
     parser.set_defaults(recompute=True)
-    parser.add_argument("--dataset", choices=["all", "energy", "bikeshare"], default="all")
-    parser.add_argument("--output-dir", default=None, help="optional output directory")
-    parser.add_argument("--bike-start", default=BIKE_ONE_YEAR_START, help="bikeshare start date")
-    parser.add_argument("--bike-end", default=BIKE_ONE_YEAR_END, help="bikeshare end date")
-    parser.add_argument("--bike-eval-burn-in", type=int, default=BIKE_ONE_YEAR_EVAL_BURN_IN, help="bikeshare burn-in excluded from evaluation")
+    parser.add_argument("--rscript", default=None)
+    parser.add_argument("--workers", type=int, default=3, help="concurrent R model jobs")
+    parser.add_argument("--force-refit", action="store_true",
+                        help="regenerate all six R point forecast paths")
+    parser.add_argument("--skip-plots", action="store_true")
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     return parser.parse_args()
 
 
 def main() -> None:
-
-
-    args = parse_args()
-    output_dir = Path(args.output_dir or DEFAULT_OUTPUT_DIR)
-    output_dir.mkdir(parents=True, exist_ok=True)
-
-    if args.recompute:
-        rows = run_default_experiment(args)
-        csv_path = write_results_csv(rows, output_dir / DEFAULT_RESULT_FILE)
-    else:
-        rows = read_cached_results(DEFAULT_OUTPUT_DIR / DEFAULT_RESULT_FILE, args.dataset)
-        csv_path = write_results_csv(rows, output_dir / DEFAULT_RESULT_FILE)
-
-    print(f"csv: {csv_path}")
-    print(f"results: {output_dir}")
+    run_experiment(parse_args())
 
 
 if __name__ == "__main__":

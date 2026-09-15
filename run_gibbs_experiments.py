@@ -14,7 +14,7 @@ from experiment_utils import SCENARIOS, generate_mu, summarize_by_group, trailin
 from pid_expert import pid_expert_aggregation
 
 
-METHOD_ORDER = ("Original PID", "PID-expert", "DtACI", "AgACI")
+METHOD_ORDER = ("DtACI", "AgACI", "Original PID", "PID-expert")
 
 
 @dataclass(frozen=True)
