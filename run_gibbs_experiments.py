@@ -107,6 +107,13 @@ def interval_metrics(
         y.size - 1,
     )
     eval_slice = slice(config.evaluation_burn_in, None)
+    eval_y = np.asarray(y[eval_slice], dtype=float)
+    naive_differences = np.abs(np.diff(eval_y))
+    msis_scale = float(max(np.mean(naive_differences), 1e-12))
+    excess = np.maximum(np.abs(eval_y) - radius[eval_slice], 0.0)
+    interval_score = float(
+        np.mean(widths[eval_slice] + (2.0 / config.alpha) * excess)
+    )
 
     return {
         "experiment": "interval",
@@ -116,6 +123,9 @@ def interval_metrics(
         "coverage": float(np.mean(coverage[eval_slice])),
         "mean_width": float(np.mean(widths[eval_slice])),
         "median_width": float(np.median(widths[eval_slice])),
+        "interval_score": interval_score,
+        "msis": float(interval_score / msis_scale),
+        "msis_scale": msis_scale,
         "min_rolling_coverage": float(np.min(rolling_coverage[rolling_start:])),
         "mean_instant_gap": float(np.mean(instant_gap[eval_slice])),
     }
@@ -228,7 +238,16 @@ def run_all(config: ExperimentConfig = CONFIG) -> None:
 
     interval_summary = summarize_by_group(
         interval_rows,
-        ["coverage", "mean_width", "median_width", "min_rolling_coverage", "mean_instant_gap"],
+        [
+            "coverage",
+            "mean_width",
+            "median_width",
+            "interval_score",
+            "msis",
+            "msis_scale",
+            "min_rolling_coverage",
+            "mean_instant_gap",
+        ],
     )
 
     interval_csv = write_csv(interval_summary, output_dir / "gibbs_interval_summary.csv")

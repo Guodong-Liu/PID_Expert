@@ -473,23 +473,4 @@ For the Gaussian distribution-shift simulations, DtACI and AgACI use a fixed sta
 \end{equation*}
 where $\Phi$ is the standard normal distribution function and $\overline\alpha_t$ is determined before observing $Y_t$. The reference distribution remains fixed across scenarios; adaptation operates through $\overline\alpha_t$, without using the time-varying mean $\mu_t$.
 
-\section{Point forecasting models}
-\label{app:forecast-models}
 
-The forecast combination in the empirical applications uses the following 13 models.
-\begin{enumerate}[leftmargin=2.1em]
-    \item \textbf{Naive}: $\widehat y_{t|t-1}=y_{t-1}$.
-    \item \textbf{Daily naive}: the observation 96 lags earlier for energy data sampled every 15 minutes and 24 lags earlier for hourly bikeshare data.
-    \item \textbf{Weekly naive}: the observation one weekly period earlier.
-    \item \textbf{Daily--weekly blend}: the simple average of daily and weekly naive forecasts.
-    \item \textbf{Four-week weekly mean}: the mean of the same seasonal position over the previous four weeks.
-    \item \textbf{Four-week weekly median}: the corresponding four-week median.
-    \item \textbf{Lag ridge}: ridge regression on recent, daily, and weekly lags with calendar sine--cosine terms.
-    \item \textbf{Short-window log-lag ridge}: lag ridge fitted to $\log(1+y_t)$ on a short rolling window.
-    \item \textbf{Long-window log-lag ridge}: the same model using the full rolling window.
-    \item \textbf{ARIMA}: a rolling ARIMA$(2,0,1)$ forecast.
-    \item \textbf{ETS}: exponential smoothing with daily seasonality.
-    \item \textbf{EWMA trend}: an exponentially weighted local level and trend combined with a seasonal anchor.
-    \item \textbf{MLP calendar}: a multilayer perceptron using lagged values and calendar features.
-\end{enumerate}
-The average model is their pointwise arithmetic mean after aligning forecast origins across models.

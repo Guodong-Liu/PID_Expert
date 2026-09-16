@@ -168,7 +168,7 @@ PID-Expert aggregation uses the same library of $M=343$ controllers in all three
 
 \subsection{Real-data applications}
 
-In this subsection, we use two empirical datasets to examine the proposed method. In order to test the performance under different forecasting models, three representative forecasters and one forecast combination model are reported. The naive forecast uses $\widehat y_{t|t-1}=y_{t-1}$; daily naive uses the observation one daily seasonal period earlier; EWMA trend combines an exponentially weighted local level and trend with a seasonal anchor. The average model combines 13 common forecasts listed in \Cref{app:forecast-models} with equal weights.
+In this subsection, we use two empirical datasets to examine the proposed method. In order to test the performance under different forecasting models, we consider three single methods (random walk with drift, \textit{rwf}; exponential smoothing algorithm, \textit{ets}; neural network time series forecasts, \textit{nnetar}) implemented in the \textit{forecast} package in R \cite{hyndman2024} and an average model combines the former three models and theta (\textit{thetaf}), TBATS (\textit{tbats}), STLM-AR (\textit{stlm}) with equal weights. 
 
 \subsubsection{Energy consumption in Ordos}
 

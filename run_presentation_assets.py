@@ -358,7 +358,16 @@ def build_gibbs_assets() -> None:
 
     summary = summarize_by_group(
         interval_rows,
-        ["coverage", "mean_width", "median_width", "min_rolling_coverage", "mean_instant_gap"],
+        [
+            "coverage",
+            "mean_width",
+            "median_width",
+            "interval_score",
+            "msis",
+            "msis_scale",
+            "min_rolling_coverage",
+            "mean_instant_gap",
+        ],
     )
     write_csv(summary, DATA_DIR / "gibbs_interval_summary.csv")
     plot_presentation_mu(mu_by_scenario)
