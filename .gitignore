@@ -24,3 +24,6 @@ venv/
 # Local R dependencies and temporary files
 .r-library/
 .r-tmp/
+
+# Private data
+/data_raw/energy_data_sum_by_date.csv

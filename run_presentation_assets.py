@@ -389,7 +389,7 @@ def build_real_data_timeseries() -> None:
     fig, ax = plt.subplots(figsize=(12.8, 4.5))
     ax.plot(energy["DATE"], energy_value, color="#111111", linewidth=1.6)
     ax.set_xlabel("Date")
-    ax.set_ylabel(r"Energy use ($10^3$ kWh)")
+    ax.set_ylabel(r"Electricity demand ($10^3$ kWh)")
     ax.grid(True, alpha=0.22)
     ax.xaxis.set_major_locator(mdates.WeekdayLocator(interval=2))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d"))
@@ -658,12 +658,7 @@ def plot_rolling_trajectories(
 
 def build_empirical_metric_figures() -> None:
     """Read current empirical results; never refit obsolete forecasters."""
-    build_r_empirical_figures(EMPIRICAL_RESULT_DIR)
-    for dataset in ("energy", "bikeshare"):
-        frame = pd.read_csv(EMPIRICAL_RESULT_DIR / f"{dataset}_rolling_metrics.csv.gz")
-        frame.to_csv(DATA_DIR / f"{dataset}_rolling_metrics.csv", index=False)
-    for name in ("energy_rolling_trajectories.png", "bikeshare_rolling_boxplots.png"):
-        shutil.copy2(EMPIRICAL_RESULT_DIR / "figures" / name, FIG_DIR / name)
+    build_r_empirical_figures(DATA_DIR, FIG_DIR)
 
 
 def copy_empirical_table() -> None:
@@ -673,14 +668,13 @@ def copy_empirical_table() -> None:
     shutil.copy2(src, dst)
 
 
-def build_r_empirical_figures(result_dir: Path) -> None:
+def build_r_empirical_figures(data_dir: Path, output_dir: Path = FIG_DIR) -> None:
     """Draw the two empirical figures from saved rolling metrics."""
     set_presentation_style()
-    output = result_dir / "figures"
-    energy = pd.read_csv(result_dir / "energy_rolling_metrics.csv.gz", parse_dates=["timestamp"])
-    bike = pd.read_csv(result_dir / "bikeshare_rolling_metrics.csv.gz", parse_dates=["timestamp"])
-    plot_rolling_trajectories(energy, "energy", output)
-    plot_rolling_boxplots(bike, "bikeshare", output)
+    energy = pd.read_csv(data_dir / "energy_rolling_metrics.csv.gz", parse_dates=["timestamp"])
+    bike = pd.read_csv(data_dir / "bikeshare_rolling_metrics.csv.gz", parse_dates=["timestamp"])
+    plot_rolling_trajectories(energy, "energy", output_dir)
+    plot_rolling_boxplots(bike, "bikeshare", output_dir)
 
 
 def main() -> None:
@@ -689,7 +683,7 @@ def main() -> None:
     parser.add_argument("--r-empirical-dir", type=Path, default=None)
     args = parser.parse_args()
     if args.r_empirical_dir is not None:
-        build_r_empirical_figures(args.r_empirical_dir)
+        build_r_empirical_figures(args.r_empirical_dir, FIG_DIR)
         return
     set_presentation_style()
     FIG_DIR.mkdir(parents=True, exist_ok=True)

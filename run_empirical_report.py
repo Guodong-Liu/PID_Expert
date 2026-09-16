@@ -1,12 +1,11 @@
-"""Run the fixed Energy and Bikeshare empirical experiment."""
+"""Run the public Bikeshare and optional private Energy experiments."""
 
 from __future__ import annotations
 
 import argparse
-import hashlib
-import json
-import platform
+import shutil
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import numpy as np
@@ -31,6 +30,8 @@ ALPHA = 0.1
 CODE_DIR = Path(__file__).resolve().parent
 DATA_DIR = CODE_DIR / "data_raw"
 DEFAULT_OUTPUT_DIR = CODE_DIR / "results" / "empirical"
+PRESENTATION_DATA_DIR = CODE_DIR / "results" / "presentation_assets" / "data"
+RESULT_FILE = "empirical_all_methods.csv"
 DEFAULT_FORECASTS = DISPLAY_MODELS
 MODEL_LABELS = R_MODEL_LABELS
 
@@ -111,16 +112,14 @@ def calibration_method_metrics(
 
 
 
-def evaluate_forecasts(series, config, predictions, output_dir, initial_training_length=None):
+def evaluate_forecasts(series, config, predictions, initial_training_length=None):
     start = config.fit_window if initial_training_length is None else initial_training_length
     y = series.y[start:]
     timestamps = series.timestamps[start:]
     scale = seasonal_naive_mae_scale(series.y, config.daily_period)
     choices = {name: predictions[name] for name in DISPLAY_MODELS if name != "all_models_average"}
     choices["all_models_average"] = average_forecasts([predictions[m] for m in R_MODELS])
-    all_rows, forecast_rows, rolling_parts = [], [], []
-    trace_dir = output_dir / "trajectories" / series.name
-    trace_dir.mkdir(parents=True, exist_ok=True)
+    all_rows, rolling_parts = [], []
     for model, prediction in choices.items():
         prediction = prediction[start:]
         scores = np.abs(y - prediction)
@@ -129,7 +128,6 @@ def evaluate_forecasts(series, config, predictions, output_dir, initial_training
             scores, alpha=ALPHA, proportional_window=config.proportional_window,
             aggregation_horizon=config.aggregation_horizon, bq_warmup_length=config.bq_warmup_length,
             adaptive_calibration_window=config.adaptive_calibration_window, q0=0.0, clip_q_min=0.0)
-        trace_parts = []
         for method in METHOD_ORDER:
             result = methods[method]
             q = np.asarray(result["q"])
@@ -145,97 +143,80 @@ def evaluate_forecasts(series, config, predictions, output_dir, initial_training
                        underlying_models="+".join(R_MODELS) if model == "all_models_average" else model)
             all_rows.append(row)
             roll_start = config.evaluation_burn_in + config.evaluation_window
-            trace = pd.DataFrame({"timestamp": timestamps, "y": y, "prediction": prediction,
-                                  "score": scores, "q": q, "error": errors,
-                                  "lower": prediction - q, "upper": prediction + q,
-                                  "method": method, "forecast_model": model,
-                                  "dataset": series.name,
-                                  "evaluated": np.arange(len(y)) >= config.evaluation_burn_in})
-            trace_parts.append(trace)
             rolling_parts.append(pd.DataFrame({
                 "dataset": series.name, "forecast_model": model, "method": method,
                 "timestamp": timestamps[roll_start:],
                 "rolling_coverage": trailing_mean(1 - errors, config.evaluation_window)[roll_start:],
                 "rolling_mean_width": trailing_mean(2 * q, config.evaluation_window)[roll_start:]}))
-        pd.concat(trace_parts, ignore_index=True).to_csv(trace_dir / f"{model}.csv.gz", index=False)
-        burn = config.evaluation_burn_in
-        forecast_rows.append({"dataset": series.name, "forecast_model": model,
-                              "mae": float(scores[burn:].mean()),
-                              "rmse": float(np.sqrt(np.mean((y[burn:] - prediction[burn:]) ** 2))),
-                              "warmup_score_max": float(scores[:burn].max()),
-                              "warmup_score_q90": float(np.quantile(scores[:burn], .9)),
-                              "eval_n": len(y) - burn})
-        pd.DataFrame(all_rows).to_csv(output_dir / f"{series.name}_method_summary.csv", index=False)
         pid = all_rows[-1]
         print(f"  PID-Expert: coverage={pid['coverage']:.4f}, width={pid['mean_width']:.3f}, "
               f"MSIS={pid['msis']:.3f}", flush=True)
-    rolling = pd.concat(rolling_parts, ignore_index=True)
-    rolling.to_csv(output_dir / f"{series.name}_rolling_metrics.csv.gz", index=False)
-    return all_rows, forecast_rows
+    return all_rows, pd.concat(rolling_parts, ignore_index=True)
+
+
+def remove_legacy_outputs(output_dir: Path) -> None:
+    for name in (
+        "figures",
+        "forecast_cache",
+        "trajectories",
+        "bikeshare_method_summary.csv",
+        "bikeshare_rolling_metrics.csv.gz",
+        "empirical_all_method.csv",
+        "energy_method_summary.csv",
+        "energy_rolling_metrics.csv.gz",
+        "forecast_diagnostics.csv",
+        "forecast_summary.csv",
+        "run_manifest.json",
+        "verification.json",
+    ):
+        path = output_dir / name
+        if path.is_dir():
+            shutil.rmtree(path)
+        elif path.exists():
+            path.unlink()
 
 
 
 def run_experiment(args) -> None:
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
+    remove_legacy_outputs(output_dir)
     if not args.recompute:
-        if not args.skip_plots:
-            from run_presentation_assets import build_r_empirical_figures
-            build_r_empirical_figures(output_dir)
         return
 
-    all_rows, forecast_rows, diagnostics, manifests = [], [], [], {}
-    datasets = (
-        (load_energy_series(DATA_DIR / "energy_data_sum_by_date.csv"), ENERGY_CONFIG),
+    all_rows = []
+    PRESENTATION_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    datasets = [
         (load_bikeshare_series(DATA_DIR / "capital_bikeshare_hourly_usage.csv"), BIKESHARE_CONFIG),
-    )
-    for series, config in datasets:
-        start = INITIAL_TRAINING_DAYS[series.name] * config.daily_period
-        predictions, info, settings = build_r_forecast_cache(
-            series, config, output_dir / "forecast_cache", rscript=args.rscript,
-            workers=args.workers, seed=SEED, refit_days=1, slow_refit_days=7,
-            force=args.force_refit, initial_training_length=start)
-        rows, forecast_info = evaluate_forecasts(series, config, predictions, output_dir, start)
-        all_rows.extend(rows)
-        forecast_rows.extend(forecast_info)
-        for item in info:
-            item["cache_file"] = Path(item["cache_file"]).resolve().relative_to(output_dir.resolve()).as_posix()
-        diagnostics.extend(info)
-        manifests[series.name] = settings
+    ]
+    if args.dataset == "all":
+        datasets.insert(0, (load_energy_series(DATA_DIR / "energy_data_sum_by_date.csv"), ENERGY_CONFIG))
+    with TemporaryDirectory(prefix="pid_expert_forecasts_") as temporary_cache:
+        for series, config in datasets:
+            start = INITIAL_TRAINING_DAYS[series.name] * config.daily_period
+            predictions, _, _ = build_r_forecast_cache(
+                series, config, Path(temporary_cache), rscript=args.rscript,
+                workers=args.workers, seed=SEED, refit_days=1, slow_refit_days=7,
+                initial_training_length=start)
+            rows, rolling = evaluate_forecasts(series, config, predictions, start)
+            all_rows.extend(rows)
+            rolling.to_csv(PRESENTATION_DATA_DIR / f"{series.name}_rolling_metrics.csv.gz", index=False)
 
-    pd.DataFrame(all_rows).to_csv(output_dir / "empirical_all_methods.csv", index=False)
-    pd.DataFrame(forecast_rows).to_csv(output_dir / "forecast_summary.csv", index=False)
-    pd.DataFrame(diagnostics).to_csv(output_dir / "forecast_diagnostics.csv", index=False)
-    manifest = {
-        "datasets": manifests, "initial_training_days": INITIAL_TRAINING_DAYS,
-        "display_models": DISPLAY_MODELS, "average_models": list(R_MODELS),
-        "seed": SEED, "python": platform.python_version(),
-        "arguments": {key: str(value) if isinstance(value, Path) else value
-                      for key, value in vars(args).items()},
-        "source_hashes": {name: hashlib.sha256((CODE_DIR / name).read_bytes()).hexdigest()
-                          for name in ("baselines.py", "pid_expert.py", "experiment_utils.py",
-                                       "forecast_models.py", "run_empirical_report.py")},
-    }
-    (output_dir / "run_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
-    if not args.skip_plots:
-        from run_presentation_assets import build_r_empirical_figures
-        build_r_empirical_figures(output_dir)
-    print(f"Empirical results: {output_dir}", flush=True)
+    pd.DataFrame(all_rows).to_csv(output_dir / RESULT_FILE, index=False)
+    print(f"Empirical results: {output_dir / RESULT_FILE}", flush=True)
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--recompute", dest="recompute", action="store_true",
-                      help="recompute calibration; reuse matching point forecasts (default)")
+                      help="recompute point forecasts and calibration (default)")
     mode.add_argument("--from-cache", dest="recompute", action="store_false",
-                      help="rebuild figures from saved empirical results")
+                      help="keep the saved empirical result without recomputing")
     parser.set_defaults(recompute=True)
+    parser.add_argument("--dataset", choices=("bikeshare", "all"), default="bikeshare")
     parser.add_argument("--rscript", default=None)
     parser.add_argument("--workers", type=int, default=3, help="concurrent R model jobs")
-    parser.add_argument("--force-refit", action="store_true",
-                        help="regenerate all six R point forecast paths")
-    parser.add_argument("--skip-plots", action="store_true")
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT_DIR)
     return parser.parse_args()
 

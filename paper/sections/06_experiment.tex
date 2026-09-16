@@ -170,18 +170,18 @@ PID-Expert aggregation uses the same library of $M=343$ controllers in all three
 
 In this subsection, we use two empirical datasets to examine the proposed method. In order to test the performance under different forecasting models, we consider three single methods (random walk with drift, \textit{rwf}; exponential smoothing algorithm, \textit{ets}; neural network time series forecasts, \textit{nnetar}) implemented in the \textit{forecast} package in R \cite{hyndman2024} and an average model combines the former three models and theta (\textit{thetaf}), TBATS (\textit{tbats}), STLM-AR (\textit{stlm}) with equal weights. 
 
-\subsubsection{Energy consumption in Ordos}
+\subsubsection{Electricity demand in Ordos}
 
-The energy series contains operational metering data from Ordos, China, sampled every 15 minutes. We use 9600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with energy consumption in kWh as the response. The upper panel in \Cref{fig:real-series} displays the energy consumption over the period. The local adaptation and initial score windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.128$. Widths are reported in $10^3$ kWh.
+Forecasting the electricity demand is a crucial component of power system operation and planning, and its forecasting accuracy directly affects power dispatch, generation scheduling, and the safe and stable operation of the power grid \cite{LIPIECKI20261215,WERON20141030,kath2021conformal}. The electricity series we use contains operational metering data of about 100 companies from Ordos, China, sampled every 15 minutes. We use 9600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with electricity demand in kWh as the response. The upper panel in \Cref{fig:real-series} displays the demand over the period the jump on 1 October and 1 November may caused by the holidays and environment policies. The local adaptation and initial score windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.128$. Widths are reported in $10^3$ kWh.
 
-\Cref{tab:energy-results} shows the results for all four calibration methods. Coverage values for PID-Expert aggregation lie between $0.900$ and $0.905$ across the forecasting models. The comparison methods are also close to the target, with deviations no larger than $0.004$ in the displayed forecasts. PID-Expert aggregation produces shorter intervals than Conformal PID for the naive, EWMA trend, and average model forecasts; the daily naive forecast is essentially tied. Its MSIS is lower than Conformal PID in all four comparisons. DtACI and AgACI remain competitive, although their coverage deviations and efficiency rankings vary across forecasting models.
+\Cref{tab:energy-results} shows the results for all four calibration methods. PID-Expert aggregation produces shorter intervals than Conformal PID for all the four methods while keeping close to the coverage of 0.9. It also shows better MSIS in ETS, NNAR and Average model while AgACI performs better in Random walk.
 
 \begin{figure}[!htbp]
     \centering
     \begin{subfigure}{0.98\textwidth}
         \centering
         \includegraphics[width=\textwidth]{energy_timeseries.png}
-        \caption{Ordos energy consumption from 24 September 2025 to 1 January 2026.}
+        \caption{Ordos electricity demand from 24 September 2025 to 1 January 2026.}
     \end{subfigure}
     \vspace{0.1cm}
     \begin{subfigure}{0.98\textwidth}
@@ -196,12 +196,12 @@ The energy series contains operational metering data from Ordos, China, sampled 
 \begin{table}[!htbp]
     \centering
     \begin{threeparttable}
-    \caption{Results for the Ordos energy application, reporting empirical coverage, mean and median interval width, and MSIS. Widths are measured in $10^3$ kWh.}
+    \caption{Results for the Ordos electricity demand, reporting empirical coverage, mean and median interval width, and MSIS. Widths are measured in $10^3$ kWh.}
     \label{tab:energy-results}
     \scriptsize
     \input{tables/energy_results.tex}
     \begin{tablenotes}[flushleft]\footnotesize
-        \item MSIS uses the MAE scale of the daily seasonal naive forecast. Forecasts have starting points that differ across models, so sample sizes vary.
+        \item MSIS uses the MAE scale of the daily seasonal naive forecast. 
     \end{tablenotes}
     \end{threeparttable}
 \end{table}
@@ -209,11 +209,11 @@ The energy series contains operational metering data from Ordos, China, sampled 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{energy_rolling_trajectories.png}
-    \caption{Ordos energy results showing rolling coverage and rolling mean width under the four forecasting models. The horizontal dashed line indicates target coverage 0.9, and PID-Expert aggregation is highlighted in red.}
+    \caption{Ordos electricity demand results showing rolling coverage and rolling mean width under the four forecasting models. The horizontal dashed line indicates target coverage 0.9, and PID-Expert aggregation is highlighted in red.}
     \label{fig:energy-rolling-trajectories}
 \end{figure}
 
-\Cref{fig:energy-rolling-trajectories} shows that the average coverages in \Cref{tab:energy-results} do not arise from identical local behavior. PID-Expert aggregation generally tracks Conformal PID while using shorter intervals, although DtACI and AgACI can be locally narrower at the cost of more pronounced coverage deviations.
+\Cref{fig:energy-rolling-trajectories} shows that the coverage of our method keeps close to the target most of the time and gives shorter interval width than Conformal PID on all the four forecasting models during the evaluation period.
 
 
 \subsubsection{Capital Bikeshare data}
@@ -233,7 +233,7 @@ The Capital Bikeshare series contains hourly trip counts for the Washington, DC 
     \end{threeparttable}
 \end{table}
 
-The results are shown in \Cref{tab:bikeshare-results}. PID-Expert aggregation covers between $0.900$ and $0.902$ for the three individual forecasts, while its coverage under the average model is $0.896$. For naive, daily naive, and EWMA trend, PID-Expert aggregation reduces mean width relative to Conformal PID by $3.0\%$, $5.8\%$, and $8.3\%$, respectively, while retaining comparable coverage. PID-Expert aggregation has the smallest mean width for the daily naive and average model forecasts; DtACI is slightly shorter for naive and EWMA trend but undercovers in all four cases. AgACI has the lowest MSIS but wider mean intervals than PID-Expert aggregation.
+The results are shown in \Cref{tab:bikeshare-results}. PID-Expert aggregation shows obvious shorter interval width over all the methods and models while still maintaining a good coverage performance. Our method reduces interval width to Conformal PID by 4.8\%, 5.5\%, 6.4\% and 6.6\% with a little cost of coverage lower than 0.003.
 
 \begin{figure}[!htbp]
     \centering
@@ -242,6 +242,6 @@ The results are shown in \Cref{tab:bikeshare-results}. PID-Expert aggregation co
     \label{fig:bikeshare-rolling-boxplots}
 \end{figure}
 
-\Cref{fig:bikeshare-rolling-boxplots} reveals differences in local behavior that are not apparent from the aggregate results alone. For the naive, daily naive, and EWMA trend forecasts, the rolling coverage of PID-Expert aggregation remains centered close to the nominal level, while its distribution of rolling widths is generally shifted to the left of that of Conformal PID. The reductions are particularly visible for the daily naive and EWMA trend forecasts and extend to the upper tail of the width distribution, indicating that the efficiency gain is not driven by only a few time points. DtACI produces comparable or occasionally narrower intervals, but its rolling coverage is more frequently below the target, whereas AgACI tends to be more conservative, especially under the daily naive forecast.
+\Cref{fig:bikeshare-rolling-boxplots} reveals differences in local behavior that are not apparent from the aggregate results alone. PID-Expert aggregation shows lower variance in random walk, NNAR and the average model. As for the mean width, our method shows lower mean width and has lower upper whisker which means that out method can produce shorter intervals stablely.
 
 \FloatBarrier
