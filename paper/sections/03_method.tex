@@ -27,7 +27,7 @@ After observing the response, we compute each expert's miscoverage indicator
 \begin{equation*}
     err_t^{(m)}=\ind\{s_t>q_t^{(m)}\}.
 \end{equation*}
-Each controller follows the PID formulation in \Cref{eq:pid-update}, using its own parameters and miscoverage feedback. Specifically, its threshold are updated as
+Each controller follows the PID formulation in \Cref{eq:pid-update}, using its own parameters and miscoverage feedback. Specifically, its threshold is updated as
 \begin{equation*}
     q_{t+1}^{(m)}
     =\left[
@@ -86,7 +86,7 @@ The resulting weights are then used to aggregate the experts' candidate threshol
 \begin{equation*}
     q_{t+1}=\sum_{m=1}^M w_{t+1}^{(m)}q_{t+1}^{(m)},
 \end{equation*}
-yielding the prediction interval, $[\widehat y_{t+1|t}-q_{t+1},\widehat y_{t+1|t}+q_{t+1}]$.
+yielding the prediction interval $[\widehat y_{t+1|t}-q_{t+1},\widehat y_{t+1|t}+q_{t+1}]$.
 
 \Cref{alg:pid-expert} summarizes the procedure. Conditional on the point forecast and shared score information, the computational and storage costs at each round are both $O(M)$, assuming that the controller states have fixed dimension. The loss and PID updates for individual experts can be performed in parallel.
 
