@@ -1,4 +1,4 @@
-"""Run the public Bikeshare and optional private Energy experiments."""
+"""Run the empirical experiments."""
 
 from __future__ import annotations
 

@@ -40,7 +40,7 @@ Simulation tables and numerical results are written to `results/simulations/`.
 ```powershell
 python -B run_empirical_report.py
 ```
-The electricity data is not offer due to confidentiality considerations. The final empirical table is written to `results/empirical/`.
+The electricity data is not offered due to confidentiality considerations. The final empirical table is written to `results/empirical/`.
 
 3. After the simulation and empirical results are available, generate the figures and copied data used for presentation and paper assets:
 

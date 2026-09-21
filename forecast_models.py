@@ -1,4 +1,4 @@
-"""Dataset loading, forecast configuration, and native R prediction caches."""
+"""Dataset loading, forecast configuration, and native R predictions."""
 
 from __future__ import annotations
 
