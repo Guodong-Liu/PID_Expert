@@ -53,7 +53,6 @@ EMPIRICAL_DATASET_TITLES = {
     "bikeshare": "Capital Bikeshare",
 }
 BOXPLOT_FACET_LABELS = MODEL_LABELS
-PRESENTATION_MODEL_LABELS = MODEL_LABELS
 
 
 def set_presentation_style() -> None:
@@ -376,7 +375,7 @@ def build_gibbs_assets() -> None:
 
 def build_real_data_timeseries() -> None:
 
-    energy_path = ADVISOR_DIR / "data_raw" / "energy_data_sum_by_date.csv"
+    energy_path = ADVISOR_DIR / "data_raw" / "energy_data_sum_by_date_excl2_clean.csv"
     bike_path = ADVISOR_DIR / "data_raw" / "capital_bikeshare_hourly_usage.csv"
 
     energy = pd.read_csv(energy_path)
@@ -391,9 +390,9 @@ def build_real_data_timeseries() -> None:
     ax.set_xlabel("Date")
     ax.set_ylabel(r"Electricity demand ($10^3$ kWh)")
     ax.grid(True, alpha=0.22)
-    ax.xaxis.set_major_locator(mdates.WeekdayLocator(interval=2))
-    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m-%d"))
-    fig.autofmt_xdate(rotation=25, ha="right")
+    ax.margins(x=0.05)
+    ax.xaxis.set_major_locator(mdates.MonthLocator())
+    ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y-%m"))
     fig.tight_layout()
     fig.savefig(FIG_DIR / "energy_timeseries.png", bbox_inches="tight")
     plt.close(fig)
@@ -568,94 +567,6 @@ def plot_rolling_boxplots(
     return png_path
 
 
-def plot_rolling_trajectories(
-    frame: pd.DataFrame,
-    dataset: str,
-    output_dir: Path,
-    models: tuple[str, ...] | None = None,
-    model_labels: dict[str, str] | None = None,
-) -> Path:
-    """Draw trajectories after the common forecast-model start time."""
-
-    width_scale, width_label = empirical_width_scale(dataset)
-    models = DEFAULT_FORECASTS if models is None else models
-    labels_by_model = PRESENTATION_MODEL_LABELS if model_labels is None else model_labels
-    model_starts = frame.groupby("forecast_model", observed=True)["timestamp"].min()
-    common_start = pd.Timestamp(model_starts.max())
-    common_frame = frame.loc[pd.to_datetime(frame["timestamp"]) >= common_start].copy()
-    common_end = pd.Timestamp(common_frame["timestamp"].max())
-
-    fig, axes = plt.subplots(len(models), 2, figsize=(16.5, 3.5 * len(models)), sharex="col", squeeze=False)
-
-    for row_index, model_name in enumerate(models):
-        model_frame = common_frame.loc[common_frame["forecast_model"] == model_name]
-        coverage_ax = axes[row_index, 0]
-        width_ax = axes[row_index, 1]
-
-        for method in METHOD_ORDER:
-            method_frame = model_frame.loc[model_frame["method"] == method]
-            linewidth = 2.2 if method == "PID-expert" else 1.35
-            zorder = 4 if method == "PID-expert" else 2
-            coverage_ax.plot(
-                method_frame["timestamp"],
-                method_frame["rolling_coverage"],
-                color=METHOD_COLORS[method],
-                linestyle=METHOD_LINESTYLES[method],
-                linewidth=linewidth,
-                label=METHOD_LABELS[method],
-                zorder=zorder,
-            )
-            width_ax.plot(
-                method_frame["timestamp"],
-                method_frame["rolling_mean_width"] / width_scale,
-                color=METHOD_COLORS[method],
-                linestyle=METHOD_LINESTYLES[method],
-                linewidth=linewidth,
-                label=METHOD_LABELS[method],
-                zorder=zorder,
-            )
-
-        coverage_ax.axhline(1.0 - ALPHA, color="#555555", linestyle="--", linewidth=1.2, alpha=0.9)
-        coverage_ax.set_ylim(*empirical_coverage_limits(model_frame["rolling_coverage"].to_numpy(dtype=float)))
-        coverage_ax.set_ylabel("Rolling coverage", fontsize=11.5)
-        width_ax.set_ylabel(width_label, fontsize=11.5)
-        coverage_ax.set_title(labels_by_model[model_name], fontsize=14, fontweight="bold")
-        width_ax.set_title(labels_by_model[model_name], fontsize=14, fontweight="bold")
-
-        for ax in (coverage_ax, width_ax):
-            ax.set_xlim(common_start, common_end)
-            ax.grid(True, color="#dddddd", linewidth=0.7, alpha=0.75)
-            ax.tick_params(axis="both", labelsize=10)
-            ax.set_axisbelow(True)
-            for spine in ax.spines.values():
-                spine.set_color("#777777")
-                spine.set_linewidth(0.8)
-
-    for ax in axes[-1, :]:
-        locator = mdates.AutoDateLocator(minticks=4, maxticks=7)
-        ax.xaxis.set_major_locator(locator)
-        ax.xaxis.set_major_formatter(mdates.ConciseDateFormatter(locator))
-        ax.set_xlabel("Time", fontsize=12)
-
-    handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(
-        handles,
-        labels,
-        loc="upper center",
-        bbox_to_anchor=(0.5, 0.975),
-        ncol=4,
-        frameon=False,
-        fontsize=11.5,
-    )
-    fig.tight_layout(rect=(0.02, 0.015, 0.99, 0.955), h_pad=1.4, w_pad=1.8)
-    output_dir.mkdir(parents=True, exist_ok=True)
-    png_path = output_dir / f"{dataset}_rolling_trajectories.png"
-    fig.savefig(png_path, dpi=300, bbox_inches="tight")
-    plt.close(fig)
-    print(f"{dataset} common trajectory start: {common_start}")
-    return png_path
-
-
 def build_empirical_metric_figures() -> None:
     """Read current empirical results; never refit obsolete forecasters."""
     build_r_empirical_figures(DATA_DIR, FIG_DIR)
@@ -669,11 +580,9 @@ def copy_empirical_table() -> None:
 
 
 def build_r_empirical_figures(data_dir: Path, output_dir: Path = FIG_DIR) -> None:
-    """Draw the two empirical figures from saved rolling metrics."""
+    """Draw Bikeshare boxplots from saved rolling metrics."""
     set_presentation_style()
-    energy = pd.read_csv(data_dir / "energy_rolling_metrics.csv.gz", parse_dates=["timestamp"])
     bike = pd.read_csv(data_dir / "bikeshare_rolling_metrics.csv.gz", parse_dates=["timestamp"])
-    plot_rolling_trajectories(energy, "energy", output_dir)
     plot_rolling_boxplots(bike, "bikeshare", output_dir)
 
 

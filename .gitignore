@@ -26,4 +26,4 @@ venv/
 .r-tmp/
 
 # Private data
-/data_raw/energy_data_sum_by_date.csv
+/data_raw/energy_data_sum_by_date*.csv
