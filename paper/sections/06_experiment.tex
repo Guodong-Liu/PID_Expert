@@ -1,7 +1,7 @@
 \section{Experiments}
 \label{sec:experiments}
 
-We evaluate PID-Expert aggregation through simulations featuring nonlinear dynamics and distributional shifts, together with empirical applications to energy consumption in Ordos and hourly trip counts from Capital Bikeshare. The common experimental design and evaluation criteria are summarized below.
+In this subsection, we evaluate the proposed PID-Expert aggregation method under two simulation designs: a nonlinear autoregressive process with exogenous predictors, and Gaussian sequences characterized by stationary, gradually evolving, or abruptly shifting means.
 
 \begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=0.2em]
 
@@ -24,7 +24,7 @@ MSIS is the average interval score over the evaluation period divided by the mea
 
 \subsection{Simulations}
 
-In this subsection, we evaluate the proposed aggregation method using two simulated settings.
+In this subsection, we evaluate the proposed aggregation method using two simulation designs: a nonlinear autoregressive process with exogenous predictors and Gaussian sequences with stationary, gradually changing, or abruptly changing means.
 
 \subsubsection{Nonlinear simulation}
 
@@ -37,7 +37,7 @@ The first experiment follows the nonlinear data-generating process of \citet{wan
     +0.3x_{2,t}
     +\varepsilon_t,
 \end{equation*}
-where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and $\varepsilon_t$ is Gaussian white noise with standard deviation $0.1$. After an appropriate burn-in period, we generate 2000 data points.
+where $x_{1,t},x_{2,t}\stackrel{\mathrm{iid}}{\sim}\operatorname{Unif}(0,1)$ and $\varepsilon_t$ is Gaussian white noise with standard deviation $0.1$. After an appropriate burn-in period, we generate 2,000 data points.
 
 One-step-ahead point forecasts are produced by a feed-forward neural network with a single hidden layer, using lagged responses and the two exogenous predictors as inputs. Following the neural autoregression design of \citet{wang2024cpts}, the model is refitted at each forecast origin using a rolling training window of 500 observations, with a calibration window of the same length. Conformal PID and PID-Expert use the same Theta model scorecaster \citep{assimakopoulos2000}. The PID-Expert library contains $M=343$ controllers. We set $L_0=500$ and $L=100$, yielding $\sigma=0.005$ and $\xi=0.299$.
 
@@ -97,15 +97,14 @@ rather than relying on a single prespecified configuration throughout.
 
 Following \citet{gibbs2024}, we consider three Gaussian simulation settings with stationary, gradually changing, and abruptly changing means. Conditional on the mean trajectory, observations are independent and satisfy
 \begin{equation*}
-    Y_t\mid\mu_t\sim N(\mu_t,1),
-    \qquad t=1,\ldots,6000.
+    Y_t\mid\mu_t\sim N(\mu_t,1).
 \end{equation*}
-The three settings differ only in the evolution of $\mu_t$.
+For each setting, we generate a sequence of 6,000 observations. The three settings differ only in the evolution of $\mu_t$.
 
-\paragraph{Stationary}
+\textbf{Stationary.}
 The mean remains fixed at $\mu_t=0$, so the observations are independent standard normal random variables.
 
-\paragraph{Smooth shift}
+\textbf{Smooth shift.}
 The mean evolves gradually through serially correlated increments. At the
 update times, it follows
 \begin{equation*}
@@ -116,7 +115,7 @@ update times, it follows
 \end{equation*}
 starting from $m_0=m_1=0$. Each mean value is held fixed for five consecutive observations, so that $\mu_t=m_{\lceil t/5\rceil}$.
 
-\paragraph{Jump shift}
+\textbf{Jump shift.}
 The sequence is divided into three equal segments. Within each segment, the mean alternates every 500 observations between $-0.075$ and $0.075$ in the first and last segments, and between $-1.5$ and $1.5$ in the middle segment. The resulting design introduces two abrupt transitions between regimes with markedly different magnitudes of distributional change.
 
 We adapt these settings to symmetric prediction intervals, using the nonconformity score $s_t=|Y_t|$ and reporting $[-q_t,q_t]$ for all four conformal methods we consider. In the jump setting, the distribution of $|Y_t|$ changes with the magnitude of the mean but not on its sign, so sign reversals within a segment leave the score distribution unchanged.
@@ -139,7 +138,7 @@ PID-Expert aggregation uses the same library of $M=343$ controllers in all three
     \small
     \input{tables/gibbs_results.tex}
     \begin{tablenotes}[flushleft]\footnotesize
-        \item Minimum rolling coverage is computed over windows of 500 observations within each trial and then averaged across trials.
+        \item Minimum rolling coverage is calculated within each trial and averaged across 100 trials
     \end{tablenotes}
     \end{threeparttable}
 \end{table}
@@ -168,7 +167,7 @@ PID-Expert aggregation uses the same library of $M=343$ controllers in all three
 
 \subsection{Real-data applications}
 
-In this subsection, we use two empirical datasets to examine the proposed method. In order to test the performance under different forecasting models, we consider three single methods (random walk with drift, \textit{rwf}; exponential smoothing algorithm, \textit{ets}; neural network time series forecasts, \textit{nnetar}) implemented in the \textit{forecast} package in R \citep{hyndman2024} used by \citet{montero2020fforma} and an average model combines the former three models and theta (\textit{thetaf}), TBATS (\textit{tbats}), STLM-AR (\textit{stlm}) with equal weights.
+In this subsection, we use two real-world datasets to evaluate the proposed method. Following \citet{montero2020fforma}, we consider six forecasting methods: random walk with drift, automatic exponential smoothing (Auto ETS), feed-forward neural networks with a single hidden layer (NNAR), Theta, TBATS, and STLM-AR. These methods are implemented using the \textit{forecast} package in R \citep{hyndman2024}. To examine performance under different forecasting specifications, we report results for the first three individual models and for an equally weighted average forecast (Average model) constructed from all six models.
 
 \begin{figure}[!htbp]
     \centering
@@ -188,12 +187,13 @@ In this subsection, we use two empirical datasets to examine the proposed method
 \end{figure}
 
 \subsubsection{Capital Bikeshare data}
-The Capital Bikeshare series contains hourly trip counts for the Washington, DC metropolitan area. We use 8784 observations from 31 May 2025 00:00 to 31 May 2026 23:00. The upper panel in \Cref{fig:real-series} shows pronounced intraday, weekly, and seasonal variation, including lower usage during overnight periods, weekends, and winter months. Here we use whe first 28 days to train the model and we set $L=L_0=168$, which gives $\sigma=0.00298$ and $\xi=0.243$. Widths are measured in rides per hour. The data is publicly available from \url{https://capitalbikeshare.com/system-data}.
+
+The Capital Bikeshare dataset contains hourly trip counts for the Washington, DC metropolitan area. We use 8,784 hourly observations spanning from 00:00 on 31 May 2025 to 23:00 on 31 May 2026. As shown in the upper panel of \Cref{fig:real-series}, the series exhibits pronounced high-frequency periodicity together with substantial seasonal variation in both its level and volatility. Usage is generally higher during the warmer months, declines markedly over the winter, and rises again in spring. The pronounced changes in the level and amplitude of the series provide a challenging setting for online prediction interval calibration. We use the first 28 days to train the forecasting model and set $L=L_0=168$, corresponding to one week of hourly observations. This yields $\sigma=0.00298$ and $\xi=0.243$. Interval widths are measured in rides per hour. The data are publicly available at \url{https://capitalbikeshare.com/system-data}.
 
 \begin{table}[!htbp]
     \centering
     \begin{threeparttable}
-    \caption{Results for the Capital Bikeshare application, reporting empirical coverage, mean and median interval width, and MSIS. Widths are measured in rides per hour.}
+    \caption{Capital Bikeshare results across the four forecasting specifications, reporting empirical coverage, mean and median interval width, and MSIS. Widths are measured in rides per hour.}
     \label{tab:bikeshare-results}
     \scriptsize
 
@@ -201,22 +201,21 @@ The Capital Bikeshare series contains hourly trip counts for the Washington, DC 
     \end{threeparttable}
 \end{table}
 
-The results are shown in \Cref{tab:bikeshare-results}. PID-Expert aggregation shows obvious shorter interval width over all the methods and models while still maintaining a good coverage performance. Our method reduces interval width to Conformal PID by 4.8\%, 5.5\%, 6.4\% and 6.6\% with a little cost of coverage lower than 0.003.
+As shown in \Cref{tab:bikeshare-results}, PID-Expert aggregation yields the smallest mean interval width under all four forecasting specifications while maintaining empirical coverage close to the nominal level of 0.90. Relative to Conformal PID, the mean interval width is reduced by 4.8\%, 5.5\%, 6.4\%, and 6.6\% for random walk with drift, Auto ETS, NNAR, and the Average model, respectively. The corresponding changes in empirical coverage are small, ranging from $-0.003$ to $0.001$, with coverage remaining between 0.896 and 0.900. Although PID-Expert aggregation does not uniformly attain the smallest median width or MSIS, its MSIS values remain close to the best-performing method in each case.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{bikeshare_rolling_boxplots.png}
-    \caption{Capital Bikeshare results showing the distributions of rolling coverage and rolling mean width under the four forecasting models. The red dashed line indicates target coverage 0.9, and the blue dashed lines indicate the median interval width of PID-Expert aggregation.}
+    \caption{Rolling coverage and mean interval width for the Capital Bikeshare application. Dashed lines indicate the nominal coverage level of 0.90 and the median rolling mean width of PID-Expert aggregation.}
     \label{fig:bikeshare-rolling-boxplots}
 \end{figure}
 
-
-\Cref{fig:bikeshare-rolling-boxplots} complements the full-period summaries by showing the distributions of rolling performance. Relative to Conformal PID, PID-Expert aggregation has lower median rolling mean width under all four forecasting models, together with lower upper whiskers in the width distributions. The rolling coverage distributions remain centered near the nominal level, but they are not uniformly more concentrated than those of the competing methods.
+\Cref{fig:bikeshare-rolling-boxplots} further shows the distribution of rolling performance. Across all four forecasting specifications, PID-Expert aggregation achieves lower median rolling mean widths than Conformal PID, while rolling coverage remains centered close to the nominal level of 0.90. These results are consistent with improved interval efficiency without a noticeable deterioration in local coverage.
 
 
 \subsubsection{Electricity demand in Ordos}
 
-Forecasting the electricity demand is a crucial component of power system operation and planning, and its forecasting accuracy directly affects power dispatch, generation scheduling, and the safe and stable operation of the power grid \citep{LIPIECKI20261215,WERON20141030,kath2021conformal,DEVINE2026}. The electricity series we use contains operational metering data of about 100 companies from Ordos, China, sampled every 15 minutes. We use 9600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with electricity demand in kWh as the response. The lower panel in \Cref{fig:real-series} displays the demand over the period. The series is stable most of the time except the jump on 1 October and 1 November could be caused by the holidays and environment policies. The first 14 days are used for training the models mentioned before and the local adaptation and initial score windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.128$. Widths are reported in $10^3$ kWh.
+Forecasting the electricity demand is a crucial component of power system operation and planning, and its forecasting accuracy directly affects power dispatch, generation scheduling, and the safe and stable operation of the power grid \citep{LIPIECKI20261215,WERON20141030,kath2021conformal,DEVINE2026}. The electricity series we use contains operational metering data of about 100 companies from Ordos, China, sampled every 15 minutes. We use 9,600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with electricity demand in kWh as the response. The lower panel in \Cref{fig:real-series} displays the demand over the period. The series is stable most of the time except the jump on 1 October and 1 November could be caused by the holidays and environment policies. The first 14 days are used for training the models mentioned before and the local adaptation and initial score windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.128$. Widths are reported in $10^3$ kWh.
 
 \Cref{tab:energy-results} shows the results of the four methods. PID-Expert aggregation produces shorter intervals than Conformal PID for all the four methods while keeping close to the coverage of 0.9. The mean interval width decreases by approximately 2.2\%-3.2\% and MSIS decreases by 1.2\%-2.7\%. As for DtACI and AgACI, PID-Expert aggregation attains the lowest mean width and MSIS with NNAR and the lowest MSIS with the Avergae model, DtACI produces slightly narrower mean intervals under the other three forecasting models.
 

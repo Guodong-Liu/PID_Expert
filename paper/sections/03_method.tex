@@ -8,7 +8,7 @@ Our objective is to achieve a favorable coverage--efficiency tradeoff under evol
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=\textwidth]{pid_expert_framework.pdf}
-    \caption{PID-Expert aggregation for sequential forecasting. Candidate thresholds form the prediction interval (left); aggregate and expert-level coverage feedback updates the penalty, weights, and PID states for the next round (right).}
+    \caption{Framework of PID-Expert aggregation for sequential forecasting.}
     \label{fig:framework}
 \end{figure}
 
@@ -80,7 +80,7 @@ A pure exponential update may drive an expert's weight close to zero after a pro
     =(1-\sigma)\widetilde w_{t+1}^{(m)}+\frac{\sigma}{M},
     \label{eq:fixed-share-weight-update}
 \end{equation}
-where $0\le\sigma\le1$\todo{Should this range match the assumption in \Cref{sec:parameter}?} is the share parameter. This update retains a fraction $1-\sigma$ of the allocation determined by the losses while redistributing the remaining mass uniformly across the expert library.
+where $0\le\sigma\le1$ is the share parameter. This update retains a fraction $1-\sigma$ of the allocation determined by the losses while redistributing the remaining mass uniformly across the expert library.
 
 The resulting weights are then used to aggregate the experts' candidate thresholds at the next time step,
 \begin{equation*}
