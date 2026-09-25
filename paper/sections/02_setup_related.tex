@@ -159,7 +159,7 @@ where $\eta>0$ is the proportional learning rate that controls the responsivenes
     =
     \{\max(1,t-L_P),\ldots,t-1\}.
 \end{equation*}
-which is based on a lookback window of length $L_P$. In our implementation, we set $R_1=1$ when no previous score is available.
+This range is based on a lookback window of length $L_P$. In our implementation, we set $R_1=1$ when no previous score is available.
 
 The integral component responds to accumulated deviations from the target miscoverage rate through
 \begin{equation*}

@@ -1,7 +1,7 @@
 \section{Experiments}
 \label{sec:experiments}
 
-In this subsection, we evaluate the proposed PID-Expert aggregation method under two simulation designs: a nonlinear autoregressive process with exogenous predictors, and Gaussian sequences characterized by stationary, gradually evolving, or abruptly shifting means.
+In this section, we evaluate the proposed PID-Expert aggregation method through simulations and two real-data applications. The simulations comprise a nonlinear autoregressive process with exogenous predictors and Gaussian sequences characterized by stationary, gradually evolving, or abruptly shifting means.
 
 \begin{enumerate}[label=(\alph*),leftmargin=2.2em,itemsep=0.2em]
 
@@ -12,7 +12,7 @@ In this subsection, we evaluate the proposed PID-Expert aggregation method under
     
     \item For PID-Expert aggregation, we set the multiplier step size to $\nu=0.02$ and fix the width normalization scale using the initial score window, as defined in \Cref{eq:bq-scale}. We use the prespecified reference value $V=1.3533$ in the parameter rule $\sigma=1/(2L)$ and $\xi=\sqrt{\left(\log(2ML)+1\right)/(LV)}$ from \Cref{eq:aggregation-rules}. The expert library is constructed from a parameter grid around the recommended Conformal PID configuration; the grid is specified in \Cref{app:expert-pools}.
     
-    \item We assess coverage using empirical and rolling coverage, and interval efficiency using mean and median width. We also report the mean scaled interval score \citep[MSIS,][]{gneiting2007-st}, which accounts jointly for interval width and the magnitude of coverage failures. For a symmetric interval with half-width $q_t$ and absolute forecast error $s_t$, the interval score \citep{winkler1972} is
+    \item We assess coverage using empirical and rolling coverage and interval efficiency using mean and median width. We also report the mean scaled interval score \citep[MSIS,][]{gneiting2007-st}, which accounts jointly for interval width and the magnitude of coverage failures. For a symmetric interval with half-width $q_t$ and absolute forecast error $s_t$, the interval score \citep{winkler1972} is
 \begin{equation*}
     \operatorname{IS}_t
     =2q_t+\frac{2}{\alpha}(s_t-q_t)_+.
@@ -56,7 +56,7 @@ One-step-ahead point forecasts are produced by a feed-forward neural network wit
 
 \Cref{tab:nonlinear-four-method} reports the results for the simulated series. Bold entries indicate the coverage measure closest to the nominal level and the smallest value for each remaining metric. PID-Expert aggregation achieves empirical coverage of $0.903$, the closest to the nominal level among the four methods, while reducing the mean interval width of Conformal PID from $0.360$ to $0.352$ and its MSIS from $2.513$ to $2.489$. DtACI and AgACI yield narrower intervals and lower MSIS, but their empirical coverage falls below the nominal level, at $0.892$ and $0.894$, respectively. Overall, PID-Expert aggregation improves interval efficiency relative to the single Conformal PID controller while maintaining empirical coverage close to the target. The comparison with the ACI variants illustrates the corresponding tradeoff between interval efficiency and empirical coverage.
 
-\Cref{fig:nonlinear-rolling} shows how coverage and interval width evolve over rolling windows with 100 data points. Conformal PID and PID-Expert aggregation present shallower declines in rolling coverage than DtACI and AgACI, with minimum rolling coverage of $0.860$ and $0.850$, compared with $0.820$ and $0.810$, respectively. PID-Expert aggregation also generally maintains a lower rolling mean width than Conformal PID.
+\Cref{fig:nonlinear-rolling} shows how coverage and interval width evolve over rolling windows of 100 observations. Conformal PID and PID-Expert aggregation exhibit shallower declines in rolling coverage than DtACI and AgACI, with minimum rolling coverage of $0.860$ and $0.850$, compared with $0.820$ and $0.810$, respectively. PID-Expert aggregation also generally maintains a lower rolling mean width than Conformal PID.
 
 \begin{figure}[!htbp]
     \centering
@@ -118,7 +118,7 @@ starting from $m_0=m_1=0$. Each mean value is held fixed for five consecutive ob
 \textbf{Jump shift.}
 The sequence is divided into three equal segments. Within each segment, the mean alternates every 500 observations between $-0.075$ and $0.075$ in the first and last segments, and between $-1.5$ and $1.5$ in the middle segment. The resulting design introduces two abrupt transitions between regimes with markedly different magnitudes of distributional change.
 
-We adapt these settings to symmetric prediction intervals, using the nonconformity score $s_t=|Y_t|$ and reporting $[-q_t,q_t]$ for all four conformal methods we consider. In the jump setting, the distribution of $|Y_t|$ changes with the magnitude of the mean but not on its sign, so sign reversals within a segment leave the score distribution unchanged.
+We adapt these settings to symmetric prediction intervals, using the nonconformity score $s_t=|Y_t|$ and reporting $[-q_t,q_t]$ for all four conformal methods considered. In the jump setting, the distribution of $|Y_t|$ changes with the magnitude of the mean but not with its sign, so sign reversals within a segment leave the score distribution unchanged.
 
 PID-Expert aggregation uses the same library of $M=343$ controllers in all three scenarios, with $L_0=L=500$, giving $\sigma=0.001$ and $\xi=0.143$. Each scenario is evaluated over 100 trials with independent observation noise and a common mean trajectory, as shown in \Cref{fig:gibbs-mu}. Performance is evaluated after an initial period of 500 observations, and rolling metrics use windows of 500 observations.
 
@@ -138,7 +138,7 @@ PID-Expert aggregation uses the same library of $M=343$ controllers in all three
     \small
     \input{tables/gibbs_results.tex}
     \begin{tablenotes}[flushleft]\footnotesize
-        \item Minimum rolling coverage is calculated within each trial and averaged across 100 trials
+        \item Minimum rolling coverage over 500-observation windows is calculated within each trial and averaged across 100 trials.
     \end{tablenotes}
     \end{threeparttable}
 \end{table}
@@ -188,12 +188,12 @@ In this subsection, we use two real-world datasets to evaluate the proposed meth
 
 \subsubsection{Capital Bikeshare data}
 
-The Capital Bikeshare dataset contains hourly trip counts for the Washington, DC metropolitan area. We use 8,784 hourly observations spanning from 00:00 on 31 May 2025 to 23:00 on 31 May 2026. As shown in the upper panel of \Cref{fig:real-series}, the series exhibits pronounced high-frequency periodicity together with substantial seasonal variation in both its level and volatility. Usage is generally higher during the warmer months, declines markedly over the winter, and rises again in spring. The pronounced changes in the level and amplitude of the series provide a challenging setting for online prediction interval calibration. We use the first 28 days to train the forecasting model and set $L=L_0=168$, corresponding to one week of hourly observations. This yields $\sigma=0.00298$ and $\xi=0.243$. Interval widths are measured in rides per hour. The data are publicly available at \url{https://capitalbikeshare.com/system-data}.
+The Capital Bikeshare dataset contains hourly trip counts for the Washington, DC metropolitan area. We use 8,784 hourly observations spanning from 00:00 on 31 May 2025 to 23:00 on 31 May 2026. As shown in the upper panel of \Cref{fig:real-series}, the series exhibits pronounced high-frequency periodicity together with substantial seasonal variation in both its level and volatility. Usage is generally higher during the warmer months, declines markedly over the winter, and rises again in spring. The pronounced changes in the level and amplitude of the series provide a challenging setting for online prediction interval calibration. We use the first 28 days to train the forecasting models and set $L=L_0=168$, corresponding to one week of hourly observations. This yields $\sigma=0.00298$ and $\xi=0.243$. Interval widths are measured in rides per hour. The data are publicly available at \url{https://capitalbikeshare.com/system-data}.
 
 \begin{table}[!htbp]
     \centering
     \begin{threeparttable}
-    \caption{Capital Bikeshare results across the four forecasting specifications, reporting empirical coverage, mean and median interval width, and MSIS. Widths are measured in rides per hour.}
+    \caption{Capital Bikeshare results across the four forecasting specifications, reporting empirical coverage, mean and median interval widths, and MSIS. Widths are measured in rides per hour.}
     \label{tab:bikeshare-results}
     \scriptsize
 
@@ -201,30 +201,30 @@ The Capital Bikeshare dataset contains hourly trip counts for the Washington, DC
     \end{threeparttable}
 \end{table}
 
-As shown in \Cref{tab:bikeshare-results}, PID-Expert aggregation yields the smallest mean interval width under all four forecasting specifications while maintaining empirical coverage close to the nominal level of 0.90. Relative to Conformal PID, the mean interval width is reduced by 4.8\%, 5.5\%, 6.4\%, and 6.6\% for random walk with drift, Auto ETS, NNAR, and the Average model, respectively. The corresponding changes in empirical coverage are small, ranging from $-0.003$ to $0.001$, with coverage remaining between 0.896 and 0.900. Although PID-Expert aggregation does not uniformly attain the smallest median width or MSIS, its MSIS values remain close to the best-performing method in each case.
+As shown in \Cref{tab:bikeshare-results}, PID-Expert aggregation yields the smallest mean interval width under all four forecasting specifications while maintaining empirical coverage close to the nominal level of 0.9. Relative to Conformal PID, the mean interval width is reduced by 4.8\%, 5.5\%, 6.4\%, and 6.6\% for random walk with drift, Auto ETS, NNAR, and the Average model, respectively. The corresponding changes in empirical coverage are small, ranging from $-0.003$ to $0.001$, with coverage remaining between 0.896 and 0.900. Although PID-Expert aggregation does not uniformly attain the smallest median width or MSIS, its MSIS values remain close to the best-performing method in each case.
 
 \begin{figure}[!htbp]
     \centering
     \includegraphics[width=0.98\textwidth]{bikeshare_rolling_boxplots.png}
-    \caption{Rolling coverage and mean interval width for the Capital Bikeshare application. Dashed lines indicate the nominal coverage level of 0.90 and the median rolling mean width of PID-Expert aggregation.}
+    \caption{Rolling coverage and mean interval width for the Capital Bikeshare application. Dashed lines indicate the nominal coverage level of 0.9 and the median rolling mean width of PID-Expert aggregation.}
     \label{fig:bikeshare-rolling-boxplots}
 \end{figure}
 
-\Cref{fig:bikeshare-rolling-boxplots} further shows the distribution of rolling performance. Across all four forecasting specifications, PID-Expert aggregation achieves lower median rolling mean widths than Conformal PID, while rolling coverage remains centered close to the nominal level of 0.90. These results are consistent with improved interval efficiency without a noticeable deterioration in local coverage.
+\Cref{fig:bikeshare-rolling-boxplots} further shows the distribution of rolling performance. Across all four forecasting specifications, PID-Expert aggregation achieves lower median rolling mean widths than Conformal PID, while rolling coverage remains centered close to the nominal level of 0.9. These results are consistent with improved interval efficiency without a noticeable deterioration in local coverage.
 
 
 \subsubsection{Electricity demand in Ordos}
 
-Forecasting the electricity demand is a crucial component of power system operation and planning, and its forecasting accuracy directly affects power dispatch, generation scheduling, and the safe and stable operation of the power grid \citep{LIPIECKI20261215,WERON20141030,kath2021conformal,DEVINE2026}. The electricity series we use contains operational metering data of about 100 companies from Ordos, China, sampled every 15 minutes. We use 9,600 observations from 24 September 2025 00:00 to 1 January 2026 23:45, with electricity demand in kWh as the response. The lower panel in \Cref{fig:real-series} displays the demand over the period. You can see that the series exhibits substantial short-term fluctuations around a broadly stable level, followed by a decline near the end of the observation period. The first 14 days are used for training the models mentioned before and the local adaptation and initial score windows are $L=L_0=672$, corresponding to one week. This gives $\sigma=0.000744$ and $\xi=0.128$. Widths are reported in $10^3$ kWh.
+Accurate electricity demand forecasting is an important component of power system operation and planning, with implications for power dispatch, generation scheduling, and grid reliability \citep{Weron2014,kath2021conformal,Devine2026,Lipiecki2026}. The electricity demand dataset consists of operational metering records from approximately 100 companies in Ordos, China, sampled at 15-minute intervals. We use 9,600 observations spanning from 00:00 on 24 September 2025 to 23:45 on 1 January 2026. Electricity demand, measured in kWh, is used as the response variable.
 
-\Cref{tab:energy-results} shows the results of the four methods. PID-Expert aggregation produces shorter intervals than Conformal PID for all the four methods while keeping close to the coverage of 0.9. The mean interval width decreases by approximately 1.7\%--3.3\% and MSIS by 1.3\%--2.4\%. Compared with DtACI and AgACI, PID-Expert aggregation achieves the lowest mean width and MSIS for the average-model forecast. For NNAR, it ties for the lowest displayed MSIS, while DtACI yields a narrower interval; for random walk with drift and Auto ETS, DtACI is marginally narrower and AgACI has the lowest MSIS.
+As shown in the lower panel of \Cref{fig:real-series}, the electricity series exhibits substantial high-frequency variation around a relatively stable level over most of the sample period. The variability becomes more pronounced in parts of December, followed by a marked decline in demand toward the end of the observation period. These time-varying features provide a useful setting for evaluating sequential prediction intervals under changing demand conditions. We use the first 14 days to train the forecasting models described above and set the local adaptation and initial score windows to $L=L_0=672$, corresponding to one week of 15-minute observations. This yields $\sigma=0.000744$ and $\xi=0.128$. Interval widths are reported in units of $10^3$ kWh.
 
-
+\Cref{tab:energy-results} reports the results across the four forecasting specifications. PID-Expert aggregation consistently produces narrower mean intervals than Conformal PID while maintaining empirical coverage close to the nominal level of 0.9. Relative to Conformal PID, the mean interval width is reduced by approximately 1.7\%--3.3\%, while MSIS decreases by about 1.2\%--2.4\%. Compared with DtACI and AgACI, PID-Expert aggregation achieves the smallest mean width and MSIS for the Average model. For NNAR, it attains the same lowest reported MSIS, although DtACI yields a slightly narrower mean interval. For random walk with drift and Auto ETS, DtACI is marginally narrower in mean width, while AgACI attains the lowest MSIS. Overall, PID-Expert aggregation delivers consistent efficiency gains over Conformal PID without materially affecting empirical coverage, while remaining competitive with the adaptive conformal benchmarks.
 
 \begin{table}[!htbp]
     \centering
     \begin{threeparttable}
-    \caption{Results for the Ordos electricity demand, reporting empirical coverage, mean and median interval width, and MSIS. Widths are measured in $10^3$ kWh.}
+    \caption{Ordos electricity demand results across the four forecasting specifications. The table reports empirical coverage, mean and median interval widths, and the mean scaled interval score (MSIS). Interval widths are measured in $10^3$ kWh.}
     \label{tab:energy-results}
     \scriptsize
     \input{tables/energy_results.tex}

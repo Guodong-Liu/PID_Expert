@@ -62,7 +62,7 @@ The coverage multiplier $\lambda_t$ determines the strength of this penalty and 
     \qquad \lambda_0=0,
     \label{eq:lambda-update-main}
 \end{equation}
-where, the multiplier step size $\nu>0$ controls the response to aggregate coverage feedback. A miss increases the multiplier, whereas a covered response decreases it toward zero. This adjustment strengthens the miscoverage penalty when coverage falls short of the target and relaxes it when coverage exceeds the target. In the following experiments, we set $\nu=0.02$. The updated $\lambda_t$ enters the current expert losses, which in turn determine the weights for the next round.
+where the multiplier step size $\nu>0$ controls the response to aggregate coverage feedback. A miss increases the multiplier, whereas a covered response decreases it toward zero. This adjustment strengthens the miscoverage penalty when coverage falls short of the target and relaxes it when coverage exceeds the target. In the following experiments, we set $\nu=0.02$. The updated $\lambda_t$ enters the current expert losses, which in turn determine the weights for the next round.
 
 Given the losses in \Cref{eq:binary-meta-loss}, we first apply exponential reweighting:
 \begin{equation}

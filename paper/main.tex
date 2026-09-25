@@ -70,30 +70,30 @@
 \newcommand{\loss}{\ell}
 \newcolumntype{Y}{>{\raggedleft\arraybackslash}X}
 
-\journal{International Journal of Forecasting}
 
 \begin{document}
 
 \begin{frontmatter}
 
-\title{Online PID-Expert Aggregation for Conformal Time Series Prediction}
+\title{Online PID-Expert Aggregation for Efficient Conformal Time Series Prediction}
 
+\author[buaa]{Guodong Liu}
+\author[buaa]{Yanfei Kang}
+\author[cas]{Xiaoqian Wang\corref{cor}}
+\ead{xiaoqian.wang@amss.ac.cn}
+\cortext[cor]{Corresponding author}
 
-%\author[cas]{Xiaoqian Wang}
-%\author[buaa]{Guodong Liu}
-%\author[buaa]{Yanfei Kang}
-
-%\affiliation[cas]{organization={Academy of Mathematics and Systems Science, Chinese Academy of Sciences}, city={Beijing}, country={China}}
-%\affiliation[buaa]{organization={School of Economics and Management, Beihang University}, city={Beijing}, country={China}}
+\affiliation[buaa]{organization={School of Economics and Management, Beihang University}, city={Beijing 100191}, country={China}}
+\affiliation[cas]{organization={Center for Forecasting Science, Academy of Mathematics and Systems Science, Chinese Academy of Sciences}, city={Beijing 100190}, country={China}}
 
 \begin{abstract}
 
-We introduce PID-Expert aggregation, an online conformal method that combines candidate thresholds from a fixed library of proportional--integral--derivative controllers. Relying on a single controller can be limiting, as the configuration offering the most favorable coverage--efficiency tradeoff may change as the score distribution evolves. PID-Expert updates the aggregation weights using a loss that jointly accounts for interval width and miscoverage, with the miscoverage penalty adjusted through aggregate coverage feedback. Our theoretical analysis establishes a deterministic upper bound on aggregate miscoverage averaged over time and, under a stability condition, a nonasymptotic upper bound on expected average miscoverage. Empirical evaluations across four simulation settings and two real-world applications show that, relative to a prespecified Conformal PID controller, PID-Expert produces narrower intervals throughout while maintaining empirical coverage close to the nominal level, thereby reducing sensitivity to any single controller specification.
+Online conformal proportional--integral--derivative (PID) methods rely on a prespecified controller, whose coverage--efficiency performance may change as nonconformity scores evolve. We introduce PID-Expert aggregation, which combines thresholds from a fixed library of PID controllers. Expert weights are updated using a loss combining normalized interval width and miscoverage, while a coverage multiplier adjusts the miscoverage penalty through aggregate coverage feedback. Local regret bounds motivate practical aggregation parameters. We also establish a deterministic upper bound on time-averaged aggregate miscoverage and, under a stability condition, a nonasymptotic bound on its expectation. Across four simulations and two real-world applications, PID-Expert yields narrower mean intervals than a prespecified Conformal PID controller in every setting while maintaining empirical coverage near the nominal level. Thus, it reduces sensitivity to a single PID configuration while explicitly improving interval efficiency under coverage feedback.
 
 \end{abstract}
 
 \begin{keyword}
-Conformal prediction \sep Online calibration \sep Forecast combination \sep Coverage--efficiency tradeoff \sep Time series forecasting
+Online conformal prediction \sep Adaptive calibration \sep Expert aggregation \sep Prediction interval efficiency \sep Time series forecasting
 \end{keyword}
 
 \end{frontmatter}
@@ -104,7 +104,7 @@ Conformal prediction \sep Online calibration \sep Forecast combination \sep Cove
 \input{sections/04_parameter_theory}
 \input{sections/05_coverage}
 \input{sections/06_experiment}
-\input{sections/07_discussion}
+\input{sections/07_conclusion}
 
 
 %\bibliographystyle{elsarticle-harv}
