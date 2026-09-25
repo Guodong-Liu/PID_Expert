@@ -190,7 +190,7 @@ def run_experiment(args) -> None:
         (load_bikeshare_series(DATA_DIR / "capital_bikeshare_hourly_usage.csv"), BIKESHARE_CONFIG),
     ]
     if args.dataset == "all":
-        datasets.insert(0, (load_energy_series(DATA_DIR / "energy_data_sum_by_date.csv"), ENERGY_CONFIG))
+        datasets.insert(0, (load_energy_series(DATA_DIR / "energy_data_sum_by_date_excl2_clean.csv"), ENERGY_CONFIG))
     with TemporaryDirectory(prefix="pid_expert_forecasts_") as temporary_cache:
         for series, config in datasets:
             start = INITIAL_TRAINING_DAYS[series.name] * config.daily_period
@@ -227,4 +227,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
