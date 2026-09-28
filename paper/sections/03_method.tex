@@ -38,11 +38,11 @@ Each controller follows the PID formulation in \Cref{eq:pid-update}, using its o
       +\widehat s_{t+1\mid t}
     \right]_+.
 \end{equation*}
-Thus, the experts retain distinct threshold trajectories driven by their own coverage histories. Aggregation combines their candidate thresholds without modifying the individual PID updates.
+Thus, the experts retain distinct threshold trajectories driven by their own coverage histories. We aggregate these trajectories rather than average the PID parameters and run a single controller. Averaging parameters would collapse the separate coverage histories and would generally produce a different threshold path, since each expert's miscoverage indicator depends on its own threshold. The aggregation weights leave the individual PID updates unchanged.
 
 \subsection{Coverage--efficiency loss and online aggregation}
 
-We assess each expert through a composite loss that makes the coverage--efficiency tradeoff explicit. After observing the response at round $t$, expert $m$ receives the loss
+Coverage alone cannot distinguish an efficient interval from an unnecessarily wide interval that also covers the response. We therefore compare experts using both width and miscoverage. After observing the response at round $t$, expert $m$ receives the loss
 \begin{equation}
     \loss_t^{(m)}
     =\frac{2q_t^{(m)}}{B_q}+\lambda_t err_t^{(m)}.
@@ -55,7 +55,7 @@ The width term favors narrower intervals, while the miscoverage term penalizes m
 \end{equation}
 with a positive lower bound applied in the implementation. The resulting $B_q>0$ is held fixed throughout online evaluation. Thus, expert comparisons account for both interval width and realized miscoverage, so a covered expert may still have a larger total loss if its interval is sufficiently wide.
 
-The coverage multiplier $\lambda_t$ determines the strength of this penalty and is updated using the aggregate miscoverage indicator $err_t$:
+An expert's coverage feedback controls its own threshold path, but the reported interval uses an average of thresholds. Its miscoverage indicator generally differs from the weighted average of expert miscoverage indicators. To feed this final outcome into expert evaluation, the coverage multiplier $\lambda_t$ is updated using aggregate miscoverage $err_t$:
 \begin{equation}
     \lambda_{t}
     =\left[\lambda_{t-1}+\nu(err_{t}-\alpha)\right]_+,
@@ -74,13 +74,13 @@ Given the losses in \Cref{eq:binary-meta-loss}, we first apply exponential rewei
 \end{equation}
 Here, $\widetilde w_{t+1}^{(m)}$ is the intermediate normalized weight, and the learning rate $\xi>0$ controls sensitivity to loss differences. The exponential update increases the relative weight of experts with lower loss while preserving the information contained in the current weight distribution.
 
-A pure exponential update may drive an expert's weight close to zero after a prolonged period of poor performance, making it slow to recover even if that expert later becomes well suited to a changed data-generating regime. To preserve the ability of previously downweighted experts to regain influence, we therefore apply a fixed-share step \citep{herbster1998tracking}:
+A pure exponential update may give an expert so little weight that it recovers slowly when its subsequent losses improve. To keep early losses from effectively removing a configuration from future comparisons, we apply a fixed-share step \citep{herbster1998tracking}:
 \begin{equation}
     w_{t+1}^{(m)}
     =(1-\sigma)\widetilde w_{t+1}^{(m)}+\frac{\sigma}{M},
     \label{eq:fixed-share-weight-update}
 \end{equation}
-where $0\le\sigma\le1$ is the share parameter. This update retains a fraction $1-\sigma$ of the allocation determined by the losses while redistributing the remaining mass uniformly across the expert library.
+where $0\le\sigma\le1$ is the share parameter. This update retains a fraction $1-\sigma$ of the allocation determined by the losses while redistributing the remaining mass uniformly across the expert library. For $\sigma>0$, every expert keeps weight at least $\sigma/M$ and remains available for later comparisons.
 
 The resulting weights are then used to aggregate the experts' candidate thresholds at the next time step,
 \begin{equation*}
