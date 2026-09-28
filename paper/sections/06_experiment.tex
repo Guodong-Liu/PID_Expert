@@ -8,7 +8,7 @@ In this section, we evaluate the proposed PID-Expert aggregation method through 
     \item All experiments use one-step-ahead forecasting with symmetric
     prediction intervals at the nominal coverage level $1-\alpha=0.9$.
     
-    \item The benchmark methods are configured following \citet{angelopoulos2023pid} for Conformal PID and \citet{gibbs2024} for DtACI and AgACI. Further implementation details are provided in \Cref{app:expert-pools,app:aci-benchmarks}.
+    \item The benchmark methods are configured following \citet{angelopoulos2023pid} for Conformal PID and \citet{gibbs2024} for DtACI and AgACI. AgACI is implemented here by aggregating calibration levels; the original method aggregates interval endpoints separately \citep{zaffran2022}. Further implementation details are provided in \Cref{app:expert-pools,app:aci-benchmarks}.
     
     \item For PID-Expert aggregation, we set the multiplier step size to $\nu=0.02$ and fix the width normalization scale using the initial score window, as defined in \Cref{eq:bq-scale}. We use the prespecified reference value $V=1.3533$ in the parameter rule $\sigma=1/(2L)$ and $\xi=\sqrt{\left(\log(2ML)+1\right)/(LV)}$ from \Cref{eq:aggregation-rules}. The expert library is constructed from a parameter grid around the recommended Conformal PID configuration; the grid is specified in \Cref{app:expert-pools}.
     
@@ -215,7 +215,7 @@ As shown in \Cref{tab:bikeshare-results}, PID-Expert aggregation yields the smal
 
 \subsubsection{Electricity demand in Ordos}
 
-Accurate electricity demand forecasting is an important component of power system operation and planning, with implications for power dispatch, generation scheduling, and grid reliability \citep{Weron2014,kath2021conformal,Devine2026,Lipiecki2026}. The electricity demand dataset consists of operational metering records from approximately 100 companies in Ordos, China, sampled at 15-minute intervals. We use 9,600 observations spanning from 00:00 on 24 September 2025 to 23:45 on 1 January 2026. Electricity demand, measured in kWh, is used as the response variable.
+Accurate electricity demand forecasting is an important component of power system operation and planning, with implications for power dispatch, generation scheduling, and grid reliability \citep{Weron2014,kath2021conformal,Devine2026,Lipiecki2026}. The electricity demand dataset consists of operational metering records from 153 industrial enterprises above designated size in Ordos, China, sampled at 15-minute intervals. We use 9,600 observations spanning from 00:00 on 24 September 2025 to 23:45 on 1 January 2026. Electricity demand, measured in kWh, is used as the response variable.
 
 As shown in the lower panel of \Cref{fig:real-series}, the electricity series exhibits substantial high-frequency variation around a relatively stable level over most of the sample period. The variability becomes more pronounced in parts of December, followed by a marked decline in demand toward the end of the observation period. These time-varying features provide a useful setting for evaluating sequential prediction intervals under changing demand conditions. We use the first 14 days to train the forecasting models described above and set the local adaptation and initial score windows to $L=L_0=672$, corresponding to one week of 15-minute observations. This yields $\sigma=0.000744$ and $\xi=0.128$. Interval widths are reported in units of $10^3$ kWh.
 
