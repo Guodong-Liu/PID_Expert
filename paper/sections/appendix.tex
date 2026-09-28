@@ -112,12 +112,6 @@ $-\log(1-\sigma)\le2\sigma$ for $0<\sigma\le1/2$,
 \Cref{eq:local-regret-simplified} follows.
 \end{proof}
 
-\begin{proof}[Proof of \Cref{thm:target-sequence-regret}]
-Apply \Cref{thm:local-fixed-expert-regret} with $m=m_\mathcal I$ and add
-\Cref{eq:grid-approximation}. The intermediate loss of $m_\mathcal I$ cancels,
-yielding \Cref{eq:target-sequence-regret}.
-\end{proof}
-
 \begin{proof}[Proof of \Cref{cor:share-rule}]
 For fixed $\xi$, the relevant term is
 $g(\sigma)=\log(M/\sigma)+2\sigma L$. It is strictly convex because
@@ -126,7 +120,7 @@ $g'(\sigma)=-1/\sigma+2L$ vanishes at $\sigma=1/(2L)$.
 For $L\ge1$, this value satisfies $0<\sigma\le1/2$.
 \end{proof}
 
-\paragraph{Reference calculation of the learning rate.}
+\paragraph{Reference calculation of the learning rate}
 After substituting $\sigma=1/(2L)$ into \Cref{eq:local-regret-simplified}, hold $S_\mathcal I>0$ fixed and consider the sum
 \begin{equation*}
     \xi S_\mathcal I+\frac{\log(2ML)+1}{\xi}.
@@ -137,7 +131,48 @@ As a function of $\xi>0$ with $S_\mathcal I$ fixed, its first and second derivat
     \qquad
     \frac{2\{\log(2ML)+1\}}{\xi^3}>0,
 \end{equation*}
-respectively. Its unique minimum occurs at \Cref{eq:xi-realized-optimum}. This calculation does not account for the dependence of $S_\mathcal I$ on the learning rate in an actual run and therefore establishes only the stated reference scale.
+respectively. Its unique minimum occurs at \Cref{eq:xi-realized-optimum}. In an actual run, the learning rate affects the realized weights and aggregate coverage feedback, and hence $S_\mathcal I$. The minimization therefore treats $S_\mathcal I$ as fixed. Replacing $V_\mathcal I$ in \Cref{eq:xi-realized-optimum} with the prespecified scale $V$ gives the learning-rate rule in \Cref{eq:aggregation-rules}.
+
+\subsection{Comparison with an external benchmark sequence}
+\label{app:target-sequence-comparison}
+
+The fixed-expert comparison extends naturally to an external benchmark sequence
+when the library contains a fixed expert that approximates that benchmark well
+over the interval of interest. We formalize this requirement as follows.
+
+\begin{assumption}[Expert-library approximation]
+\label{ass:grid-approximation}
+For a benchmark sequence with finite losses $\{\loss_t^\star\}_{t\in \mathcal I}$, suppose that the library contains an expert $m_\mathcal I$ satisfying
+\begin{equation}
+    \sum_{t=r}^s\loss_t^{(m_\mathcal I)}
+    -\sum_{t=r}^s\loss_t^\star
+    \le\Delta_{\mathrm{grid}}(\mathcal I),
+    \qquad 0\le\Delta_{\mathrm{grid}}(\mathcal I)<\infty.
+    \label{eq:grid-approximation}
+\end{equation}
+\end{assumption}
+
+\begin{corollary}[Local comparison with a target sequence]
+\label{thm:target-sequence-regret}
+Under \Cref{ass:finite-meta-loss,ass:grid-approximation},
+\begin{equation}
+    \sum_{t=r}^s\bar\loss_t
+    -\sum_{t=r}^s\loss_t^\star
+    \le
+    \xi\sum_{t=r}^s\bar v_t
+    +\frac{\log(M/\sigma)+2\sigma L}{\xi}
+    +\Delta_{\mathrm{grid}}(\mathcal I).
+    \label{eq:target-sequence-regret}
+\end{equation}
+\end{corollary}
+
+The corollary separates aggregation regret from library approximation error. Since $\Delta_{\mathrm{grid}}(\mathcal I)$ is not controlled here as a function of library resolution, the result is an error decomposition rather than a quantitative approximation guarantee.
+
+\begin{proof}[Proof of \Cref{thm:target-sequence-regret}]
+Apply \Cref{thm:local-fixed-expert-regret} with $m=m_\mathcal I$ and add
+\Cref{eq:grid-approximation}. The intermediate loss of $m_\mathcal I$ cancels,
+yielding \Cref{eq:target-sequence-regret}.
+\end{proof}
 
 \subsection{An idealized reference-distribution derivation of the second-moment scale}
 \label{app:reference-v-derivation}
@@ -169,7 +204,7 @@ $\Pr(U\le1)=1-\alpha$ and has $f_U(1)=1-\alpha$, so
     =\frac{1}{1-\alpha}.
 \end{equation*}
 
-The multiplier $\lambda^\star$ belongs to this population reference problem; it is not asserted to be a limit of the online multiplier. For a reference calculation over a single update, set every expert threshold, and hence the aggregate threshold, equal to $Q$, and set the multiplier before the update equal to $\lambda^\star$. All expert miscoverage indicators then coincide with the aggregate indicator, with miscoverage probability $\alpha$.
+For a reference calculation over a single update, set every expert threshold, and hence the aggregate threshold, equal to $Q$, and set the multiplier before the update equal to $\lambda^\star$. All expert miscoverage indicators then coincide with the aggregate indicator, with miscoverage probability $\alpha$.
 
 As in \Cref{eq:lambda-update-main,eq:binary-meta-loss}, the current aggregate error updates the multiplier before the expert loss is evaluated. With $B_q=2Q$, a covered observation therefore has loss $1$, while a miscovered observation has loss
 \begin{equation*}
@@ -184,7 +219,21 @@ respectively, the resulting reference second moment is
        1+\frac{1}{1-\alpha}+\nu(1-\alpha)
      \right]^2.
 \end{equation*}
-For the experiments, $\alpha=0.1$ and $\nu=0.02$, yielding $V_{\mathrm{ref}}\approx1.3533$; we use the rounded value as $V$ in \Cref{eq:aggregation-rules}. This is the second moment at the specified reference state, not a stationary second moment of the online algorithm. The calculation supplies a tuning scale without asserting that it estimates or bounds the realized $V_\mathcal I$.
+For the experiments, $\alpha=0.1$ and $\nu=0.02$, yielding $V_{\mathrm{ref}}\approx1.3533$; before evaluation, we set $V$ in \Cref{eq:aggregation-rules} to this rounded value. The calculation describes a population reference state and a single update. It makes no claim that the online multiplier converges to $\lambda^\star$ or that $V_{\mathrm{ref}}$ is a stationary second moment of the algorithm. The resulting $V$ serves as a reference tuning scale, with no claim that it estimates or bounds the realized $V_\mathcal I$ or yields optimal online tuning.
+
+\subsection{Proof of the pathwise aggregate miscoverage bound}
+\label{app:multiplier-proof}
+
+\begin{proof}[Proof of \Cref{prop:lambda-certificate}]
+Projection onto the nonnegative half-line implies
+\begin{equation*}
+    \lambda_t
+    \ge\lambda_{t-1}+\nu(err_t-\alpha).
+\end{equation*}
+Hence
+$err_t-\alpha\le(\lambda_t-\lambda_{t-1})/\nu$.
+Summing from $t=1$ to $T$ telescopes and gives \Cref{eq:lambda-bound}. Taking the upper limit along any realized path for which $\lambda_T/T\to0$ proves \Cref{eq:lambda-asymptotic-upper}.
+\end{proof}
 
 \subsection{Proof of stochastic multiplier sublinearity}
 \label{app:multiplier-stability-proof}
@@ -255,19 +304,8 @@ The first Borel--Cantelli lemma, applied to $\varepsilon=1/j$ for positive integ
 This proves the almost-sure conclusion stated after the proposition.
 \end{proof}
 
-\subsection{Proof of the multiplier certificate and expected miscoverage}
-\label{app:multiplier-proof}
-
-\begin{proof}[Proof of \Cref{prop:lambda-certificate}]
-Projection onto the nonnegative half-line implies
-\begin{equation*}
-    \lambda_t
-    \ge\lambda_{t-1}+\nu(err_t-\alpha).
-\end{equation*}
-Hence
-$err_t-\alpha\le(\lambda_t-\lambda_{t-1})/\nu$.
-Summing from $t=1$ to $T$ telescopes and gives \Cref{eq:lambda-bound}. Taking the upper limit along any realized path for which $\lambda_T/T\to0$ proves \Cref{eq:lambda-asymptotic-upper}.
-\end{proof}
+\subsection{Proof of expected aggregate miscoverage}
+\label{app:expected-miscoverage-proof}
 
 \begin{proof}[Proof of \Cref{cor:expected-miscoverage}]
 Taking expectations in \Cref{eq:lambda-bound}, using $\lambda_0\ge0$, and
@@ -407,6 +445,8 @@ The Conformal PID benchmark uses the same reference scales:
 \section{DtACI and AgACI configurations}
 \label{app:aci-benchmarks}
 
+The ACI benchmarks aggregate adaptive miscoverage levels before converting them to thresholds. AgACI here denotes an adaptation to calibration levels; the original method aggregates interval endpoints separately \citep{zaffran2022}.
+
 DtACI and AgACI share a library of nine ACI experts, distinguished by their step sizes:
 \begin{equation*}
     \gamma
@@ -440,7 +480,7 @@ For the nonlinear simulation and real-data applications, both methods use the ro
     =
     \{\max(1,t-L),\ldots,t-1\}.
 \end{equation*}
-This window contains up to $L$ scores preceding time $t$. After observing $s_t$, we compute the empirical upper-tail probability used for calibration updates as
+Using only preceding scores, the empirical upper-tail probability of the observed $s_t$ is
 \begin{equation*}
     \beta_t
     =
@@ -451,7 +491,7 @@ This window contains up to $L$ scores preceding time $t$. After observing $s_t$,
     }.
 \end{equation*}
 
-The adaptive miscoverage level $\overline\alpha_t$ produced before observing $s_t$ is converted to the reported threshold using the same historical window:
+The aggregate level $\overline\alpha_t$, chosen before observing $s_t$, determines the reported threshold:
 \begin{equation*}
     q_t
     =
