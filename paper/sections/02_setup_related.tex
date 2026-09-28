@@ -1,128 +1,51 @@
-\section{Related work}
+\section{Background and Problem Setup}
 \label{sec:literature}
 
-\subsection{Conformal prediction}
+This section places the calibration problem in the time-series literature, defines the online prediction setting, and introduces the PID states used by the expert library.
 
-Conformal prediction calibrates nonconformity scores derived from a fitted predictive model to construct prediction sets with finite-sample marginal coverage guarantees under exchangeability \citep{vovk2005,shafer2008,angelopoulos2023gentle}. Among classical conformal methods, split conformal prediction (SCP) separates model fitting from calibration, providing a simple and flexible framework that also serves as a natural basis for extensions to time-series settings.
+\subsection{Conformal prediction for time series}
+\label{sec:time-series-background}
 
-Consider observations $Z_i=(X_i,Y_i)\in\mathbb{R}^d\times\mathbb{R}$, $i=1,\ldots,n$, partitioned into disjoint training and calibration samples, $\mathcal D_{\mathrm{tr}}$ and $\mathcal D_{\mathrm{cal}}$, of sizes $n_{\mathrm{train}}$ and $n_{\mathrm{cal}}$, respectively. A regression model $\widehat\mu:\mathbb R^d\to\mathbb R$ is fitted on $\mathcal D_{\mathrm{tr}}$, and its predictions are used to compute a nonconformity score for each calibration observation, measuring the discrepancy between the observed response and the fitted prediction. For symmetric regression intervals, a common choice is the absolute residual,
-\begin{equation*}
-    s_i=\left|Y_i-\widehat\mu(X_i)\right|,
-    \qquad i\in\mathcal D_{\mathrm{cal}},
-\end{equation*}
-with larger scores indicating greater disagreement between the observation and the fitted prediction.
+Conformal prediction constructs prediction sets by calibrating nonconformity scores, which measure disagreement between predictions and observations \citep{vovk2005,shafer2008}. Split conformal prediction separates model fitting from calibration and selects a score quantile from a calibration sample, obtaining finite-sample marginal coverage under exchangeability \citep{papadopoulos2002,lei2018,angelopoulos2023gentle}.
 
-For a probability measure $P$ on $\mathbb R\cup\{+\infty\}$, define
-\begin{equation*}
-    F_P(r):=P((-\infty,r]),
-    \qquad
-    Q_\tau(P):=\inf\left\{r\in\mathbb R:F_P(r)\ge\tau\right\},
-\end{equation*}
-where $F_P$ is the cumulative distribution function and $Q_\tau(P)$ is the $\tau$-quantile, with $\inf\varnothing=+\infty$. For a target miscoverage level $0<\alpha<1$, the conformal threshold is
-\begin{equation*}
-    q_{1-\alpha}
-    =
-    Q_{1-\alpha}\!\left(
-      \frac{1}{n_{\mathrm{cal}}+1}
-      \sum_{i\in\mathcal D_{\mathrm{cal}}}\delta_{s_i}
-      +
-      \frac{1}{n_{\mathrm{cal}}+1}\delta_{+\infty}
-    \right),
-\end{equation*}
-where $\delta_r$ denotes a unit point mass at $r$. The additional mass at $+\infty$ accounts for the unobserved test score and provides the finite-sample correction.
+Temporal dependence and structural change motivate approaches beyond exchangeable calibration. In the forecasting literature, \citet{KOO2015166} study structural-break models under misspecification and their implications for forecasting, while \citet{Koo17022026} distinguish changes in factor variances from changes in loadings in macroeconomic factor models. In conformal prediction, weighted calibration addresses covariate shift and other departures from exchangeability \citep{tibshirani2019,barber2023}, while permutation-based methods account for dependent data \citep{chernozhukov2018}. \citet{xu2021} combine bootstrap ensembles with sequential residual calibration, and \citet{xu2023} use temporal dependence in scores to estimate conditional score quantiles. Their guarantees depend on the respective assumptions about the score process and estimation accuracy.
 
-For a new covariate vector $X_{n+1}$ with an unobserved response $Y_{n+1}$, the prediction interval at target coverage level $1-\alpha$ is
-\begin{equation*}
-    \widehat C_{1-\alpha}
-    =
-    \left[
-      \widehat\mu(X_{n+1})- q_{1-\alpha},
-      \widehat\mu(X_{n+1})+ q_{1-\alpha}
-    \right].
-\end{equation*}
+Other extensions broaden the prediction target. Conformal methods have been developed for multiple forecast horizons \citep{stankeviciute2021,wang2024cpts}, multistep multivariate prediction \citep{schlembach2025}, and functional time series with applications to age-specific mortality \citep{shang2026conformal}. These studies extend calibration to prediction tasks with different temporal and response structures.
 
-If the calibration observations and the test observation are exchangeable conditional on the training sample, the corresponding nonconformity scores are exchangeable as well. The resulting rank argument gives the finite-sample marginal coverage guarantee
-\begin{equation*}
-    \Pr\!\left\{
-      Y_{n+1}\in\widehat C_{1-\alpha}
-    \right\}
-    \ge 1-\alpha.
-\end{equation*}
+Online feedback provides a further approach: ACI uses realized coverage errors to update subsequent calibration levels \citep{gibbs2021}. Building on ACI, \citet{zaffran2022} aggregate intervals from predictors with different step sizes, while \citet{gibbs2024} dynamically adapt the choice of step size. Such updates can also exploit predictable structure. \citet{sun2025} combine latent-state prediction with adaptive calibration to address change points. \citet{areces2025optimization} formulate online conformal prediction through online optimization, and \citet{hu2026distribution} incorporate estimated score distributions into optimistic threshold updates. We study one-step symmetric intervals, holding the point forecasts and score information fixed to compare the efficiency of different PID calibration paths.
 
-Importantly, this guarantee does not require the regression model to be correctly specified. Instead, the predictive model and the choice of nonconformity score primarily affect the efficiency of the resulting prediction sets. This separation between prediction and calibration allows conformal methods to be combined with a wide range of predictive models, including neural networks, random forests, and other black-box methods \citep{papadopoulos2002,papadopoulos2007,papadopoulos2008,lei2018}.
+\subsection{Online prediction setup}
+\label{sec:online-setup}
 
-\subsection{Adaptive conformal inference}
-
-Serial dependence and distributional change can violate the exchangeability assumption underlying standard SCP. Adaptive conformal inference (ACI) instead seeks to control the long-run empirical miscoverage frequency by updating an adaptive miscoverage level in response to realized coverage errors \citep{gibbs2021}. To describe this online setting, consider covariates $x_t\in\mathbb R^d$ and responses $y_t\in\mathbb R$ observed sequentially, $t=1,2,\ldots$, without imposing exchangeability. At time $t$, a one-step-ahead forecast $\widehat y_{t|t-1}$ is constructed from the information available before $y_t$ is observed. The realized nonconformity score is
-\begin{equation*}
-    s_t=|y_t-\widehat y_{t|t-1}|.
-\end{equation*}
-A nonnegative threshold $q_{t,1-\alpha}$, chosen before observing $y_t$, defines the symmetric prediction interval
+Consider responses $y_t\in\mathbb R$ observed sequentially, with any covariates available at the forecast origin. Before observing $y_t$, we construct a one-step-ahead point forecast $\widehat y_{t|t-1}$ and choose a nonnegative threshold $q_t$. For a fixed target miscoverage rate $0<\alpha<1$, the reported interval is
 \begin{equation*}
     \widehat C_{t,1-\alpha}
-    =
-    [\widehat y_{t|t-1}-q_{t,1-\alpha},
-     \widehat y_{t|t-1}+q_{t,1-\alpha}].
+    =[\widehat y_{t|t-1}-q_t,\widehat y_{t|t-1}+q_t].
 \end{equation*}
-After observing $y_t$, we record the miscoverage indicator
+After observing the response, we obtain the nonconformity score and miscoverage indicator
 \begin{equation*}
-    err_t
-    =
-    \ind\{y_t\notin\widehat C_{t,1-\alpha}\}
-    =
-    \ind\{s_t>q_{t,1-\alpha}\}.
+    s_t=|y_t-\widehat y_{t|t-1}|,
+    \qquad
+    err_t=\ind\{y_t\notin\widehat C_{t,1-\alpha}\}
+           =\ind\{s_t>q_t\}.
 \end{equation*}
+The interval width is $2q_t$. Increasing the threshold can reduce miscoverage at the cost of width, so interval efficiency must be assessed alongside coverage.
 
-For a fixed target miscoverage rate $0<\alpha<1$, the long-run calibration objective is
+We allow temporal dependence and distributional change and study calibration through sequential feedback. The objective is to keep the time-averaged miscoverage $T^{-1}\sum_{t=1}^T err_t$ near $\alpha$ while avoiding unnecessary width. This criterion differs from coverage at each forecast origin. The theory in \Cref{sec:parameter} gives upper control of time-averaged miscoverage under its stated conditions.
+
+For the quantiles used below, write
 \begin{equation*}
-    \lim_{T\to\infty}\frac{1}{T}\sum_{t=1}^T err_t=\alpha.
+    Q_\tau(P)=\inf\{r\in\mathbb R:P((-\infty,r])\ge\tau\},
 \end{equation*}
-This time-averaged criterion differs from requiring marginal coverage at every forecast origin and can be pursued without exchangeability.
+where $P$ is a probability measure, and let $\delta_s$ denote a unit point mass at $s$.
 
-ACI operates on a nested family of prediction sets indexed by an adaptive miscoverage level $\alpha_t$, which is distinct from the fixed target $\alpha$. Smaller values of $\alpha_t$ correspond to larger prediction sets. Starting from $\alpha_1=\alpha$, ACI reports $\widehat C_{t,1-\alpha_t}$, observes
-\begin{equation*}
-    err_t=\ind\{y_t\notin\widehat C_{t,1-\alpha_t}\},
-\end{equation*}
-and updates
-\begin{equation}
-    \alpha_{t+1}
-    =
-    \alpha_t+\gamma(\alpha-err_t),
-    \qquad \gamma>0,
-    \label{eq:aci-update}
-\end{equation}
-where $\gamma$ is a constant step size. A miscoverage event decreases $\alpha_t$, tending to enlarge the next prediction set, whereas a covered observation increases $\alpha_t$, tending to shrink it. The realized interval also depends on the current predictive model and calibration scores. Summing \Cref{eq:aci-update} yields
-\begin{equation*}
-    \frac{1}{T}\sum_{t=1}^T err_t-\alpha
-    =
-    \frac{\alpha_1-\alpha_{T+1}}{\gamma T}.
-\end{equation*}
-Under the standard ACI extension, adaptive levels below zero produce the full prediction set and levels above one produce the empty set. Consequently, $\alpha_t$ remains bounded, in fact $\alpha_t\in[-\gamma,1+\gamma]$ when $\alpha_1\in[0,1]$, which implies convergence of the average miscoverage frequency to $\alpha$.
+\subsection{Conformal PID calibration}
+\label{sec:pid-calibration}
 
-The step size $\gamma$ controls the balance between responsiveness and stability. Small values produce smoother updates but may adapt slowly to distributional changes, whereas large values respond more rapidly at the cost of greater variability in the resulting prediction sets. AgACI reduces dependence on a single prespecified step size by running multiple ACI experts over a grid $\{\gamma_i\}_{i=1}^M$ and aggregating their lower and upper interval bounds separately \citep{zaffran2022}. The aggregation weights are updated through Bernstein online aggregation using observed interval losses, allowing the contribution of different step sizes to evolve over time \citep{wintenberger2017}.
+Conformal PID updates the threshold directly on the score scale \citep{angelopoulos2023pid,wang2024cpts}. Its components respond to recent miscoverage, accumulated coverage deviations, and predictable changes in future scores. These components make a controller's configuration relevant to both its coverage response and its interval width.
 
-Dynamically tuned adaptive conformal inference (DtACI) similarly maintains multiple ACI experts but combines them at the level of their adaptive miscoverage parameters \citep{gibbs2024}. Each expert $i$ evolves according to its own step size $\gamma_i$ and miscoverage indicator $err_t^{(i)}$,
-\begin{equation*}
-    \alpha_{t+1}^{(i)}
-    =
-    \alpha_t^{(i)}
-    +\gamma_i\bigl(\alpha-err_t^{(i)}\bigr),
-    \qquad i=1,\ldots,M.
-\end{equation*}
-In the deterministic variant used here, the aggregated adaptive level is
-\begin{equation*}
-    \bar\alpha_t
-    =
-    \sum_{i=1}^M w_t^{(i)}\alpha_t^{(i)},
-\end{equation*}
-and the reported prediction set is $\widehat C_{t,1-\bar\alpha_t}$, where $w_t^{(i)}$ denotes the normalized weight of expert $i$. The weights are updated using feedback from the pinball loss based on the realized critical miscoverage level, allowing the relative influence of different step sizes to adapt over time.
-
-
-\subsection{Conformal PID control}
-
-Instead of updating the adaptive miscoverage level $\alpha_t$ as in ACI, Conformal PID operates directly on the score threshold \citep{angelopoulos2023pid,wang2024cpts}. It casts online calibration as a feedback control problem that combines threshold tracking, accumulated coverage errors, and prospective information about future nonconformity scores. This score-scale formulation avoids the full or empty prediction sets that can arise in ACI when the adaptive level moves outside $[0,1]$, while allowing accumulated coverage deviations and predictable changes in the score process to enter the threshold update directly. ACI can also be viewed as a special case within the broader feedback-control perspective underlying Conformal PID. In what follows, we introduce the Conformal PID formulation and suppress $\alpha$ from the threshold notation for simplicity.
-
-For the symmetric prediction intervals considered here, we adopt a formulation with nonnegative thresholds and write $q_t=q_{t,1-\alpha}$ for the threshold at the fixed target miscoverage level $\alpha$. After observing the score at time $t$, the controller updates
+\Needspace{5\baselineskip}
+After observing the score at time $t$, the controller updates the nonnegative threshold as
 \begin{equation}
     q_{t+1}
     =
