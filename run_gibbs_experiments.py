@@ -1,4 +1,4 @@
-"""Run the four-method comparison on Gibbs/DtACI DGPs."""
+"""Run the interval-method comparison on Gibbs/DtACI DGPs."""
 
 from __future__ import annotations
 
@@ -10,11 +10,8 @@ import numpy as np
 from scipy.stats import norm
 
 from baselines import agaci, dtaci, dtaci_reference_params, pid_csat, original_pid
-from experiment_utils import SCENARIOS, generate_mu, summarize_by_group, trailing_mean, write_csv
-from pid_expert import pid_expert_aggregation
-
-
-METHOD_ORDER = ("DtACI", "AgACI", "Original PID", "PID-expert")
+from experiment_utils import METHOD_ORDER, SCENARIOS, generate_mu, summarize_by_group, trailing_mean, write_csv
+from pid_expert import pid_expert_aggregation, pid_expert_aggregation_variants
 
 
 @dataclass(frozen=True)
@@ -39,7 +36,7 @@ CONFIG = ExperimentConfig()
 
 
 def run_interval_methods(y: np.ndarray, config: ExperimentConfig) -> dict[str, np.ndarray]:
-    """Run the four methods."""
+    """Run the six interval methods."""
 
     alpha = config.alpha
     scores = np.abs(y)
@@ -47,6 +44,20 @@ def run_interval_methods(y: np.ndarray, config: ExperimentConfig) -> dict[str, n
     Csat = pid_csat(config.T)
     beta = np.clip(2.0 * norm.sf(scores), 1e-12, 1.0)
 
+    expert = pid_expert_aggregation(
+        scores,
+        alpha=alpha,
+        aggregation_horizon=config.aggregation_horizon,
+        proportional_window=config.proportional_window,
+        bq_warmup_length=config.bq_warmup_length,
+        q0=q0,
+        clip_q_min=0.0,
+    )
+    variant_qs = {
+        name: result["q"]
+        for name, result in pid_expert_aggregation_variants(expert, scores).items()
+        if name != "PID-expert"
+    }
     original = original_pid(
         scores,
         alpha=alpha,
@@ -54,15 +65,6 @@ def run_interval_methods(y: np.ndarray, config: ExperimentConfig) -> dict[str, n
         KI=2.0,
         Csat=Csat,
         proportional_window=config.proportional_window,
-        q0=q0,
-        clip_q_min=0.0,
-    )
-    expert = pid_expert_aggregation(
-        scores,
-        alpha=alpha,
-        aggregation_horizon=config.aggregation_horizon,
-        proportional_window=config.proportional_window,
-        bq_warmup_length=config.bq_warmup_length,
         q0=q0,
         clip_q_min=0.0,
     )
@@ -81,6 +83,7 @@ def run_interval_methods(y: np.ndarray, config: ExperimentConfig) -> dict[str, n
         "PID-expert": expert["q"],
         "DtACI": dtaci_q,
         "AgACI": agaci_q,
+        **variant_qs,
     }
 
 

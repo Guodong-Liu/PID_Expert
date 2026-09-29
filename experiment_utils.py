@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 
 from baselines import agaci, dtaci, dtaci_reference_params, pid_csat, original_pid
-from pid_expert import PIDExpert, pid_expert_aggregation
+from pid_expert import PIDExpert, pid_expert_aggregation, pid_expert_aggregation_variants
 
 
 SCENARIOS = ("stationary", "smooth", "jump")
@@ -161,7 +161,7 @@ def summarize_by_group(rows: list[dict[str, Any]], metrics: list[str]) -> list[d
 
     summary: list[dict[str, Any]] = []
     for scenario in SCENARIOS:
-        methods = sorted({method for (sc, method) in groups if sc == scenario})
+        methods = [method for method in METHOD_ORDER if (scenario, method) in groups]
         for method in methods:
             items = groups[(scenario, method)]
             out: dict[str, Any] = {"scenario": scenario, "method": method, "n_trials": len(items)}
@@ -179,6 +179,8 @@ METHOD_ORDER = (
     "DtACI",
     "AgACI",
     "Original PID",
+    "PID-Expert Selection",
+    "PID-Expert Average",
     "PID-expert",
 )
 
@@ -186,21 +188,27 @@ METHOD_LABELS = {
     "Original PID": "Conformal PID",
     "DtACI": "DtACI",
     "AgACI": "AgACI",
-    "PID-expert": "PID-Expert aggregation",
+    "PID-expert": "PID-Expert Aggregation",
+    "PID-Expert Average": "PID-Expert Average",
+    "PID-Expert Selection": "PID-Expert Selection",
 }
 
 METHOD_COLORS = {
     "Original PID": "#111111",
     "PID-expert": "#d62728",
-    "DtACI": "#5f6368",
-    "AgACI": "#92989f",
+    "DtACI": "#6b7075",
+    "AgACI": "#9a9a9a",
+    "PID-Expert Average": "#ff7f0e",
+    "PID-Expert Selection": "#2ca02c",
 }
 
 METHOD_LINESTYLES = {
     "Original PID": "-",
     "PID-expert": "-",
-    "DtACI": "--",
-    "AgACI": "-.",
+    "DtACI": ":",
+    "AgACI": "--",
+    "PID-Expert Average": "-",
+    "PID-Expert Selection": "-",
 }
 
 ETA_GRID_EXPANDED = (0.02, 0.025, 0.05, 0.075, 0.1, 0.125, 0.15, 0.2, 0.25)
@@ -334,7 +342,7 @@ def slim_pid_expert_result(result: dict[str, Any]) -> dict[str, Any]:
     """Keep only result-level PID-expert outputs to reduce memory use."""
 
     return {
-        "method": result.get("method", "PID-expert aggregation"),
+        "method": result.get("method", "PID-Expert Aggregation"),
         "q": np.asarray(result["q"], dtype=float),
         "aggregate_errors": np.asarray(result["aggregate_errors"], dtype=float),
         "lambda": np.asarray(result["lambda"], dtype=float),
@@ -360,7 +368,7 @@ def run_empirical_calibration_methods(
     q0: float = 0.0,
     clip_q_min: float = 0.0,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
-    """Run Original PID, PID-expert, DtACI, and AgACI on one empirical score series."""
+    """Run the six interval methods on one empirical score series."""
 
     scores_arr = np.asarray(scores, dtype=float)
 
@@ -404,6 +412,8 @@ def run_empirical_calibration_methods(
             adaptive_calibration_window=adaptive_calibration_window,
         ),
     }
+    variants = pid_expert_aggregation_variants(expert, scores_arr)
+    methods.update({name: result for name, result in variants.items() if name != "PID-expert"})
     diagnostics = {
         "proportional_window": proportional_window,
         "aggregation_horizon": aggregation_horizon,

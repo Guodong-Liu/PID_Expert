@@ -179,7 +179,7 @@ def pid_expert_aggregation(
         current_q = np.maximum(p_state + integrator + scorecasts_arr[t + 1], clip_q_min)
 
     return {
-        "method": "PID-expert aggregation",
+        "method": "PID-Expert Aggregation",
         "q": aggregate_q,
         "weights": weights,
         "expert_q": expert_q,
@@ -196,6 +196,28 @@ def pid_expert_aggregation(
         "aggregation_horizon": aggregation_horizon,
         "proportional_window": proportional_window,
         "bq_warmup_length": bq_warmup_length,
+    }
+
+
+def pid_expert_aggregation_variants(result: dict, scores: np.ndarray) -> dict[str, dict]:
+    """Return dynamic, uniform, and max-weight PID-expert outputs."""
+
+    expert_q = np.asarray(result["expert_q"], dtype=float)
+    weights = np.asarray(result["weights"], dtype=float)
+    scores_arr = np.asarray(scores, dtype=float)
+    selected = np.argmax(weights, axis=1)
+    thresholds = {
+        "PID-expert": np.asarray(result["q"], dtype=float),
+        "PID-Expert Average": np.mean(expert_q, axis=1),
+        "PID-Expert Selection": expert_q[np.arange(expert_q.shape[0]), selected],
+    }
+    return {
+        name: {
+            "method": name,
+            "q": q,
+            "aggregate_errors": (scores_arr > q).astype(float),
+        }
+        for name, q in thresholds.items()
     }
 
 

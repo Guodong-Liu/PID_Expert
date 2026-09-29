@@ -14,6 +14,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+from matplotlib.colors import to_rgba
 from matplotlib.patches import Rectangle
 import numpy as np
 import pandas as pd
@@ -99,7 +100,8 @@ def build_nonlinear_scatter() -> None:
 
     all_path = ADVISOR_DIR / "results" / "simulations" / "expert_comparison" / "expert_oracle_all_experts_nonlinear_theta.csv"
     selected_path = ADVISOR_DIR / "results" / "simulations" / "expert_comparison" / "expert_oracle_selected_methods_nonlinear_theta.csv"
-    if not all_path.exists() or not selected_path.exists():
+    summary_path = ADVISOR_DIR / "results" / "simulations" / "nonlinear_four_method_summary.csv"
+    if not all_path.exists() or not selected_path.exists() or not summary_path.exists():
         return
 
     experts: list[dict[str, str]] = []
@@ -108,6 +110,8 @@ def build_nonlinear_scatter() -> None:
     selected: list[dict[str, str]] = []
     with selected_path.open(newline="", encoding="utf-8") as f:
         selected = list(csv.DictReader(f))
+    with summary_path.open(newline="", encoding="utf-8") as f:
+        method_rows = {row["method"]: row for row in csv.DictReader(f)}
 
     fig, ax = plt.subplots(figsize=(10.5, 6.4))
     ax.scatter(
@@ -123,13 +127,13 @@ def build_nonlinear_scatter() -> None:
     markers = {
         "original_pid": ("D", "#111111"),
         "pid_expert_aggregation": ("*", "#d62728"),
-        "best_feasible": ("o", "#2f9e44"),
+        "best_feasible": ("o", "#4c78a8"),
         "best_evaluation_winkler": ("o", "#6c757d"),
         "worst_coverage": ("o", "#adb5bd"),
     }
     labels = {
         "original_pid": "Conformal PID",
-        "pid_expert_aggregation": "PID-Expert aggregation",
+        "pid_expert_aggregation": METHOD_LABELS["PID-expert"],
         "best_feasible": "Best feasible expert",
         "best_evaluation_winkler": "Best MSIS expert",
         "worst_coverage": "Lowest coverage expert",
@@ -154,7 +158,7 @@ def build_nonlinear_scatter() -> None:
         )
         if role == "pid_expert_aggregation":
             ax.annotate(
-                "PID-Expert aggregation",
+                METHOD_LABELS["PID-expert"],
                 (float(row["mean_width"]), float(row["coverage"])),
                 xytext=(10, -16),
                 textcoords="offset points",
@@ -172,6 +176,20 @@ def build_nonlinear_scatter() -> None:
                 fontsize=12,
             )
 
+    for method, marker in (("PID-Expert Selection", "^"), ("PID-Expert Average", "v")):
+        row = method_rows[method]
+        ax.scatter(
+            float(row["mean_width"]),
+            float(row["coverage"]),
+            marker=marker,
+            color=METHOD_COLORS[method],
+            edgecolor="black",
+            linewidth=1.0,
+            s=280,
+            label=METHOD_LABELS[method],
+            zorder=6,
+        )
+
     ax.set_xlabel("Mean width")
     ax.set_ylabel("Coverage")
     ax.grid(True, alpha=0.22)
@@ -179,6 +197,8 @@ def build_nonlinear_scatter() -> None:
     handle_by_label = dict(zip(legend_labels, handles))
     preferred_order = [
         METHOD_LABELS["Original PID"],
+        METHOD_LABELS["PID-Expert Selection"],
+        METHOD_LABELS["PID-Expert Average"],
         METHOD_LABELS["PID-expert"],
         "PID controllers",
         "Best feasible expert",
@@ -194,6 +214,8 @@ def build_nonlinear_scatter() -> None:
         visible_labels,
         loc="upper right",
         fontsize=10.5,
+        markerscale=0.55,
+        labelspacing=0.75,
         frameon=True,
         framealpha=1.0,
         facecolor="white",
@@ -269,7 +291,7 @@ def plot_presentation_gibbs_scenario(
             mean[start_idx:] - 1.96 * se[start_idx:],
             mean[start_idx:] + 1.96 * se[start_idx:],
             color=color,
-            alpha=0.10 if method == "PID-expert" else 0.08,
+            alpha=0.08 if method == "PID-expert" else 0.04,
             linewidth=0,
         )
 
@@ -290,8 +312,14 @@ def plot_presentation_gibbs_scenario(
     ax.set_xlabel("Time")
     ax.set_ylabel("Rolling coverage")
     ax.grid(True, alpha=0.22)
-    ax.legend(loc="best", ncol=4, frameon=True)
-    fig.tight_layout()
+    handles, labels = ax.get_legend_handles_labels()
+    legend_order = (0, 3, 1, 4, 2, 5)
+    ax.legend(
+        [handles[i] for i in legend_order],
+        [labels[i] for i in legend_order],
+        loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=3, frameon=False,
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.86))
     fig.savefig(FIG_DIR / f"gibbs_rolling_coverage_{scenario}.png", bbox_inches="tight")
     plt.close(fig)
 
@@ -308,8 +336,14 @@ def plot_presentation_gibbs_scenario(
     ax.set_xlabel("Time")
     ax.set_ylabel("Rolling mean width")
     ax.grid(True, alpha=0.22)
-    ax.legend(loc="best", ncol=4, frameon=True)
-    fig.tight_layout()
+    handles, labels = ax.get_legend_handles_labels()
+    legend_order = (0, 3, 1, 4, 2, 5)
+    ax.legend(
+        [handles[i] for i in legend_order],
+        [labels[i] for i in legend_order],
+        loc="lower center", bbox_to_anchor=(0.5, 1.02), ncol=3, frameon=False,
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.86))
     fig.savefig(FIG_DIR / f"gibbs_rolling_mean_width_{scenario}.png", bbox_inches="tight")
     plt.close(fig)
 
@@ -339,8 +373,8 @@ def build_gibbs_assets() -> None:
     ) -> None:
         scenario, interval_part, series_by_method = result
         interval_rows.extend(interval_part)
-        for method, series in series_by_method.items():
-            update_presentation_moments(interval_moments[scenario][method], series)
+        for method in METHOD_ORDER:
+            update_presentation_moments(interval_moments[scenario][method], series_by_method[method])
         completed_by_scenario[scenario] += 1
         if completed_by_scenario[scenario] == config.n_trials:
             print(f"built Gibbs presentation assets for {scenario}", flush=True)
@@ -448,7 +482,7 @@ def plot_rolling_boxplots(
     width_scale, width_label = empirical_width_scale(dataset)
     models = DEFAULT_FORECASTS if models is None else models
     facet_labels = BOXPLOT_FACET_LABELS if model_labels is None else model_labels
-    panel_height = 1.15
+    panel_height = 1.6
     row_spacing = 0.075
     bottom_margin = 0.115
     top_margin = 0.985
@@ -487,11 +521,11 @@ def plot_rolling_boxplots(
             )
             for method_index, (box, method) in enumerate(zip(artists["boxes"], METHOD_ORDER)):
                 is_pid_expert = method == "PID-expert"
-                edge = "#d62728" if is_pid_expert else "#111111"
-                face = "#fde0dd" if is_pid_expert else "#ffffff"
+                edge = METHOD_COLORS[method]
+                face = to_rgba(edge, 0.2) if method.startswith("PID-Expert") or is_pid_expert else "#ffffff"
                 box.set_facecolor(face)
                 box.set_edgecolor(edge)
-                box.set_linewidth(1.4 if is_pid_expert else 1.0)
+                box.set_linewidth(1.4 if is_pid_expert else 1.1)
                 artists["medians"][method_index].set_color(edge)
                 artists["medians"][method_index].set_linewidth(1.8)
                 for item in artists["whiskers"][2 * method_index : 2 * method_index + 2]:

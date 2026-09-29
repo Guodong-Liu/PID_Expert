@@ -23,7 +23,7 @@ from experiment_utils import (
     trailing_median,
     write_csv,
 )
-from pid_expert import nonlinear_local_expert_grid, pid_expert_aggregation
+from pid_expert import nonlinear_local_expert_grid, pid_expert_aggregation, pid_expert_aggregation_variants
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -187,7 +187,7 @@ def auto_coverage_ylim(series: list[np.ndarray], start: int, target: float) -> t
     return max(0.0, low), min(1.0, high)
 
 
-def run_nonlinear_four_method_comparison() -> tuple[
+def run_nonlinear_method_comparison() -> tuple[
     list[dict[str, Any]],
     dict[str, dict[str, Any]],
     TimeSeriesConfig,
@@ -244,14 +244,22 @@ def run_nonlinear_four_method_comparison() -> tuple[
         "DtACI": dtaci,
         "AgACI": agaci,
     }
+    methods.update({
+        name: result
+        for name, result in pid_expert_aggregation_variants(expert, scores).items()
+        if name != "PID-expert"
+    })
     rows = [
         method_metrics("Nonlinear", name, methods[name], scores, config, msis_scale)
         for name in METHOD_ORDER
     ]
+    for row in rows:
+        if row["method"] in {"PID-Expert Average", "PID-Expert Selection"}:
+            row["scorecaster"] = "theta"
     return rows, methods, config, first_valid_score_index
 
 
-def plot_nonlinear_four_method_rolling(
+def plot_nonlinear_method_rolling(
     methods: dict[str, dict[str, Any]],
     config: TimeSeriesConfig,
     first_valid_score_index: int,
@@ -329,20 +337,26 @@ def plot_nonlinear_four_method_rolling(
         axes[2].set_xlabel("Original time index")
         for ax in axes:
             ax.grid(True, alpha=0.22)
-        axes[0].legend(loc="best", ncol=4, frameon=True)
-        fig.tight_layout()
+        handles, labels = axes[0].get_legend_handles_labels()
+        legend_order = (0, 3, 1, 4, 2, 5)
+        axes[0].legend(
+            [handles[i] for i in legend_order],
+            [labels[i] for i in legend_order],
+            loc="upper center", bbox_to_anchor=(0.5, 1.27), ncol=3, frameon=False,
+        )
+        fig.tight_layout(rect=(0, 0, 1, 0.93))
         output_path.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(output_path, bbox_inches="tight")
         plt.close(fig)
     return output_path
 
 
-def write_nonlinear_four_method_outputs() -> dict[str, Path]:
+def write_nonlinear_method_outputs() -> dict[str, Path]:
 
-    rows, methods, config, first_valid_score_index = run_nonlinear_four_method_comparison()
+    rows, methods, config, first_valid_score_index = run_nonlinear_method_comparison()
     summary_path = write_csv(rows, RESULT_DIR / "nonlinear_four_method_summary.csv")
     presentation_summary_path = write_csv(rows, PRESENTATION_DATA_DIR / "nonlinear_four_method_summary.csv")
-    presentation_plot_path = plot_nonlinear_four_method_rolling(
+    presentation_plot_path = plot_nonlinear_method_rolling(
         methods,
         config,
         first_valid_score_index,
@@ -358,9 +372,9 @@ def write_nonlinear_four_method_outputs() -> dict[str, Path]:
 
 def main() -> None:
 
-    nonlinear_four_paths = write_nonlinear_four_method_outputs()
-    print(f"nonlinear four-method summary: {nonlinear_four_paths['summary']}")
-    print(f"nonlinear four-method plot: {nonlinear_four_paths['presentation_plot']}")
+    nonlinear_paths = write_nonlinear_method_outputs()
+    print(f"nonlinear method summary: {nonlinear_paths['summary']}")
+    print(f"nonlinear method plot: {nonlinear_paths['presentation_plot']}")
 
 
 if __name__ == "__main__":

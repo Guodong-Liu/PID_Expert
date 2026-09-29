@@ -297,7 +297,7 @@ def run_one(config: TimeSeriesConfig, scorecaster: str) -> dict[str, Any]:
         role="original_pid",
     )
     pid_expert_row = metric_row(
-        "PID-Expert aggregation",
+        "PID-Expert Aggregation",
         np.asarray(pid_expert["q"], dtype=float),
         _result_errors(pid_expert),
         scores,

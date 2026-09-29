@@ -142,13 +142,14 @@ def evaluate_forecasts(series, config, predictions, initial_training_length=None
                        pid_expert_M=diag["M_ki_rule"], dtaci_agaci_gamma_count=9,
                        underlying_models="+".join(R_MODELS) if model == "all_models_average" else model)
             all_rows.append(row)
+            if method == "PID-expert":
+                pid = row
             roll_start = config.evaluation_burn_in + config.evaluation_window
             rolling_parts.append(pd.DataFrame({
                 "dataset": series.name, "forecast_model": model, "method": method,
                 "timestamp": timestamps[roll_start:],
                 "rolling_coverage": trailing_mean(1 - errors, config.evaluation_window)[roll_start:],
                 "rolling_mean_width": trailing_mean(2 * q, config.evaluation_window)[roll_start:]}))
-        pid = all_rows[-1]
         print(f"  PID-Expert: coverage={pid['coverage']:.4f}, width={pid['mean_width']:.3f}, "
               f"MSIS={pid['msis']:.3f}", flush=True)
     return all_rows, pd.concat(rolling_parts, ignore_index=True)
