@@ -143,7 +143,7 @@ PID-Expert aggregation uses the same library of $M=343$ controllers in all three
     \end{threeparttable}
 \end{table}
 
-\Cref{tab:gibbs-summary} summarizes performance averaged over 100 trials. PID-Expert aggregation reduces mean interval width relative to Conformal PID in all three scenarios: from $3.414$ to $3.338$ under stationarity, from $5.084$ to $4.976$ under smooth shifts, and from $4.259$ to $4.172$ under jumps. Its corresponding empirical coverage is $0.8997$, $0.8970$, and $0.8988$, remaining close to, but slightly below, the nominal level. Under stationarity, DtACI and AgACI yield narrower intervals with coverage close to $0.9$. Under smooth and jump shifts, PID-Expert selection attains the lowest mean width and MSIS among all six methods. In these two settings, DtACI and AgACI instead produce wider mean intervals than Conformal PID or PID-Expert aggregation, with coverage exceeding the nominal level.
+\Cref{tab:gibbs-summary} summarizes performance averaged over 100 trials. PID-Expert aggregation reduces mean interval width relative to Conformal PID in all three scenarios: from $3.414$ to $3.338$ under stationarity, from $5.084$ to $4.976$ under smooth shifts, and from $4.259$ to $4.172$ under jumps. Its corresponding empirical coverage is $0.8997$, $0.8970$, and $0.8988$, remaining close to, but slightly below, the nominal level. Under stationarity, DtACI and AgACI yield narrower intervals with coverage close to $0.9$. Under smooth and jump shifts, PID-Expert selection attains the lowest mean width and MSIS among all six methods but its coverage is slightly lower than the other five methods. In these two settings, DtACI and AgACI instead produce wider mean intervals than Conformal PID or PID-Expert aggregation, with coverage exceeding the nominal level.
 
 \begin{figure}[!htbp]
     \centering
@@ -230,5 +230,14 @@ As shown in the lower panel of \Cref{fig:real-series}, the electricity series ex
     \input{tables/energy_results.tex}
     \end{threeparttable}
 \end{table}
+
+The boxplot of electricity demand \Cref{fig:energy-rolling-boxplots} shows similar conclusion like bikeshare data. PID-Expert selection prefers to give narrower interval width than PID-Expert aggregation with a cost of undercoverage while PID-Expert average is conservative which holds wider interval width and coverages more. PID-Expert aggregation performs a balance between the two methods.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.98\textwidth]{energy_rolling_boxplots.png}
+    \caption{Rolling coverage and mean interval width for the Ordos electricity demand application, computed over windows of 672 observations. The red dashed lines indicate the nominal coverage level of 0.9, and the blue dashed lines indicate the median rolling mean width of PID-Expert aggregation. Interval widths are measured in $10^3$ kWh.}
+    \label{fig:energy-rolling-boxplots}
+\end{figure}
 
 \FloatBarrier

@@ -614,10 +614,11 @@ def copy_empirical_table() -> None:
 
 
 def build_r_empirical_figures(data_dir: Path, output_dir: Path = FIG_DIR) -> None:
-    """Draw Bikeshare boxplots from saved rolling metrics."""
+    """Draw empirical boxplots from saved rolling metrics."""
     set_presentation_style()
-    bike = pd.read_csv(data_dir / "bikeshare_rolling_metrics.csv.gz", parse_dates=["timestamp"])
-    plot_rolling_boxplots(bike, "bikeshare", output_dir)
+    for dataset in ("bikeshare", "energy"):
+        frame = pd.read_csv(data_dir / f"{dataset}_rolling_metrics.csv.gz", parse_dates=["timestamp"])
+        plot_rolling_boxplots(frame, dataset, output_dir)
 
 
 def main() -> None:
