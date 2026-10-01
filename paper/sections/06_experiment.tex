@@ -7,8 +7,8 @@ In this section, we evaluate the proposed PID-Expert aggregation method through 
 
     \item All experiments use one-step-ahead forecasting with symmetric
     prediction intervals at the nominal coverage level $1-\alpha=0.9$.
-    
-    \item The benchmark methods are configured following \citet{angelopoulos2023pid} for Conformal PID and \citet{gibbs2024} for DtACI and AgACI. AgACI is implemented here by aggregating calibration levels; the original method aggregates interval endpoints separately \citep{zaffran2022}. Further implementation details are provided in \Cref{app:expert-pools,app:aci-benchmarks}. We also include two natural variants of PID-Expert as benchmarks: PID-Expert selection adaptively uses the threshold from whichever expert receives the highest weight in PID-Expert aggregation at each time step; PID-Expert average takes an arithmetic mean of all expert thresholds.
+
+    \item The benchmark methods are configured following \citet{angelopoulos2023pid} for Conformal PID and \citet{gibbs2024} for DtACI and AgACI. AgACI is implemented here by aggregating calibration levels; the original method aggregates interval endpoints separately \citep{zaffran2022}. Further implementation details are provided in \Cref{app:expert-pools,app:aci-benchmarks}. We also include two natural variants of PID-Expert as benchmarks, using the same expert threshold trajectories: PID-Expert selection adaptively uses the threshold from whichever expert receives the highest weight in PID-Expert aggregation at each time step; PID-Expert average takes an arithmetic mean of all expert thresholds. These comparisons change how the final threshold is formed; selection reuses the aggregation weights without a separate weight update.
     
     \item For PID-Expert aggregation, we set the multiplier step size to $\nu=0.02$ and fix the width normalization scale using the initial score window, as defined in \Cref{eq:bq-scale}. We use the prespecified reference value $V=1.3533$ in the parameter rule $\sigma=1/(2L)$ and $\xi=\sqrt{\left(\log(2ML)+1\right)/(LV)}$ from \Cref{eq:aggregation-rules}. The expert library is constructed from a parameter grid around the recommended Conformal PID configuration; the grid is specified in \Cref{app:expert-pools}.
     
@@ -74,16 +74,7 @@ One-step-ahead point forecasts are produced by a feed-forward neural network wit
     \label{fig:nonlinear-expert-scatter}
 \end{figure}
 
-\Cref{fig:nonlinear-weights} illustrates the evolution of the aggregation
-weights for the five experts attaining the highest peak weights. E23 receives
-greater weight early in the evaluation period, followed by E27 over much of
-the middle portion. The allocation subsequently shifts toward E13, with E136
-and E128 gaining greater influence later in the sequence. The experts favored
-in the earlier periods use $\eta=0.025$, whereas E136 and E128 use
-$\eta=0.075$ together with larger integral gains $K_I$. These evolving weight
-patterns illustrate how PID-Expert reallocates influence across heterogeneous
-controller configurations as their relative performance changes over time,
-rather than relying on a single prespecified configuration throughout.
+\Cref{fig:nonlinear-weights} illustrates the evolution of the aggregation weights for the five experts attaining the highest peak weights. E23 receives greater weight early in the evaluation period, followed by E27 over much of the middle portion. The allocation subsequently shifts toward E13, with E136 and E128 gaining greater influence later in the sequence. The experts favored in the earlier periods use $\eta=0.025$, whereas E136 and E128 use $\eta=0.075$ together with larger integral gains $K_I$. These evolving weight patterns illustrate how PID-Expert reallocates influence across heterogeneous controller configurations as their relative performance changes over time, rather than relying on a single prespecified configuration throughout.
 
 \begin{figure}[!htbp]
     \centering
@@ -198,7 +189,6 @@ The Capital Bikeshare dataset contains hourly trip counts for the Washington, DC
     \caption{Capital Bikeshare results across the four forecasting specifications, reporting empirical coverage, mean and median interval widths, and MSIS. Widths are measured in rides per hour.}
     \label{tab:bikeshare-results}
     \scriptsize
-
     \input{tables/bikeshare_results.tex}
     \end{threeparttable}
 \end{table}
@@ -212,7 +202,7 @@ As shown in \Cref{tab:bikeshare-results}, PID-Expert aggregation consistently pr
     \label{fig:bikeshare-rolling-boxplots}
 \end{figure}
 
-\Cref{fig:bikeshare-rolling-boxplots} further examines the distribution of rolling performance. Across all four forecasting specifications, the rolling mean width distribution of PID-Expert aggregation is consistently shifted below that of Conformal PID, while its rolling coverage remains centered close to the nominal level of 0.9. This indicates that the reduction in interval width is sustained over time rather than being driven by a small number of forecasting periods. The three PID-Expert variants also reveal a clear coverage--width trade-off. PID-Expert selection generally produces the narrowest intervals, but its rolling coverage distributions are systematically shifted below the target. PID-Expert average shifts coverage upward, but at the cost of noticeably wider intervals. PID-Expert aggregation lies between these two alternatives, retaining much of the width reduction from selection while avoiding the systematic undercoverage of selection and the wider intervals of averaging. The consistency of this pattern across the four forecasting models suggests that the gain from aggregation is not specific to a particular forecasting specification.
+\Cref{fig:bikeshare-rolling-boxplots} further examines the distribution of rolling performance. Across all four forecasting specifications, the rolling mean width distribution of PID-Expert aggregation is consistently shifted below that of Conformal PID, while its rolling coverage remains centered close to the nominal level of 0.9. The three PID-Expert variants also reveal a clear coverage--width trade-off. PID-Expert selection generally produces the narrowest intervals, but its rolling coverage distributions are systematically shifted below the target. PID-Expert average shifts coverage upward, but at the cost of noticeably wider intervals. PID-Expert aggregation lies between these two alternatives, retaining much of the width reduction from selection while bringing coverage closer to the target than selection and producing narrower intervals than averaging. The consistency of this pattern across the four forecasting models suggests that the gain from aggregation is not specific to a particular forecasting specification.
 
 
 \subsubsection{Electricity demand in Ordos}
@@ -221,7 +211,7 @@ Accurate electricity demand forecasting is an important component of power syste
 
 As shown in the lower panel of \Cref{fig:real-series}, the electricity series exhibits substantial high-frequency variation around a relatively stable level over most of the sample period. The variability becomes more pronounced in parts of December, followed by a marked decline in demand toward the end of the observation period. These time-varying features provide a useful setting for evaluating sequential prediction intervals under changing demand conditions. We use the first 14 days to train the forecasting models described above and set the local adaptation and initial score windows to $L=L_0=672$, corresponding to one week of 15-minute observations. This yields $\sigma=0.000744$ and $\xi=0.128$. Interval widths are reported in units of $10^3$ kWh.
 
-\Cref{tab:energy-results} reports the results across the four forecasting specifications. PID-Expert aggregation consistently produces narrower mean intervals than Conformal PID while maintaining empirical coverage close to the nominal level of $0.9$. Relative to Conformal PID, it reduces mean interval width by approximately $1.7\%$--$3.3\%$ and MSIS by $1.2\%$--$2.4\%$.PID-Expert selection yields still narrower mean intervals, but with lower coverage under the random walk with drift, Auto ETS, and NNAR specifications. In contrast, PID-Expert average is more conservative, with coverage of $0.907$--$0.908$ and wider intervals than both Conformal PID and PID-Expert aggregation.
+\Cref{tab:energy-results} reports the results across the four forecasting specifications. PID-Expert aggregation consistently produces narrower mean intervals than Conformal PID while maintaining empirical coverage close to the nominal level of $0.9$. Relative to Conformal PID, it reduces mean interval width by approximately $1.7\%$--$3.3\%$ and MSIS by $1.2\%$--$2.4\%$. PID-Expert selection yields still narrower mean intervals, but with lower coverage under the random walk with drift, Auto ETS, and NNAR specifications. In contrast, PID-Expert average is more conservative, with coverage of $0.907$--$0.908$ and wider intervals than both Conformal PID and PID-Expert aggregation.
 
 Comparisons with DtACI and AgACI vary across forecasting models. For the random walk with drift and Auto ETS specifications, AgACI attains the lowest MSIS, although PID-Expert aggregation remains competitive in interval width. Under NNAR, PID-Expert aggregation shares the lowest reported MSIS with DtACI and AgACI, while under the Average model it achieves both a narrower mean interval and a lower MSIS than the two ACI methods. Overall, the results show that PID-Expert aggregation improves interval efficiency relative to Conformal PID consistently across forecasting specifications, while maintaining coverage close to the target.
 
@@ -235,7 +225,7 @@ Comparisons with DtACI and AgACI vary across forecasting models. For the random 
     \end{threeparttable}
 \end{table}
 
-\Cref{fig:energy-rolling-boxplots} further reveals the coverage--width trade-off at the rolling-window level. Across all four forecasting specifications, PID-Expert aggregation keeps the rolling coverage distribution centered close to the nominal level of $0.9$, while its rolling mean widths are consistently lower than those of Conformal PID. This indicates that the efficiency gains observed in \Cref{tab:energy-results} persist over time rather than being driven by a small number of forecast periods. The three PID-Expert variants display a clear ordering: selection generally attains the narrowest intervals but shifts the rolling coverage distribution downward, whereas averaging shifts coverage upward at the cost of wider intervals. PID-Expert aggregation lies between these two extremes, retaining most of the width reduction from selection while avoiding both its systematic undercoverage and the conservativeness of averaging. The same pattern across the four forecasting models highlights the stability of this coverage--efficiency trade-off across different underlying forecasts.
+\Cref{fig:energy-rolling-boxplots} further reveals the coverage--width trade-off at the rolling-window level. Across all four forecasting specifications, PID-Expert aggregation keeps the rolling coverage distribution centered close to the nominal level of $0.9$, while its rolling mean widths are consistently lower than those of Conformal PID. The lower median rolling width supports the efficiency gains reported in \Cref{tab:energy-results}. The three PID-Expert variants display a clear ordering: selection generally attains the narrowest intervals but shifts the rolling coverage distribution downward, whereas averaging shifts coverage upward at the cost of wider intervals. PID-Expert aggregation lies between these two extremes, retaining much of the width reduction from selection and generally raising rolling coverage, while producing narrower intervals than averaging. The same pattern across the four forecasting models highlights the stability of this coverage--efficiency trade-off across different underlying forecasts.
 
 \begin{figure}[!htbp]
     \centering

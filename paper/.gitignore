@@ -8,3 +8,6 @@
 *.spl
 *.synctex.gz
 *.toc
+submit/
+*_anonymous*
+*_titlepage*

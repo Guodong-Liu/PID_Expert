@@ -92,7 +92,7 @@
 
 \begin{abstract}
 
-For a fixed point forecaster, proportional--integral--derivative (PID) calibration configurations can attain similar overall coverage yet produce different interval widths. We introduce PID-Expert, an online aggregation method for improving the efficiency of conformal prediction intervals for time series. PID-Expert combines thresholds from a fixed library of PID calibrators, each retaining its own coverage feedback. Aggregation weights reflect normalized interval width and miscoverage, while a shared multiplier adjusts the miscoverage penalty using feedback from the reported interval. We establish local regret bounds for weighted expert losses under the realized multiplier sequence. Separately, we derive a pathwise upper bound on time-averaged aggregate miscoverage, with control in expectation and almost surely under a stability condition. Across four simulation settings and two real-data applications, PID-Expert produces narrower mean intervals than a prespecified Conformal PID benchmark, with overall empirical coverage close to the nominal level. These gains are accompanied by local coverage trade-offs, including larger coverage shortfalls following abrupt distributional changes. The findings support online aggregation as a way to reduce reliance on a single PID configuration.
+For a given point forecaster, proportional--integral--derivative (PID) calibration configurations can attain similar overall coverage yet produce different interval widths. We introduce PID-Expert, an online aggregation method for improving the efficiency of conformal prediction intervals for time series. PID-Expert combines thresholds from a fixed library of PID calibrators, each evolving under its own coverage feedback. Aggregation weights depend on normalized interval width and miscoverage, while a shared multiplier adapts the miscoverage penalty using feedback from the reported interval. We establish local regret bounds for weighted expert losses under the realized multiplier sequence and, separately, a pathwise upper bound on time-averaged aggregate miscoverage, with control in expectation and almost surely under a stability condition. Across four simulation settings and two real-data applications, PID-Expert produces narrower mean intervals than a prespecified Conformal PID benchmark while keeping overall empirical coverage close to the nominal level. Compared with expert selection and equal averaging, aggregation generally provides a more balanced coverage--width trade-off across forecasting settings. Rolling analyses further reveal local coverage--efficiency trade-offs, particularly following abrupt distributional shifts. Overall, PID-Expert reduces reliance on a single PID configuration while improving interval efficiency.
 
 \end{abstract}
 
@@ -112,7 +112,11 @@ Online conformal prediction \sep Adaptive calibration \sep Expert aggregation \s
 
 \section*{Acknowledgments}
 
-This research was supported by an IIF-SAS Grant, which promotes research in forecasting.
+This research was supported by an IIF-SAS Grant, which promotes research in forecasting. Xiaoqian Wang is supported by the National Natural Science Foundation of China (No. 72601399) and the Presidential Foundation of the Academy of Mathematics and Systems Science, Chinese Academy of Sciences, China (No. E555930101). Yanfei Kang is supported by the National Natural Science Foundation of China (No. 72571014).
+
+\section*{Declaration of generative AI use}
+
+During the preparation of this work the authors used ChatGPT to improve English language and assist in coding to create graphical illustrations. After using these tools, the authors reviewed and edited the content as needed and take full responsibility for the content of the publication.
 
 %\bibliographystyle{elsarticle-harv}
 \bibliographystyle{agsm}
